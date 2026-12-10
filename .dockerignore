@@ -1,0 +1,10 @@
+node_modules
+.next
+dist
+.git
+.env*
+!.env.example
+design
+girapix-handoff
+coverage
+*.log

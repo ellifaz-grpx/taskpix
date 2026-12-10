@@ -1,0 +1,105 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/*
+ * Tokens da Girapix (CLAUDE.md → Convenções). Use as classes geradas:
+ * bg-fundo, border-borda, text-destaque, bg-fase-criacao-bg, text-fase-criacao, bg-cliente-bloqueado-bg…
+ */
+@theme {
+	--font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+	/* Base */
+	--color-fundo: #f7f7f5;
+	--color-cartao: #ffffff;
+	--color-borda: #ecebe8;
+	--color-borda-forte: #e7e5e4;
+	--color-texto: #1c1917;
+	--color-texto-2: #44403c;
+	--color-texto-3: #57534e;
+	--color-suave: #78716c;
+	--color-destaque: #0f766e;
+	--color-destaque-escuro: #115e59;
+	--color-destaque-bg: #f0fdfa;
+	--color-destaque-claro: #ccfbf1;
+	--color-erro: #b91c1c;
+	--color-erro-bg: #fef2f2;
+	--color-erro-borda: #fecaca;
+	--color-aviso: #9a3412;
+	--color-aviso-bg: #fff7ed;
+	--color-aviso-borda: #fed7aa;
+
+	/* Fases (texto / fundo) */
+	--color-fase-planejamento: #1e40af;
+	--color-fase-planejamento-bg: #eff6ff;
+	--color-fase-captacao: #9a3412;
+	--color-fase-captacao-bg: #fff7ed;
+	--color-fase-criacao: #5b21b6;
+	--color-fase-criacao-bg: #f5f3ff;
+	--color-fase-entrega: #115e59;
+	--color-fase-entrega-bg: #f0fdfa;
+
+	/* Status do cliente (texto / fundo / ponto) — design/Clientes.dc.html */
+	--color-cliente-ativo: #166534;
+	--color-cliente-ativo-bg: #f0fdf4;
+	--color-cliente-ativo-ponto: #16a34a;
+	--color-cliente-inadimplente: #b91c1c;
+	--color-cliente-inadimplente-bg: #fef2f2;
+	--color-cliente-inadimplente-ponto: #dc2626;
+	--color-cliente-bloqueado: #1c1917;
+	--color-cliente-bloqueado-bg: #e7e5e4;
+	--color-cliente-bloqueado-ponto: #1c1917;
+	--color-cliente-alerta: #9a3412;
+	--color-cliente-alerta-bg: #fff7ed;
+	--color-cliente-alerta-ponto: #ea580c;
+	--color-cliente-arquivado: #57534e;
+	--color-cliente-arquivado-bg: #f5f5f4;
+	--color-cliente-arquivado-ponto: #a8a29e;
+
+	--radius-cartao: 16px;
+	--radius-campo: 10px;
+
+	@keyframes brilho {
+		0% {
+			background-position: 100% 0;
+		}
+		100% {
+			background-position: 0 0;
+		}
+	}
+	--animate-brilho: brilho 1.4s ease-in-out infinite;
+}
+
+/* Variáveis que os componentes shadcn esperam, apontando para os tokens acima. */
+@theme inline {
+	--color-background: var(--color-fundo);
+	--color-foreground: var(--color-texto);
+	--color-card: var(--color-cartao);
+	--color-card-foreground: var(--color-texto);
+	--color-popover: var(--color-cartao);
+	--color-popover-foreground: var(--color-texto);
+	--color-primary: var(--color-destaque);
+	--color-primary-foreground: #ffffff;
+	--color-secondary: #f5f5f4;
+	--color-secondary-foreground: var(--color-texto);
+	--color-muted: #f5f5f4;
+	--color-muted-foreground: var(--color-suave);
+	--color-accent: var(--color-destaque-bg);
+	--color-accent-foreground: var(--color-destaque-escuro);
+	--color-destructive: var(--color-erro);
+	--color-border: var(--color-borda);
+	--color-input: var(--color-borda-forte);
+	--color-ring: var(--color-destaque);
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: var(--radius-campo);
+	--radius-xl: var(--radius-cartao);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	body {
+		@apply bg-background text-foreground antialiased;
+	}
+}

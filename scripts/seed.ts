@@ -1,0 +1,438 @@
+/**
+ * Seed de desenvolvimento com os dados das telas (docs/02-modelo-de-dados.md → Seed).
+ * APAGA todos os dados antes. Uso: `pnpm db:seed`. Bloqueado em produção.
+ * Senha de todas as pessoas do seed: girapix2026
+ */
+import "dotenv/config";
+import { sql } from "drizzle-orm";
+
+if (process.env.NODE_ENV === "production") {
+	console.error("O seed apaga tudo: não roda em produção.");
+	process.exit(1);
+}
+
+const { db } = await import("@/db");
+const s = await import("@/db/schema");
+const { criarConta } = await import("@/lib/contas");
+const { HORAS_PADRAO, ORDEM_PASSOS, nomeDoCriativo, proximoStatus, estaNaBandeja } = await import("@/lib/fluxo");
+type StatusCriativo = import("@/lib/fluxo").StatusCriativo;
+type TipoCriativo = import("@/lib/fluxo").TipoCriativo;
+
+const SENHA = "girapix2026";
+const hoje = new Date();
+const dia = (n: number) => {
+	const d = new Date(hoje);
+	d.setDate(d.getDate() + n);
+	return d.toISOString().slice(0, 10);
+};
+const momento = (n: number, hora = 10) => {
+	const d = new Date(`${dia(n)}T${String(hora).padStart(2, "0")}:00:00-03:00`);
+	return d;
+};
+
+// ── Limpa ──────────────────────────────────────────────────────────────
+const tabelas = await db.execute<{ tablename: string }>(
+	sql`select tablename from pg_tables where schemaname = 'public' and tablename not like '__drizzle%'`,
+);
+const nomes = tabelas.rows.map((t) => `"${t.tablename}"`).join(", ");
+if (nomes) await db.execute(sql.raw(`truncate ${nomes} restart identity cascade`));
+
+// ── Configuração ───────────────────────────────────────────────────────
+await db.insert(s.configuracao).values(
+	Object.entries({
+		"meta.pontualidade": 90,
+		"meta.refacao": 10,
+		"meta.atraso_medio_dias": 1,
+		"prazo.producao_dias_uteis": 5,
+		"aviso.contrato_dias": 60,
+		"portal.lembrete_dias": 2,
+		"portal.validade_dias": 30,
+		"convite.validade_dias": 7,
+		"lixeira.dias": 30,
+		"capacidade.alerta_pct": 100,
+		"saude.risco_pontualidade": 70,
+		"saude.risco_atraso_dias": 3,
+	}).map(([chave, valor]) => ({ chave, valor })),
+);
+
+const LISTAS = {
+	editoria: ["Institucional", "Bastidores", "Educativo", "Datas comemorativas", "Promocional", "Prova social"],
+	objetivo: ["Alcance", "Engajamento", "Relacionamento", "Conversão", "Branding"],
+	motivo_refacao: [
+		"Texto ou legenda",
+		"Cores ou identidade visual",
+		"Corte ou ritmo do vídeo",
+		"Falta de timing",
+		"Informação errada no briefing",
+	],
+	nicho: ["Educação", "Varejo", "Saúde", "Alimentação", "Serviços"],
+} as const;
+await db
+	.insert(s.lista)
+	.values(
+		Object.entries(LISTAS).flatMap(([tipo, valores]) =>
+			valores.map((valor, ordem) => ({ tipo: tipo as keyof typeof LISTAS, valor, ordem })),
+		),
+	);
+
+await db.insert(s.horasEstimadas).values(
+	Object.entries(HORAS_PADRAO).flatMap(([passo, porTipo]) =>
+		Object.entries(porTipo ?? {}).map(([tipo, horas]) => ({
+			passo: passo as StatusCriativo,
+			tipo: tipo as TipoCriativo,
+			horas,
+		})),
+	),
+);
+
+// ── Pessoas ────────────────────────────────────────────────────────────
+const debora = await criarConta({
+	nome: "Débora Girardi",
+	apelido: "Débora",
+	email: "debora@girapix.com.br",
+	senha: SENHA,
+	perfil: "direcao",
+});
+const marcos = await criarConta({
+	nome: "Marcos Prado",
+	apelido: "Marcos",
+	email: "marcos@girapix.com.br",
+	senha: SENHA,
+	perfil: "gestor",
+	areas: ["atendimento", "planejamento"],
+});
+const ursula = await criarConta({
+	nome: "Ursula Reis",
+	apelido: "Ursula",
+	email: "ursula@girapix.com.br",
+	senha: SENHA,
+	perfil: "colaborador",
+	areas: ["criacao"],
+});
+const carla = await criarConta({
+	nome: "Carla Souza",
+	apelido: "Carla",
+	email: "carla@girapix.com.br",
+	senha: SENHA,
+	perfil: "colaborador",
+	areas: ["captacao"],
+});
+const bruno = await criarConta({
+	nome: "Bruno Lima",
+	apelido: "Bruno",
+	email: "bruno@girapix.com.br",
+	senha: SENHA,
+	perfil: "colaborador",
+	areas: ["captacao"],
+	horasSemana: 30,
+});
+
+// ── Clientes ───────────────────────────────────────────────────────────
+type NovoCliente = typeof s.cliente.$inferInsert;
+const C = (dados: NovoCliente) =>
+	db
+		.insert(s.cliente)
+		.values(dados)
+		.returning()
+		.then((r) => r[0]);
+const esb = await C({
+	nome: "Educação Sul Brasil",
+	razaoSocial: "Educação Sul Brasil Ltda.",
+	tipoDocumento: "cnpj",
+	documento: "12345678000190",
+	nicho: "Educação",
+	tamanho: "Média",
+	instagram: "@educacaosulbrasil",
+	endereco: { cidade: "Porto Alegre", uf: "RS" },
+});
+const serra = await C({
+	nome: "Móveis Serra",
+	razaoSocial: "Móveis Serra Comércio Ltda.",
+	tipoDocumento: "cnpj",
+	documento: "23456789000101",
+	nicho: "Varejo",
+	tamanho: "Pequena",
+	status: "bloqueado",
+	endereco: { cidade: "Caxias do Sul", uf: "RS" },
+});
+const vitta = await C({
+	nome: "Clínica Vitta",
+	razaoSocial: "Clínica Vitta Saúde Integrada Ltda.",
+	tipoDocumento: "cnpj",
+	documento: "34567890000112",
+	nicho: "Saúde",
+	tamanho: "Pequena",
+	status: "inadimplente",
+	valorEmAberto: "9600.00",
+	inadimplenteDesde: dia(-38),
+});
+const cafe = await C({
+	nome: "Café Aroma",
+	tipoDocumento: "cnpj",
+	documento: "45678901000123",
+	nicho: "Alimentação",
+	tamanho: "Micro",
+});
+const otica = await C({
+	nome: "Ótica Visão",
+	tipoDocumento: "cnpj",
+	documento: "56789012000134",
+	nicho: "Varejo",
+	tamanho: "Micro",
+});
+const pilates = await C({
+	nome: "Studio Pilates Leve",
+	tipoDocumento: "cpf",
+	documento: "12345678909",
+	nicho: "Saúde",
+	tamanho: "Micro",
+});
+await C({
+	nome: "Construtora Horizonte",
+	tipoDocumento: "cnpj",
+	documento: "67890123000145",
+	nicho: "Serviços",
+	tamanho: "Média",
+	status: "arquivado",
+});
+
+await db.insert(s.clienteContato).values([
+	{
+		clienteId: esb.id,
+		nome: "Mariana Costa",
+		cargo: "Gerente de marketing",
+		email: "mariana@exemplo.com.br",
+		principal: true,
+	},
+	{ clienteId: serra.id, nome: "Contato Móveis Serra", cargo: "Sócio", principal: true },
+	{ clienteId: vitta.id, nome: "Contato Clínica Vitta", cargo: "Coordenadora", principal: true },
+	{ clienteId: cafe.id, nome: "Contato Café Aroma", cargo: "Proprietária", principal: true },
+]);
+
+await db.insert(s.contrato).values([
+	{ clienteId: esb.id, inicio: dia(-345), fim: dia(21), valorMensal: "4800.00" }, // vence em 21 dias: aviso de 60 dias
+	{ clienteId: serra.id, inicio: dia(-160), fim: dia(200), valorMensal: "3200.00" },
+	{ clienteId: vitta.id, inicio: dia(-280), fim: dia(80), valorMensal: "3200.00" },
+	{ clienteId: cafe.id, inicio: dia(-340), fim: dia(26), valorMensal: "1800.00" },
+	{ clienteId: otica.id, inicio: dia(-320), fim: dia(41), valorMensal: "1500.00" },
+	{ clienteId: pilates.id, inicio: dia(-100), fim: dia(265), valorMensal: "1200.00" },
+]);
+
+await db.insert(s.clienteStatusHistorico).values([
+	{
+		clienteId: serra.id,
+		de: "ativo",
+		para: "bloqueado",
+		motivo: "Contrato suspenso até acerto de pagamentos.",
+		por: debora.id,
+		em: momento(-6),
+	},
+	{
+		clienteId: vitta.id,
+		de: "ativo",
+		para: "inadimplente",
+		motivo: "Mensalidade de outubro em aberto.",
+		por: debora.id,
+		em: momento(-8),
+	},
+]);
+
+// ── Projetos, pautas e criativos ───────────────────────────────────────
+type NovoProjeto = typeof s.projeto.$inferInsert;
+const P = async (dados: NovoProjeto, membros: string[]) => {
+	const [p] = await db.insert(s.projeto).values(dados).returning();
+	await db.insert(s.projetoMembro).values(membros.map((membroId) => ({ projetoId: p.id, membroId })));
+	return p;
+};
+const volta = await P(
+	{ clienteId: esb.id, nome: "Campanha de Volta às Aulas", inicio: dia(-9), prazo: dia(11), gestorId: marcos.id },
+	[marcos.id, carla.id, ursula.id],
+);
+const esbDez = await P(
+	{ clienteId: esb.id, nome: "Redes Sociais · Dezembro", inicio: dia(-7), prazo: dia(21), gestorId: marcos.id },
+	[carla.id, ursula.id],
+);
+const serraDez = await P(
+	{ clienteId: serra.id, nome: "Redes Sociais · Dezembro", inicio: dia(-15), prazo: dia(21), gestorId: marcos.id },
+	[marcos.id, ursula.id],
+);
+const bf = await P(
+	{
+		clienteId: serra.id,
+		nome: "Black Friday",
+		inicio: dia(-37),
+		prazo: dia(-10),
+		status: "concluido",
+		gestorId: marcos.id,
+	},
+	[marcos.id, carla.id, ursula.id],
+);
+const vittaMensal = await P(
+	{ clienteId: vitta.id, nome: "Conteúdo mensal", inicio: dia(-9), prazo: dia(21), gestorId: marcos.id },
+	[bruno.id, ursula.id],
+);
+await P(
+	{ clienteId: cafe.id, nome: "Redes Sociais · Dezembro", inicio: dia(-9), prazo: dia(21), gestorId: marcos.id },
+	[bruno.id, ursula.id],
+);
+
+await db.insert(s.projetoAcesso).values([
+	{ projetoId: volta.id, servico: "Instagram", login: "@educacaosulbrasil", url: "https://instagram.com" },
+	{ projetoId: volta.id, servico: "Meta Business", login: "[usuário ou e-mail]", url: "https://business.facebook.com" },
+]);
+
+type NovaPauta = typeof s.pauta.$inferInsert;
+const Pt = (dados: Omit<NovaPauta, "criadoPor"> & { criadoPor?: string }) =>
+	db
+		.insert(s.pauta)
+		.values({ criadoPor: marcos.id, ...dados })
+		.returning()
+		.then((r) => r[0]);
+
+/** Quem trabalha em cada passo (para responsável e histórico). */
+const quemFaz = (status: StatusCriativo) =>
+	["todo", "redacao"].includes(status)
+		? marcos.id
+		: ["captacao", "decupagem", "edicao"].includes(status)
+			? carla.id
+			: ursula.id;
+
+const Cr = async (
+	pautaId: string,
+	tipo: TipoCriativo,
+	tema: string,
+	status: StatusCriativo,
+	prazo: number,
+	extra: Partial<typeof s.criativo.$inferInsert> = {},
+) => {
+	const [c] = await db
+		.insert(s.criativo)
+		.values({
+			pautaId,
+			tipo,
+			tema,
+			nome: nomeDoCriativo(tipo, tema),
+			status,
+			responsavelId: estaNaBandeja(status) ? null : quemFaz(status === "concluido" ? "agendamento" : status),
+			prazo: dia(prazo),
+			editoria: "Institucional",
+			objetivo: "Engajamento",
+			publicoAlvo: "Seguidores da marca",
+			...extra,
+		})
+		.returning();
+	// Histórico: cria em ToDo e anda passo a passo até o status atual.
+	const alvo = status === "concluido" ? ORDEM_PASSOS.length : ORDEM_PASSOS.indexOf(status);
+	const transicoes: (typeof s.criativoTransicao.$inferInsert)[] = [
+		{ criativoId: c.id, de: null, para: "todo", tipo: "criar", por: marcos.id, em: momento(prazo - 14) },
+	];
+	let atual: StatusCriativo = "todo";
+	for (let i = 0; i < alvo; i++) {
+		const para = proximoStatus(atual);
+		const tipoT =
+			atual === "preparacao" || atual === "organizacao"
+				? "puxar"
+				: atual === "aprovacao"
+					? "aprovado_cliente"
+					: "avancar";
+		transicoes.push({
+			criativoId: c.id,
+			de: atual,
+			para,
+			tipo: tipoT,
+			por: tipoT === "aprovado_cliente" ? null : quemFaz(atual),
+			em: momento(prazo - 13 + i),
+		});
+		atual = para;
+	}
+	await db.insert(s.criativoTransicao).values(transicoes);
+	return c;
+};
+
+// Volta às Aulas: um criativo em cada passo, para ver bandejas e barra de fases.
+const conteudoVolta = await Pt({
+	projetoId: volta.id,
+	titulo: "Conteúdo de lançamento",
+	briefing: "Campanha de matrículas 2027 com foco em famílias da região.",
+	prazo: dia(11),
+});
+const passosVolta: [TipoCriativo, string, StatusCriativo, number][] = [
+	["post", "Ano Novo", "todo", 20],
+	["carrossel", "Matrículas", "redacao", 10],
+	["reels", "Bastidores", "preparacao", 12],
+	["reels", "Equipe", "captacao", 13],
+	["reels", "Campus", "decupagem", 9],
+	["reels", "Dica · Volta às aulas", "edicao", 8],
+	["carrossel", "Educativo · 5 motivos", "organizacao", 9],
+	["post", "Matrículas", "design", 7],
+	["stories", "Contagem regressiva", "producao", 6],
+	["anuncio", "Matrículas abertas", "revisao", 5],
+	["reels", "Natal", "aprovacao", 4],
+	["post", "Boas-vindas · Dezembro", "entrega", 2],
+	["stories", "Bastidores", "agendamento", 1],
+	["carrossel", "Vestibular", "concluido", -5],
+];
+for (const [tipo, tema, status, prazo] of passosVolta) await Cr(conteudoVolta.id, tipo, tema, status, prazo);
+
+const natalEsb = await Pt({ projetoId: esbDez.id, titulo: "Natal", prazo: dia(14) });
+await Cr(natalEsb.id, "reels", "Natal · Ceia", "todo", 14, { editoria: "Datas comemorativas" });
+await Cr(natalEsb.id, "post", "Feliz Natal", "redacao", 12, { editoria: "Datas comemorativas" });
+
+// Móveis Serra (Bloqueado): produção pode avançar; portal e agendamento travados.
+const linhaAurora = await Pt({ projetoId: serraDez.id, titulo: "Lançamento Linha Aurora", prazo: dia(-2) });
+await Cr(linhaAurora.id, "carrossel", "Lançamento · Linha Aurora", "revisao", 0, {
+	editoria: "Promocional",
+	objetivo: "Conversão",
+});
+await Cr(linhaAurora.id, "post", "Venda · Fim de ano", "design", -2, {
+	editoria: "Promocional",
+	objetivo: "Conversão",
+});
+await Cr(linhaAurora.id, "reels", "Bastidores", "captacao", 2, { editoria: "Bastidores" });
+
+const bfPauta = await Pt({
+	projetoId: bf.id,
+	titulo: "Black Friday",
+	prazo: dia(-12),
+	status: "concluida",
+	concluidaEm: momento(-12),
+});
+await Cr(bfPauta.id, "carrossel", "ofertas", "concluido", -16, { editoria: "Promocional", objetivo: "Conversão" });
+await Cr(bfPauta.id, "reels", "contagem regressiva", "concluido", -13, { editoria: "Promocional" });
+
+// Clínica Vitta (Inadimplente): uma pauta liberada e uma aguardando a Direção.
+const dezVitta = await Pt({
+	projetoId: vittaMensal.id,
+	titulo: "Conteúdo de dezembro",
+	prazo: dia(9),
+	liberadaEm: momento(-8),
+});
+await db.insert(s.liberacao).values({
+	pautaId: dezVitta.id,
+	pedidoPor: marcos.id,
+	motivo: "Conteúdo já combinado antes do atraso.",
+	decisao: "liberado",
+	decididoPor: debora.id,
+	decididoEm: momento(-8),
+	pedidoEm: momento(-9),
+});
+await Cr(dezVitta.id, "reels", "Dica · Verão", "aprovacao", 3, { editoria: "Educativo" });
+await Cr(dezVitta.id, "post", "Dica · Hidratação", "producao", 6, { editoria: "Educativo" });
+await Cr(dezVitta.id, "carrossel", "Retrospectiva", "organizacao", 7);
+
+const janVitta = await Pt({
+	projetoId: vittaMensal.id,
+	titulo: "Campanha de check-up",
+	prazo: dia(28),
+	status: "aguardando_direcao",
+});
+await db.insert(s.liberacao).values({
+	pautaId: janVitta.id,
+	pedidoPor: marcos.id,
+	motivo: "Reunião de acerto marcada para 6/jan com a equipe da clínica.",
+	pedidoEm: momento(-1),
+});
+
+console.log("Seed pronto. Pessoas (senha girapix2026):");
+for (const p of [debora, marcos, ursula, carla, bruno]) console.log(`  ${p.perfil.padEnd(11)} ${p.nome}`);
+await db.$client.end();

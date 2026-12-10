@@ -7,6 +7,7 @@ Copie esta pasta para a raiz do repositório (o `CLAUDE.md` na raiz, `docs/`, `d
 Vamos construir o sistema de operação da Girapix. Leia, nesta ordem: `CLAUDE.md`, `docs/01-dominio.md`, `docs/02-modelo-de-dados.md` e `docs/04-etapas.md`. Passe os olhos em `design/LEIA.md`.
 
 Depois me devolva, **sem escrever código ainda**:
+
 1. O que você entendeu do sistema, em até 10 linhas.
 2. As dúvidas ou contradições que encontrou nos documentos.
 3. Os ajustes que você faria no `src/db/schema.ts` antes da primeira migration, e por quê.

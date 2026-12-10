@@ -82,16 +82,16 @@ export function faseDaPauta(statusCriativos: StatusCriativo[]): Fase {
 
 export type Perfil = "direcao" | "gestor" | "colaborador";
 export type Ator = { membroId: string; perfil: Perfil; areas: Area[] };
+export type StatusCliente = "ativo" | "inadimplente" | "bloqueado" | "alerta" | "arquivado";
 export type CriativoParaRegra = {
 	status: StatusCriativo;
 	responsavelId: string | null;
-	statusCliente: "ativo" | "inadimplente" | "bloqueado" | "alerta" | "arquivado";
+	statusCliente: StatusCliente;
+	/** A pauta teve o ok da Direção (cliente Inadimplente). Ver docs/01-dominio.md → Liberação. */
+	pautaLiberada: boolean;
 };
 
-export type Acao =
-	| { tipo: "puxar" }
-	| { tipo: "avancar" }
-	| { tipo: "atalho"; para: StatusCriativo };
+export type Acao = { tipo: "puxar" } | { tipo: "avancar" } | { tipo: "atalho"; para: StatusCriativo };
 
 /** Retorna null se pode, ou o motivo (texto para a interface) se não pode. */
 export function motivoParaNaoPermitir(ator: Ator, c: CriativoParaRegra, acao: Acao): string | null {
@@ -102,20 +102,32 @@ export function motivoParaNaoPermitir(ator: Ator, c: CriativoParaRegra, acao: Ac
 
 	if (acao.tipo === "puxar") {
 		if (!area) return "Este passo não é de bandeja.";
-		if (!ator.areas.includes(area) && !gestao) return "Só quem é da área pode puxar.";
+		// Só quem é da área puxa. Gestor e Direção de fora da área usam o atalho.
+		if (!ator.areas.includes(area)) return "Só quem é da área pode puxar.";
 		return null;
 	}
 
 	const destino = acao.tipo === "avancar" ? proximoStatus(c.status) : acao.para;
 
+	if (acao.tipo === "atalho" && destino === c.status) return "O criativo já está neste passo.";
+
 	// Cliente bloqueado: pode avançar o que já está em produção, mas não enviar ao portal nem agendar.
-	if (c.statusCliente === "bloqueado" && (destino === "aprovacao" || destino === "agendamento" || destino === "concluido")) {
+	if (
+		c.statusCliente === "bloqueado" &&
+		(destino === "aprovacao" || destino === "agendamento" || destino === "concluido")
+	) {
 		return "Cliente bloqueado: não dá para enviar ao portal, agendar nem publicar.";
+	}
+
+	// Cliente inadimplente: enviar ao portal exige o ok da Direção para esta pauta.
+	if (c.statusCliente === "inadimplente" && destino === "aprovacao" && !c.pautaLiberada) {
+		return "Cliente inadimplente: peça o ok da Direção para enviar esta pauta ao portal.";
 	}
 
 	if (acao.tipo === "avancar") {
 		if (area) return "Puxe para você antes de avançar.";
-		if (c.status === "aprovacao" && !gestao) return "Aguardando a decisão do cliente no portal.";
+		// Só o cliente tira o criativo da Aprovação. Gestor e Direção podem usar o atalho (ex.: cliente aprovou por fora).
+		if (c.status === "aprovacao") return "Aguardando a decisão do cliente no portal.";
 		if (!gestao && c.responsavelId !== ator.membroId) return "Só o responsável pode avançar.";
 		return null;
 	}
@@ -123,6 +135,37 @@ export function motivoParaNaoPermitir(ator: Ator, c: CriativoParaRegra, acao: Ac
 	// atalho
 	if (!gestao && c.responsavelId !== ator.membroId) return "Só o responsável, gestores ou a Direção usam o atalho.";
 	return null;
+}
+
+/** Tipo de registro em criativo_transicao para cada ação interna. */
+export type TipoTransicao =
+	| "criar"
+	| "puxar"
+	| "avancar"
+	| "atalho"
+	| "ajuste_cliente"
+	| "aprovado_cliente"
+	| "reatribuir";
+
+export type Movimento = { para: StatusCriativo; responsavelId: string | null; tipo: TipoTransicao };
+
+/**
+ * Calcula o resultado de uma ação já permitida (chamar depois de motivoParaNaoPermitir).
+ * Puxar: quem puxou vira responsável. Entrar num passo de recebimento limpa o responsável (vai para a bandeja).
+ */
+export function aplicarAcao(ator: Ator, c: Pick<CriativoParaRegra, "status" | "responsavelId">, acao: Acao): Movimento {
+	if (acao.tipo === "puxar") {
+		return { para: proximoStatus(c.status), responsavelId: ator.membroId, tipo: "puxar" };
+	}
+	const para = acao.tipo === "avancar" ? proximoStatus(c.status) : acao.para;
+	return { para, responsavelId: estaNaBandeja(para) ? null : c.responsavelId, tipo: acao.tipo };
+}
+
+/** Decisão do cliente no portal: ajuste volta para Revisão, aprovação vai para Entrega. */
+export function movimentoDoPortal(decisao: "aprovado" | "ajuste"): { para: StatusCriativo; tipo: TipoTransicao } {
+	return decisao === "ajuste"
+		? { para: "revisao", tipo: "ajuste_cliente" }
+		: { para: "entrega", tipo: "aprovado_cliente" };
 }
 
 /** Horas estimadas iniciais (seed de horas_estimadas). Ordem: reels, post, carrossel, stories, anuncio. */

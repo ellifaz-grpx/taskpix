@@ -7,6 +7,7 @@ Cada etapa termina com algo usável e testado. Não pule etapas. As etapas 0 a 5
 ## Etapa 0 · Fundação
 
 **Fazer**
+
 - Revisar `src/db/schema.ts` com `docs/02-modelo-de-dados.md`, gerar as tabelas do better-auth (CLI) e a primeira migration.
 - better-auth com e-mail e senha, **cadastro público desligado**. Middleware/layout que exige sessão e `membro.ativo`.
 - Helper de servidor `exigir(perfil | permissão)`, com a tabela de permissões de `docs/01-dominio.md` em `src/lib/permissoes.ts`.
@@ -29,6 +30,7 @@ Cada etapa termina com algo usável e testado. Não pule etapas. As etapas 0 a 5
 ## Etapa 2 · Clientes e projetos
 
 **Fazer**
+
 - **Clientes:** lista com os 6 blocos de filtro, aviso de contratos que vencem em 60 dias, filtros de Status e Nicho.
 - **Cadastro do cliente:** busca automática pelo CNPJ (BrasilAPI) e contatos.
 - **Contratos:** contratos com arquivos (só Direção).
@@ -47,6 +49,7 @@ Cada etapa termina com algo usável e testado. Não pule etapas. As etapas 0 a 5
 ## Etapa 3 · Pautas e criativos (o coração)
 
 **Fazer**
+
 - **Pauta:**
   - barra de fases;
   - briefing e referências;
@@ -74,6 +77,7 @@ Cada etapa termina com algo usável e testado. Não pule etapas. As etapas 0 a 5
 ## Etapa 4 · Portal de aprovação
 
 **Fazer**
+
 - **Envio para aprovação:**
   - "Enviar ao portal" na pauta: cria versão dos criativos em Aprovação e gera um link com validade de 30 dias.
   - O link pode ser copiado ou enviado por e-mail ao contato principal do cliente.
@@ -94,6 +98,7 @@ Cada etapa termina com algo usável e testado. Não pule etapas. As etapas 0 a 5
 **Design:** `Portal`, `Portal-Celular`
 
 **Pronto quando:**
+
 - O cliente aprova 2 criativos e pede ajuste em 1 pelo celular, sem login.
 - O ajuste aparece no criativo com a âncora.
 - A refação conta no indicador do projeto.
@@ -101,6 +106,7 @@ Cada etapa termina com algo usável e testado. Não pule etapas. As etapas 0 a 5
 ## Etapa 5 · Início, notificações e busca (fecha o MVP)
 
 **Fazer**
+
 - **Início (meu dia):** minha pauta, minha bandeja, atrasados e aprovações recentes.
 - **Notificações:** sininho com lista e "marcar como lidas", página de notificações e envio por e-mail conforme a preferência de cada pessoa.
 - **Jobs de rotina:** atraso (8h), contrato vencendo, resumo do dia e purga da lixeira.
@@ -115,6 +121,7 @@ Cada etapa termina com algo usável e testado. Não pule etapas. As etapas 0 a 5
 ## Etapa 6 · Segunda fase
 
 Itens independentes, na ordem de valor para a Girapix:
+
 1. **Calendário editorial**, por mês e por semana (`Calendario`, `M-Calendario`).
 2. **Equipe e capacidade**, com carga calculada por `horas_estimadas` e sugestão de quem tem menos carga ao atribuir (`Equipe`, `M-Equipe`).
 3. **Configurações completas:** metas, horas estimadas editáveis, listas, notificações e portal (`Configuracoes`).

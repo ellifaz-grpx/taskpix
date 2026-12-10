@@ -1,18 +1,20 @@
 # Sistema
 .DS_Store
+*.pem
 
 # Dependências e build
 node_modules/
 .next/
 dist/
 out/
+build/
 coverage/
 *.tsbuildinfo
 next-env.d.ts
 
 # Ambiente
-.env
-.env*.local
+.env*
+!.env.example
 
 # Logs
 *.log

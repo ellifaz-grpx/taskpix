@@ -51,6 +51,7 @@ configuracao, lista, horas_estimadas, auditoria
 ## Seed
 
 O seed deve ter os dados usados nas telas, para comparar o resultado com o design:
+
 - **Clientes:** Educação Sul Brasil, Móveis Serra (Bloqueado), Clínica Vitta (Inadimplente) e mais 3 Ativos.
 - **Pessoas:** Débora Girardi (Direção), Marcos Prado (Gestor), Ursula Reis (Criação), Carla Souza e Bruno Lima (Captação).
 - **Conteúdo:** projetos e pautas com criativos espalhados por todos os passos.
