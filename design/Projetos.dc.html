@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Projetos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<dc-import name="Navegacao" ativo="projetos" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5">
+
+<sc-if value="{{emLista}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 32px 24px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 8px">
+<div style="display: flex; align-items: center; gap: 16px">
+<sc-if value="{{ehCliente}}" hint-placeholder-val="{{ false }}"><div data-picture-slot="contain" style="width: 64px; height: 64px; flex: none; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEBE8; color: #78716C; font-size: 11px; display: flex; align-items: center; justify-content: center">Logo</div></sc-if>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-if value="{{ehCliente}}" hint-placeholder-val="{{ false }}"><nav aria-label="Caminho" style="font-size: 13px; color: #6B6762"><a href="#" style="color: #6B6762; text-decoration: none">Clientes</a> · <a href="Cliente.dc.html" style="color: #6B6762; text-decoration: none">{{cliente}}</a></nav></sc-if>
+<sc-if value="{{ehGeral}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 13px; color: #6B6762">Portfólio da agência</p></sc-if>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">{{titulo}}</h1>
+</div>
+</div>
+<button style="font: inherit; cursor: pointer; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600">+ Novo projeto</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px">
+<div role="radiogroup" aria-label="Filtrar por situação" style="grid-column: span 4; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{blocos}}" as="n" hint-placeholder-count="4">
+<button role="radio" aria-checked="{{n.on}}" onClick="{{n.pick}}" style="font: inherit; cursor: pointer; text-align: left; padding: 16px 18px; background: #FFFFFF; border: 1px solid {{n.borda}}; box-shadow: {{n.anel}}; border-radius: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 30px; font-weight: 700; color: {{n.cor}}; font-variant-numeric: tabular-nums">{{n.v}}</span>
+<span style="font-size: 13px; color: #57534E">{{n.nome}}</span>
+</button>
+</sc-for>
+</div>
+<sc-for list="{{indicadores}}" as="k" hint-placeholder-count="2">
+<div style="padding: 16px 18px; background: #FAFAF9; border: 1px solid #ECEBE8; border-radius: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 30px; font-weight: 700; color: {{k.cor}}; font-variant-numeric: tabular-nums">{{k.v}}</span>
+<span style="font-size: 13px; color: #57534E">{{k.nome}}</span>
+<span style="display: block; height: 4px; margin-top: 6px; border-radius: 4px; background: #ECEBE8; overflow: hidden"><span style="display: block; height: 100%; width: {{k.v}}; background: {{k.barra}}"></span></span>
+<span style="font-size: 11px; color: #78716C">{{k.dica}}</span>
+</div>
+</sc-for>
+</div>
+
+<main style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; display: flex; flex-direction: column">
+<div style="padding: 16px 20px; border-bottom: 1px solid #ECEBE8; display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">{{tituloLista}}</h2>
+<span style="flex: 1"></span>
+<label for="buscaProj" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar projeto</label>
+<input id="buscaProj" placeholder="Buscar projeto ou cliente" onChange="{{buscar}}" style="height: 36px; width: 220px; border: 1px solid #E7E5E4; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; color: #1C1917">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6B6762">Status
+<select value="{{filtro}}" onChange="{{mudarFiltro}}" style="height: 36px; border: 1px solid #E7E5E4; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; color: #1C1917; background: #FFFFFF; cursor: pointer">
+<option value="ativos">Todos os ativos</option><option value="Em risco">Em risco</option><option value="Atenção">Em atenção</option><option value="No prazo">No prazo</option><option value="Concluído">Concluídos</option>
+</select></label>
+<sc-if value="{{ehGeral}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6B6762">Cliente
+<select value="{{cliente}}" onChange="{{mudarCliente}}" style="height: 36px; border: 1px solid #E7E5E4; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; color: #1C1917; background: #FFFFFF; cursor: pointer">
+<option>Todos</option><option>Educação Sul Brasil</option><option>Móveis Serra</option><option>Clínica Vitta</option>
+</select></label></sc-if>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #44403C; cursor: pointer"><input type="checkbox" checked="{{concluidos}}" onChange="{{alternarConcluidos}}" style="width: 16px; height: 16px; margin: 0; accent-color: #0F766E">Mostrar concluídos</label>
+<div role="radiogroup" aria-label="Visualização" style="display: flex; gap: 2px; background: #F5F5F4; border-radius: 10px; padding: 3px">
+<sc-for list="{{vistas}}" as="v" hint-placeholder-count="2">
+<button role="radio" aria-checked="{{v.on}}" onClick="{{v.pick}}" style="font: inherit; cursor: pointer; height: 30px; padding: 0 14px; border: 0; border-radius: 8px; background: {{v.bg}}; box-shadow: {{v.sombra}}; font-size: 13px; font-weight: {{v.peso}}; color: #1C1917">{{v.nome}}</button>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ehTabela}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 12px 20px 20px; overflow-x: auto">
+<div style="min-width: 940px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 150px 90px 70px 110px 80px; gap: 14px; padding: 8px 14px; font-size: 12px; color: #78716C">
+<span>Projeto · Cliente</span><span>Saúde ↓</span><span>Progresso</span><span>Pontualidade</span><span>Refação</span><span>Entrega</span><span>Equipe</span>
+</div>
+<sc-for list="{{projetos}}" as="p" hint-placeholder-count="6">
+<button onClick="{{p.abrir}}" style="font: inherit; cursor: pointer; width: 100%; text-align: left; background: #FFFFFF; display: grid; grid-template-columns: minmax(0, 1fr) 110px 150px 90px 70px 110px 80px; gap: 14px; align-items: center; padding: 14px; border-radius: 12px; border: 1px solid #F0EFEC; color: #1C1917; font-size: 14px; opacity: {{p.opac}}">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600">{{p.nome}}</span><span style="font-size: 12px; color: #78716C">{{p.cliente}}<sc-if value="{{p.temAviso}}" hint-placeholder-val="{{ false }}"> <span style="display: inline-block; padding: 0 6px; border-radius: 4px; background: {{p.avisoBg}}; color: {{p.avisoFg}}; font-size: 11px; font-weight: 600">{{p.clienteStatus}}</span></sc-if> · {{p.motivo}}</span></span>
+<span style="justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: {{p.sBg}}; color: {{p.sFg}}; font-size: 12px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{p.sFg}}"></span>{{p.saude}}</span>
+<span style="display: flex; flex-direction: column; gap: 6px"><span style="height: 6px; border-radius: 6px; background: #F0EFEC; overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{p.pct}}; background: {{p.barra}}"></span></span><span style="font-size: 12px; color: #57534E">{{p.feitas}} de {{p.total}} pautas</span></span>
+<span style="font-variant-numeric: tabular-nums; font-weight: 500; color: {{p.pontCor}}">{{p.pont}}</span>
+<span style="font-variant-numeric: tabular-nums; color: #44403C">{{p.ref}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-variant-numeric: tabular-nums">{{p.prazo}}</span><span style="font-size: 12px; color: {{p.faltaCor}}">{{p.falta}}</span></span>
+<span style="display: flex">
+<sc-for list="{{p.equipe}}" as="e" hint-placeholder-count="3">
+<span title="{{e.nome}}" style="width: 26px; height: 26px; margin-right: -6px; border-radius: 50%; border: 2px solid #FFFFFF; background: #CCFBF1; color: #115E59; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{e.ini}}</span>
+</sc-for>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ehLinha}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 20px 24px; overflow-x: auto">
+<div style="min-width: 940px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px">
+<span></span>
+<div style="position: relative; height: 28px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); font-size: 12px; color: #78716C; border-bottom: 1px solid #F0EFEC">
+<sc-for list="{{semanas}}" as="s" hint-placeholder-count="9"><span style="border-left: 1px solid #F0EFEC; padding-left: 6px">{{s}}</span></sc-for>
+</div>
+</div>
+<sc-for list="{{projetos}}" as="p" hint-placeholder-count="6">
+<div style="display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: center; opacity: {{p.opac}}">
+<button onClick="{{p.abrir}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; text-align: left; display: flex; flex-direction: column; gap: 2px; min-width: 0; color: #1C1917; padding: 6px 0"><span style="font-size: 14px; font-weight: 600">{{p.nome}}</span><span style="font-size: 12px; color: #78716C">{{p.cliente}}</span></button>
+<div style="position: relative; height: 44px; background: repeating-linear-gradient(90deg, transparent 0, transparent calc(11.111% - 1px), #F5F5F4 calc(11.111% - 1px), #F5F5F4 11.111%)">
+<span style="position: absolute; top: 9px; left: {{p.x}}; width: {{p.w}}; height: 26px; border-radius: 8px; background: {{p.sBg}}; border: 1px solid {{p.sFg}}; box-sizing: border-box; overflow: hidden">
+<span style="display: block; height: 100%; width: {{p.pct}}; background: {{p.sFg}}; opacity: 0.22"></span>
+</span>
+<span style="position: absolute; top: 13px; left: calc({{p.x}} + 8px); font-size: 12px; font-weight: 600; color: {{p.sFg}}; white-space: nowrap">{{p.rotuloBarra}}</span>
+</div>
+</div>
+</sc-for>
+<div style="display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px">
+<span></span>
+<div style="position: relative; height: 20px"><span style="position: absolute; left: {{hojeX}}; top: 0; transform: translateX(-50%); font-size: 11px; font-weight: 600; color: #FFFFFF; background: #1C1917; padding: 2px 6px; border-radius: 4px">Hoje</span></div>
+</div>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</sc-if>
+
+<sc-if value="{{emProjeto}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 20px 32px 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6B6762">
+<button onClick="{{voltar}}" style="font: inherit; cursor: pointer; height: 34px; padding: 0 12px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; color: #1C1917; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>Projetos</button>
+<span aria-hidden="true">/</span><span style="color: #1C1917; font-weight: 500">{{nomeSel}}</span>
+</div>
+<dc-import name="Projeto" embutido="sim" projeto="{{sel}}" hint-size="100%,1000px"></dc-import>
+</sc-if>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cliente":{"editor":"enum","options":["","Educação Sul Brasil","Móveis Serra","Clínica Vitta"],"default":""},"vista":{"editor":"enum","options":["tabela","linha"],"default":"tabela"},"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { vista: null, filtro: 'ativos', concluidos: false, cliente: 'Todos', sel: null, busca: '' }; }
+renderVals() {
+const vista = this.state.vista ?? this.props.vista ?? 'tabela';
+const { filtro, concluidos, sel, busca } = this.state;
+const fixo = this.props.cliente || '';
+const cliente = fixo || this.state.cliente;
+const CS = { 'Educação Sul Brasil': 'Ativo', 'Móveis Serra': 'Alerta', 'Clínica Vitta': 'Inadimplente', 'Café Aroma': 'Ativo', 'Ótica Visão': 'Ativo', 'Studio Pilates Leve': 'Bloqueado', 'Construtora Horizonte': 'Arquivado' };
+const CSC = { Ativo: ['#F0FDF4', '#166534'], Alerta: ['#FFF7ED', '#9A3412'], Inadimplente: ['#FEF2F2', '#B91C1C'], Bloqueado: ['#E7E5E4', '#1C1917'], Arquivado: ['#F5F5F4', '#57534E'] };
+const S = { 'Em risco': ['#FEF2F2', '#B91C1C', 0], 'Atenção': ['#FFF7ED', '#9A3412', 1], 'No prazo': ['#F0FDF4', '#166534', 2], 'Concluído': ['#F5F5F4', '#57534E', 3] };
+const eq = (s) => s.split('').map((i) => ({ ini: i, nome: { J: 'Jajo', C: 'Cléo', U: 'Ursula' }[i] }));
+const inicio = Date.UTC(2026, 11, 1), dia = 86400000, janela = 63;
+const pos = (d) => Math.max(0, Math.min(100, ((d - inicio) / dia) / janela * 100));
+const hoje = Date.UTC(2026, 11, 9);
+const Pj = (id, nome, cli, saudeNome, motivo, feitas, total, pont, ref, ini, fim, equipe) => {
+const falta = Math.round((fim - hoje) / dia);
+const st = S[saudeNome];
+const x = pos(ini), xf = pos(fim);
+return { id, nome, cliente: cli, clienteStatus: CS[cli] || 'Ativo', temAviso: (CS[cli] || 'Ativo') !== 'Ativo', avisoBg: CSC[CS[cli] || 'Ativo'][0], avisoFg: CSC[CS[cli] || 'Ativo'][1],  saude: saudeNome, motivo, feitas, total, pct: Math.round(feitas / total * 100) + '%',
+pont: pont === null ? '—' : pont + '%', pontCor: pont !== null && pont < 80 ? '#9A3412' : '#1C1917', ref: ref === null ? '—' : ref + '%',
+prazo: new Date(fim).getUTCDate() + ' ' + ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][new Date(fim).getUTCMonth()],
+falta: saudeNome === 'Concluído' ? 'entregue' : falta < 0 ? 'atrasado ' + (-falta) + ' dias' : 'faltam ' + falta + ' dias', faltaCor: falta < 0 && saudeNome !== 'Concluído' ? '#B91C1C' : '#78716C',
+sBg: st[0], sFg: st[1], ordem: st[2], barra: saudeNome === 'Concluído' ? '#A8A29E' : '#0F766E', opac: saudeNome === 'Concluído' ? 0.65 : 1,
+x: x + '%', w: Math.max(4, xf - x) + '%', rotuloBarra: Math.round(feitas / total * 100) + '%',
+equipe: eq(equipe) };
+};
+const todos = [
+Pj('serra', 'Redes Sociais · Dezembro', 'Móveis Serra', 'Em risco', '1 pauta atrasada e 1 ajuste do cliente', 5, 12, 64, 31, Date.UTC(2026, 10, 25), Date.UTC(2026, 11, 31), 'JU'),
+Pj('volta', 'Campanha de Volta às Aulas', 'Educação Sul Brasil', 'Atenção', '2 pautas atrasadas', 3, 8, 78, 22, Date.UTC(2026, 11, 1), Date.UTC(2026, 11, 21), 'JCU'),
+Pj('trafego', 'Tráfego pago · Dezembro', 'Clínica Vitta', 'Atenção', 'aguardando aprovação de criativos', 2, 5, 82, 15, Date.UTC(2026, 11, 1), Date.UTC(2026, 11, 31), 'J'),
+Pj('vitta', 'Conteúdo mensal', 'Clínica Vitta', 'No prazo', 'tudo dentro do prazo', 3, 8, 95, 8, Date.UTC(2026, 11, 1), Date.UTC(2026, 11, 31), 'CJU'),
+Pj('esb', 'Redes Sociais · Dezembro', 'Educação Sul Brasil', 'No prazo', 'planejamento concluído', 1, 12, 100, 0, Date.UTC(2026, 11, 3), Date.UTC(2026, 11, 31), 'CU'),
+Pj('rebrand', 'Rebranding 2027', 'Móveis Serra', 'No prazo', 'começa em janeiro', 0, 6, null, null, Date.UTC(2027, 0, 5), Date.UTC(2027, 1, 1), 'JU'),
+Pj('bf', 'Black Friday', 'Móveis Serra', 'Concluído', 'encerrado em 30 nov', 9, 9, 89, 12, Date.UTC(2026, 10, 3), Date.UTC(2026, 10, 30), 'JCU'),
+Pj('vest', 'Vestibular de inverno', 'Educação Sul Brasil', 'Concluído', 'encerrado em 30 jul', 10, 10, 92, 10, Date.UTC(2026, 5, 1), Date.UTC(2026, 6, 30), 'JCU')
+];
+const doCliente = todos.filter((p) => cliente === 'Todos' || p.cliente === cliente);
+const q = busca.trim().toLowerCase();
+const projetos = doCliente.filter((p) => (filtro === 'ativos' ? (p.saude !== 'Concluído' || concluidos) : (p.saude === filtro || (concluidos && p.saude === 'Concluído'))) && (!q || (p.nome + ' ' + p.cliente).toLowerCase().includes(q))).sort((a, b) => a.ordem - b.ordem).map((p) => ({ ...p, abrir: () => this.setState({ sel: p.id }), atual: sel === p.id ? 'true' : 'false', itemBg: sel === p.id ? '#F0FDFA' : 'transparent', itemPeso: sel === p.id ? 600 : 500 }));
+const ativos = doCliente.filter((p) => p.saude !== 'Concluído');
+const comPont = ativos.filter((p) => p.pont !== '—');
+const media = comPont.length ? Math.round(comPont.reduce((s, p) => s + parseInt(p.pont, 10), 0) / comPont.length) : 0;
+const conta = (n) => doCliente.filter((p) => p.saude === n).length;
+return {
+accent: this.props.accent ?? '#0F766E',
+cliente, mudarCliente: (ev) => this.setState({ cliente: ev.target.value }),
+blocos: [['ativos', 'Projetos ativos', ativos.length, '#1C1917'], ['Em risco', 'Em risco', conta('Em risco'), '#B91C1C'], ['Atenção', 'Em atenção', conta('Atenção'), '#9A3412'], ['No prazo', 'No prazo', conta('No prazo'), '#166534']].map(([id, nome, v, cor]) => ({
+nome, v, cor, on: filtro === id ? 'true' : 'false', borda: filtro === id ? '#1C1917' : '#ECEBE8', anel: filtro === id ? '0 0 0 1px #1C1917' : 'none',
+pick: () => this.setState({ filtro: filtro === id && id !== 'ativos' ? 'ativos' : id }) })),
+mediaPont: media + '%',
+indicadores: (() => { const comRef = comPont.filter((p) => p.ref !== '—'); const mRef = comRef.length ? Math.round(comRef.reduce((s, p) => s + parseInt(p.ref, 10), 0) / comRef.length) : 0; return [
+{ nome: 'Pontualidade média', v: media + '%', cor: media < 80 ? '#9A3412' : '#1C1917', barra: '#0F766E', dica: 'Meta: 90% ou mais' },
+{ nome: 'Refação média', v: mRef + '%', cor: mRef > 20 ? '#9A3412' : '#1C1917', barra: '#EA580C', dica: 'Meta: até 15%' }]; })(),
+filtro, mudarFiltro: (ev) => this.setState({ filtro: ev.target.value }),
+concluidos, alternarConcluidos: () => this.setState({ concluidos: !concluidos }),
+vistas: [['tabela', 'Tabela'], ['linha', 'Linha do tempo']].map(([id, nome]) => ({ nome, on: vista === id ? 'true' : 'false', bg: vista === id ? '#FFFFFF' : 'transparent', sombra: vista === id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none', peso: vista === id ? 600 : 400, pick: () => this.setState({ vista: id }) })),
+ehTabela: vista === 'tabela', ehLinha: vista === 'linha',
+ehCliente: !!fixo, ehGeral: !fixo, titulo: fixo ? 'Projetos de ' + fixo : 'Projetos',
+emLista: !sel, emProjeto: !!sel, sel: sel || 'volta',
+voltar: () => this.setState({ sel: null }),
+nomeSel: sel ? (todos.find((p) => p.id === sel) || {}).nome : '',
+buscar: (ev) => this.setState({ busca: ev.target.value }),
+tituloLista: projetos.length + (projetos.length === 1 ? ' projeto' : ' projetos') + (filtro === 'ativos' ? '' : ' · ' + filtro.toLowerCase()),
+projetos,
+semanas: ['1 dez', '8 dez', '15 dez', '22 dez', '29 dez', '5 jan', '12 jan', '19 jan', '26 jan'],
+hojeX: pos(hoje) + '%'
+};
+}
+}
+</script>
+</body>
+</html>

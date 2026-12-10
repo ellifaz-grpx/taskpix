@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadastro de cliente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F7F5}
+a{color:#0F766E}a:hover{color:#115E59}
+button{font-family:inherit;cursor:pointer}
+.c{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500;color:#44403C;min-width:0}
+.c input,.c select{height:42px;width:100%;box-sizing:border-box;border:1px solid #E7E5E4;border-radius:10px;padding:0 12px;font:inherit;font-size:14px;font-weight:400;color:#1C1917;background:#FFFFFF}
+.c input::placeholder{color:#A8A29E}
+.c input:focus,.c select:focus{outline:2px solid #99F6E4;border-color:#0F766E}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<dc-import name="Navegacao" ativo="clientes" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding: 24px; box-sizing: border-box">
+
+<main style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; display: flex; flex-direction: column">
+<div style="padding: 28px 32px 24px; border-bottom: 1px solid #ECEBE8; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<nav aria-label="Caminho" style="font-size: 13px; color: #6B6762"><a href="#" style="color: #6B6762; text-decoration: none">Clientes</a> · Novo cliente</nav>
+<button aria-label="Fechar" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #57534E; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+</div>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Novo cliente</h1>
+<p style="margin: 0; font-size: 14px; color: #6B6762">Comece pelo CNPJ ou CPF: preenchemos razão social e endereço automaticamente.</p>
+</div>
+
+<form style="padding: 28px 32px 36px; display: flex; flex-direction: column; gap: 36px">
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Identificação</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<label for="doc" style="font-size: 13px; font-weight: 500; color: #44403C">CNPJ ou CPF</label>
+<div style="display: flex; gap: 8px">
+<input id="doc" placeholder="00.000.000/0000-00" style="flex: 1; min-width: 0; height: 42px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px">
+<button type="button" style="height: 42px; padding: 0 14px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; font-size: 13px; font-weight: 500; color: #0F766E">Buscar</button>
+</div>
+</div>
+<label class="c">Cliente <span style="font-weight: 400; color: #78716C; font-size: 12px; margin-top: -4px">nome que aparece nas pautas</span><input defaultValue="Educação Sul Brasil"></label>
+<label class="c" style="grid-column: span 2">Razão social<input placeholder="Preenchida pelo CNPJ"></label>
+<label class="c">Inscrição municipal<input placeholder="Opcional"></label>
+<label class="c">Nicho da empresa<select><option>Educação</option><option>Varejo</option><option>Indústria</option><option>Saúde</option><option>Serviços</option></select></label>
+<label class="c">Tamanho da empresa<select><option>Selecione</option><option>MEI</option><option>Microempresa</option><option>Pequena</option><option>Média</option><option>Grande</option></select></label>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px; border-top: 1px solid #F0EFEC; padding-top: 28px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Endereço</h2>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px 20px">
+<label class="c" style="grid-column: span 2">CEP<input placeholder="00000-000"></label>
+<label class="c" style="grid-column: span 4">Logradouro<input placeholder="Rua, avenida…"></label>
+<label class="c" style="grid-column: span 1">Número<input placeholder="Nº"></label>
+<label class="c" style="grid-column: span 2">Complemento<input placeholder="Sala, andar…"></label>
+<label class="c" style="grid-column: span 3">Bairro<input></label>
+<label class="c" style="grid-column: span 4">Cidade<input></label>
+<label class="c" style="grid-column: span 2">Estado<select><option>UF</option><option>PR</option><option>RS</option><option>SC</option><option>SP</option></select></label>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px; border-top: 1px solid #F0EFEC; padding-top: 28px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Contato e redes</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px">
+<label class="c">Telefone<input type="tel" placeholder="(00) 00000-0000"></label>
+<label class="c">E-mail<input type="email" placeholder="contato@empresa.com.br"></label>
+<label class="c">Site<input placeholder="www.empresa.com.br"></label>
+<label class="c">Instagram<input placeholder="@perfil"></label>
+<label class="c">LinkedIn<input placeholder="linkedin.com/company/…"></label>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #F0EFEC; padding-top: 28px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Contatos · 2</h2>
+<button type="button" style="border: 0; background: transparent; font-size: 13px; font-weight: 600; color: #0F766E; display: flex; align-items: center; gap: 6px; padding: 6px 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Adicionar pessoa</button>
+</div>
+<sc-for list="{{contatos}}" as="p" hint-placeholder-count="2">
+<div style="display: grid; grid-template-columns: 36px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 32px; gap: 14px; align-items: center; padding: 12px; border: 1px solid #F0EFEC; border-radius: 10px; font-size: 14px">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #CCFBF1; color: #115E59; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{p.ini}}</span>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 500">{{p.nome}}</span><span style="font-size: 12px; color: #78716C">{{p.cargo}}</span></span>
+<span style="color: #57534E">{{p.email}}</span>
+<span style="color: #57534E; font-variant-numeric: tabular-nums">{{p.tel}}</span>
+<button type="button" aria-label="Editar contato" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #78716C; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg></button>
+</div>
+</sc-for>
+</section>
+</form>
+</main>
+
+<aside style="flex: 1 1 340px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; gap: 8px">
+<button style="flex: 1; height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 500; color: #1C1917">Cancelar</button>
+<button style="flex: 1; height: 44px; border: 0; border-radius: 10px; background: {{accent}}; font-size: 14px; font-weight: 600; color: #FFFFFF">Salvar cliente</button>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; overflow: hidden">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 1; background: #EFEEEA; color: #78716C; font-size: 12px; display: flex; align-items: center; justify-content: center">Capa do cliente</div>
+<div style="padding: 0 20px 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: flex-end; gap: 12px; margin-top: -32px">
+<div data-picture-slot="contain" style="width: 72px; height: 72px; flex: none; border-radius: 16px; border: 3px solid #FFFFFF; background: #F5F5F4; color: #78716C; font-size: 11px; display: flex; align-items: center; justify-content: center">Logo</div>
+<span style="padding-bottom: 4px; font-size: 15px; font-weight: 600">Educação Sul Brasil</span>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="flex: 1; height: 36px; border: 1px dashed #D6D3D1; border-radius: 10px; background: transparent; font-size: 13px; color: #44403C">Enviar logotipo</button>
+<button style="flex: 1; height: 36px; border: 1px dashed #D6D3D1; border-radius: 10px; background: transparent; font-size: 13px; color: #44403C">Enviar capa</button>
+</div>
+<p style="margin: 0; font-size: 12px; color: #78716C">Logo em PNG ou SVG com fundo transparente · capa em 1500 × 500 px</p>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Status</h2>
+<div role="radiogroup" aria-label="Status do cliente" style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{status}}" as="s" hint-placeholder-count="5">
+<button type="button" role="radio" aria-checked="{{s.on}}" onClick="{{s.pick}}" style="font: inherit; cursor: pointer; height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: {{s.bg}}; box-shadow: {{s.sombra}}; font-size: 13px; font-weight: {{s.peso}}; color: {{s.texto}}; display: flex; align-items: center; justify-content: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{s.cor}}"></span>{{s.nome}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; color: #78716C">{{statusDica}}</p>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Contrato</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<label class="c">Início<input type="date" value="2026-01-05"></label>
+<label class="c">Término<input type="date" value="2026-12-31"></label>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #6B6762">Duração</span><span style="font-weight: 500">12 meses · faltam 22 dias</span></div>
+<div role="status" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: #FEF2F2; border: 1px solid #FECACA; font-size: 13px; color: #7F1D1D"><span style="flex: 1"><strong style="font-weight: 600">Vence em 22 dias.</strong> Avisamos a partir de 60 dias.</span><button style="font: inherit; cursor: pointer; height: 30px; padding: 0 10px; border: 1px solid #FCA5A5; border-radius: 8px; background: #FFFFFF; color: #991B1B; font-size: 12px; font-weight: 600">Renovar</button></div>
+<div style="border-top: 1px solid #F0EFEC; padding-top: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #44403C">Contratos e aditivos · 2</span>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #F0EFEC; border-radius: 10px; text-decoration: none; color: #1C1917; font-size: 13px"><span style="width: 32px; height: 32px; flex: none; border-radius: 8px; background: #FEF2F2; color: #B91C1C; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">PDF</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Contrato 2026.pdf</span><span style="font-size: 12px; color: #78716C">Assinado · 05 jan 2026</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#78716C" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></a>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #F0EFEC; border-radius: 10px; text-decoration: none; color: #1C1917; font-size: 13px"><span style="width: 32px; height: 32px; flex: none; border-radius: 8px; background: #FEF2F2; color: #B91C1C; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">PDF</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 500">Aditivo 01.pdf</span><span style="font-size: 12px; color: #78716C">Aguardando assinatura</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#78716C" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></a>
+<button style="height: 44px; border: 1px dashed #D6D3D1; border-radius: 10px; background: transparent; font-size: 13px; color: #44403C; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>Anexar contrato · PDF ou DOCX</button>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Projetos · 2</h2>
+<button style="border: 0; background: transparent; padding: 4px 0; font-size: 13px; font-weight: 600; color: #0F766E">+ Novo projeto</button>
+</div>
+<a href="Projetos-Cliente.dc.html" style="order: 99; height: 40px; border: 1px solid #E7E5E4; border-radius: 10px; color: #1C1917; text-decoration: none; font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px">Ver todos os projetos<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></a>
+<a href="Projeto.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #F0EFEC; border-radius: 10px; text-decoration: none; color: #1C1917; font-size: 13px">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 500">Campanha de Volta às Aulas</span><span style="padding: 1px 8px; border-radius: 999px; background: #F0FDFA; color: #115E59; font-size: 12px">Em andamento</span></span>
+<span style="height: 4px; border-radius: 4px; background: #F0EFEC; overflow: hidden; display: block"><span style="display: block; width: 40%; height: 100%; background: #0F766E"></span></span>
+<span style="display: flex; justify-content: space-between; font-size: 12px; color: #78716C"><span>4 de 10 pautas</span><span>Entrega 21 dez</span></span>
+</a>
+<a href="#" style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid #F0EFEC; border-radius: 10px; text-decoration: none; color: #1C1917; font-size: 13px">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 500">Redes Sociais · Dezembro</span><span style="padding: 1px 8px; border-radius: 999px; background: #F5F5F4; color: #44403C; font-size: 12px">Planejamento</span></span>
+<span style="height: 4px; border-radius: 4px; background: #F0EFEC; overflow: hidden; display: block"><span style="display: block; width: 10%; height: 100%; background: #0F766E"></span></span>
+<span style="display: flex; justify-content: space-between; font-size: 12px; color: #78716C"><span>1 de 12 pautas</span><span>Entrega 31 dez</span></span>
+</a>
+</div>
+</aside>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1580}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { status: 'Ativo' }; }
+renderVals() {
+const atual = this.state.status;
+const opcoes = [['Ativo', '#16A34A'], ['Inadimplente', '#DC2626'], ['Bloqueado', '#1C1917'], ['Alerta', '#EA580C'], ['Arquivado', '#A8A29E']];
+const dicas = { Ativo: 'Contrato vigente e pautas em andamento.', Inadimplente: 'Pagamento em atraso. Criar pauta ou enviar ao portal pede o ok da Direção, pauta a pauta.', Bloqueado: 'Sem novas pautas, portal ou agendamento. O que já está em produção pode avançar.', Alerta: 'Pede atenção: insatisfação, pendência ou risco de saída.', Arquivado: 'Relação encerrada. Some das listas, mas o histórico fica guardado.' };
+return {
+accent: this.props.accent ?? '#0F766E',
+statusDica: dicas[atual],
+status: opcoes.map(([nome, cor]) => ({
+nome, cor,
+on: nome === atual ? 'true' : 'false',
+bg: nome === atual ? '#1C1917' : '#FFFFFF',
+sombra: nome === atual ? 'none' : 'inset 0 0 0 1px #E7E5E4', texto: nome === atual ? '#FFFFFF' : '#1C1917',
+peso: nome === atual ? 600 : 400,
+pick: () => this.setState({ status: nome })
+})),
+contatos: [
+{ ini: 'M', nome: 'Mariana Costa', cargo: 'Gerente de marketing', email: 'mariana@[empresa].com.br', tel: '(51) 00000-0000' },
+{ ini: 'R', nome: 'Rafael Lima', cargo: 'Diretor · aprova peças', email: 'rafael@[empresa].com.br', tel: '(51) 00000-0000' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

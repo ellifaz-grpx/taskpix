@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cliente · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1300px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-direction: column">
+<dc-import name="MTopo" titulo="Educação Sul Brasil" sub="Cadastro do cliente" voltar="M-Clientes.dc.html" hint-size="390px,56px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; overflow: hidden">
+<div data-picture-slot style="width: 100%; aspect-ratio: 3 / 1; background: #EFEEEA; color: #78716C; font-size: 12px; display: flex; align-items: center; justify-content: center">Capa</div>
+<div style="padding: 0 14px 14px; display: flex; align-items: flex-end; gap: 12px; margin-top: -26px"><div data-picture-slot="contain" style="width: 60px; height: 60px; flex: none; border-radius: 14px; border: 3px solid #FFFFFF; background: #F5F5F4; color: #78716C; font-size: 10px; display: flex; align-items: center; justify-content: center">Logo</div><span style="padding-bottom: 4px; font-size: 16px; font-weight: 700">Educação Sul Brasil</span></div>
+</div>
+<div role="status" style="padding: 12px 14px; border-radius: 12px; background: #FEF2F2; border: 1px solid #FECACA; font-size: 13px; color: #7F1D1D; display: flex; align-items: center; gap: 10px"><span style="flex: 1"><strong>Contrato vence em 22 dias.</strong></span><button style="font: inherit; cursor: pointer; height: 32px; padding: 0 12px; border: 1px solid #FCA5A5; border-radius: 8px; background: #FFFFFF; color: #991B1B; font-size: 13px; font-weight: 600">Renovar</button></div>
+<section style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Status · só Direção</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{status}}" as="s" hint-placeholder-count="5"><button onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; border-radius: 999px; border: 0; background: {{s.bg}}; color: {{s.cor}}; box-shadow: {{s.anel}}; font-size: 13px; font-weight: 500">{{s.nome}}</button></sc-for></div></section>
+<section style="display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Identificação</h2>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">CNPJ ou CPF<input  placeholder="00.000.000/0000-00" style="height: 46px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; color: #1C1917; background: #FFFFFF"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Cliente<input defaultValue="Educação Sul Brasil" placeholder="" style="height: 46px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; color: #1C1917; background: #FFFFFF"></label><label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Razão social<input  placeholder="Preenchida pelo CNPJ" style="height: 46px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; color: #1C1917; background: #FFFFFF"></label></section>
+<section style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Projetos · 2</h2>
+<a href="M-Projeto.dc.html" style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 12px 14px; text-decoration: none; color: #1C1917; display: flex; flex-direction: column; gap: 6px"><span style="display: flex; justify-content: space-between"><strong style="font-size: 14px">Campanha de Volta às Aulas</strong><span style="font-size: 11px; font-weight: 600; color: #9A3412">Atenção</span></span><span style="height: 4px; border-radius: 4px; background: #F0EFEC; overflow: hidden; display: block"><span style="display: block; width: 38%; height: 100%; background: #0F766E"></span></span></a>
+<a href="M-Projetos.dc.html" style="height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; text-decoration: none; font-size: 14px; display: flex; align-items: center; justify-content: center">Ver todos os projetos</a></section>
+<p style="margin: 0; font-size: 12px; color: #78716C; text-align: center">Endereço, contatos, redes e contratos ficam nas seções abaixo.</p>
+<button style="font: inherit; cursor: pointer; height: 50px; border: 0; border-radius: 12px; background: #0F766E; color: #FFFFFF; font-size: 15px; font-weight: 600; flex: none">Salvar cliente</button>
+</main>
+<dc-import name="MTabs" ativo="mais" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1300}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { st: 'Ativo' }; }
+renderVals() {
+const { st } = this.state;
+return { status: ['Ativo', 'Inadimplente', 'Bloqueado', 'Alerta', 'Arquivado'].map((nome) => ({ nome, on: nome === st ? 'true' : 'false', bg: nome === st ? '#1C1917' : '#FFFFFF', cor: nome === st ? '#FFFFFF' : '#1C1917', anel: nome === st ? 'none' : 'inset 0 0 0 1px #E7E5E4', pick: () => this.setState({ st: nome }) })) };
+}
+}
+</script>
+</body>
+</html>

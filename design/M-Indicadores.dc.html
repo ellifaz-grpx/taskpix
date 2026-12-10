@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Indicadores · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1180px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-direction: column">
+<dc-import name="MTopo" titulo="Indicadores" voltar="M-Mais.dc.html" hint-size="390px,56px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 13px; color: #6B6762">Dezembro 2026 · comparado com novembro</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #57534E">{{k.nome}}</span><strong style="font-size: 22px">{{k.v}}</strong><span style="align-self: flex-start; padding: 1px 7px; border-radius: 999px; background: {{k.bg}}; color: {{k.fg}}; font-size: 11px; font-weight: 600">{{k.selo}} · {{k.meta}}</span></div>
+</sc-for>
+</div>
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Pontualidade por mês</h2>
+<div role="img" aria-label="Pontualidade de julho a dezembro: 79, 82, 80, 85, 81 e 84 por cento. Meta 90." style="position: relative; height: 140px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; align-items: end; border-bottom: 1px solid #E7E5E4">
+<span style="position: absolute; left: 0; right: 0; bottom: 90%; border-top: 2px dashed #57534E"></span>
+<sc-for list="{{barras}}" as="b" hint-placeholder-count="6"><span title="{{b.m}}: {{b.v}}%" style="display: block; height: {{b.h}}; border-radius: 4px 4px 0 0; background: #0F766E"></span></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; font-size: 11px; color: #78716C; text-align: center"><sc-for list="{{barras}}" as="b" hint-placeholder-count="6"><span>{{b.m}}</span></sc-for></div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">Por que refazemos</h2>
+<sc-for list="{{motivos}}" as="m" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; justify-content: space-between; font-size: 13px"><span>{{m.n}}</span><strong>{{m.v}}%</strong></span><span style="height: 6px; border-radius: 3px; background: #F5F5F4; overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{m.w}}; background: #EA580C"></span></span></div></sc-for>
+</section>
+</main>
+<dc-import name="MTabs" ativo="mais" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+renderVals() {
+const K = (nome, v, meta, s) => { const c = { ok: ['Na meta', '#F0FDF4', '#166534'], perto: ['Perto', '#FFF7ED', '#9A3412'], fora: ['Fora', '#FEF2F2', '#B91C1C'] }[s]; return { nome, v, meta, selo: c[0], bg: c[1], fg: c[2] }; };
+return {
+kpis: [K('Pontualidade', '84%', '90%', 'perto'), K('Refação', '15%', '10%', 'perto'), K('Atraso médio', '1,4 dia', '1 dia', 'perto'), K('Entregues', '64', '60', 'ok'), K('Aprovados de 1ª', '68%', '75%', 'perto'), K('Tempo de aprovação', '2,8 dias', '2 dias', 'fora')],
+barras: [['Jul', 79], ['Ago', 82], ['Set', 80], ['Out', 85], ['Nov', 81], ['Dez', 84]].map(([m, v]) => ({ m, v, h: v + '%' })),
+motivos: [['Texto ou legenda', 32], ['Cores ou identidade', 20], ['Corte ou ritmo do vídeo', 18], ['Falta de timing', 16], ['Informação errada', 14]].map(([n, v]) => ({ n, v, w: (v / 32 * 100) + '%' }))
+};
+}
+}
+</script>
+</body>
+</html>

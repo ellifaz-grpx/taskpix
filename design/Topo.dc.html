@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Barra superior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<header style="position: relative; z-index: 20; height: 64px; box-sizing: border-box; padding: 0 24px; background: #FFFFFF; border-bottom: 1px solid #ECEBE8; display: flex; align-items: center; gap: 12px; font-family: Inter, system-ui, sans-serif; color: #1C1917">
+<label for="buscaGeral" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Buscar</label>
+<div style="flex: 1; max-width: 520px; height: 40px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FAFAF9; color: #78716C">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+<input id="buscaGeral" placeholder="Buscar cliente, projeto, pauta ou criativo" style="flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 14px; color: #1C1917">
+<span style="font-size: 11px; padding: 2px 6px; border: 1px solid #E7E5E4; border-radius: 5px; background: #FFFFFF">Ctrl K</span>
+</div>
+<span style="flex: 1"></span>
+<a href="Tarefas.dc.html" style="height: 38px; padding: 0 14px; border-radius: 10px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center">+ Novo criativo</a>
+<div style="position: relative">
+<button onClick="{{alternar}}" aria-label="{{rotuloSino}}" aria-expanded="{{aberto}}" style="font: inherit; cursor: pointer; position: relative; width: 40px; height: 40px; border: 1px solid {{sinoBorda}}; border-radius: 10px; background: {{sinoBg}}; color: #44403C; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+<sc-if value="{{temNaoLidas}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; border: 2px solid #FFFFFF; background: #DC2626; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{naoLidas}}</span></sc-if>
+</button>
+
+<sc-if value="{{painelAberto}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Notificações" style="position: absolute; right: 0; top: 50px; width: 400px; max-width: calc(100vw - 32px); background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; box-shadow: 0 16px 40px rgba(28,25,23,0.14); display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 16px; font-weight: 700">Notificações</h2><button onClick="{{lerTudo}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 4px 0; font-size: 13px; color: #0F766E; font-weight: 500">Marcar tudo como lido</button></div>
+<div role="tablist" style="display: flex; gap: 2px; background: #F5F5F4; border-radius: 10px; padding: 3px">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="2">
+<button role="tab" aria-selected="{{a.on}}" onClick="{{a.pick}}" style="font: inherit; cursor: pointer; flex: 1; height: 30px; border: 0; border-radius: 8px; background: {{a.bg}}; box-shadow: {{a.sombra}}; font-size: 13px; font-weight: {{a.peso}}; color: #1C1917">{{a.nome}} <span style="color: #78716C; font-weight: 400">{{a.n}}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="max-height: 440px; overflow-y: auto; display: flex; flex-direction: column">
+<sc-for list="{{itens}}" as="n" hint-placeholder-count="5">
+<a href="{{n.link}}" onClick="{{n.ler}}" style="display: flex; gap: 12px; padding: 12px 16px; text-decoration: none; color: #1C1917; background: {{n.fundo}}; border-top: 1px solid #F5F5F4">
+<span style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: {{n.iconeBg}}; color: {{n.iconeCor}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{n.icone}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 13px; line-height: 1.45; color: #44403C"><strong style="color: #1C1917; font-weight: 600">{{n.quem}}</strong> {{n.texto}} <strong style="color: #1C1917; font-weight: 600">{{n.alvo}}</strong></span>
+<span style="font-size: 12px; color: #78716C">{{n.onde}} · {{n.quando}}</span>
+</span>
+<sc-if value="{{n.naoLida}}" hint-placeholder-val="{{ true }}"><span aria-label="Não lida" style="width: 8px; height: 8px; flex: none; margin-top: 6px; border-radius: 50%; background: #0F766E"></span></sc-if>
+</a>
+</sc-for>
+</div>
+<a href="Configuracoes.dc.html" style="padding: 12px 16px; border-top: 1px solid #ECEBE8; font-size: 13px; font-weight: 500; color: #0F766E; text-decoration: none; text-align: center">Preferências de notificação</a>
+</section>
+</sc-if>
+</div>
+<span style="width: 38px; height: 38px; border-radius: 50%; background: #CCFBF1; color: #115E59; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center" title="Ursula · Design">U</span>
+</header>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"aberto":{"editor":"boolean","default":false},"$preview":{"width":1208,"height":64}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { aberto: null, aba: 'mim', lidas: [] }; }
+renderVals() {
+const aberto = this.state.aberto ?? !!this.props.aberto;
+const { aba, lidas } = this.state;
+const tipos = { mencao: ['@', '#F5F5F4', '#44403C'], bandeja: ['↓', '#F5F3FF', '#5B21B6'], ajuste: ['!', '#FFF7ED', '#9A3412'], atraso: ['!', '#FEF2F2', '#B91C1C'], aprovado: ['✓', '#F0FDFA', '#0F766E'], contrato: ['$', '#FEF2F2', '#B91C1C'], cliente: ['i', '#F5F5F4', '#44403C'] };
+const N = (id, tipo, mim, quem, texto, alvo, onde, quando, link, lida) => ({ id, tipo, mim, quem, texto, alvo, onde, quando, link, lidaBase: lida });
+const todas = [
+N('n1', 'atraso', true, '', 'Está atrasado:', 'Post de Venda · Fim de ano', 'Móveis Serra · venceu 08 dez', 'hoje', 'Criativo-Feed.dc.html'),
+N('n2', 'ajuste', true, 'Móveis Serra', 'pediu ajuste em', 'Carrossel de Lançamento · Linha Aurora', 'Motivo: texto ou legenda', 'há 2h', 'Criativo-Carrossel.dc.html'),
+N('n3', 'bandeja', true, '', 'Chegou na sua bandeja:', 'Carrossel Educativo · 5 motivos', 'Organização · Educação Sul Brasil', 'há 1h', 'Tarefas.dc.html'),
+N('n4', 'mencao', true, 'Jajo', 'mencionou você em', 'Post de Matrículas', 'Campanha de Volta às Aulas', 'há 3h', 'Criativo-Feed.dc.html'),
+N('n5', 'aprovado', false, 'Mariana', 'aprovou', 'Reels de Natal', 'Portal · Educação Sul Brasil', 'há 20 min', 'Criativo.dc.html'),
+N('n6', 'contrato', false, '', 'Contrato vence em 22 dias:', 'Educação Sul Brasil', 'Clientes', 'hoje', 'Cliente.dc.html'),
+N('n7', 'cliente', false, 'Direção', 'mudou o status para Inadimplente:', 'Clínica Vitta', 'Clientes', 'ontem', 'Clientes.dc.html', true)
+];
+const lida = (n) => n.lidaBase || lidas.includes(n.id);
+const lista = (aba === 'mim' ? todas.filter((n) => n.mim) : todas);
+const naoLidas = todas.filter((n) => !lida(n)).length;
+return {
+aberto: aberto ? 'true' : 'false', painelAberto: aberto,
+alternar: () => this.setState({ aberto: !aberto }),
+rotuloSino: 'Notificações, ' + naoLidas + ' não lidas',
+naoLidas, temNaoLidas: naoLidas > 0,
+sinoBg: aberto ? '#F0FDFA' : '#FFFFFF', sinoBorda: aberto ? '#99F6E4' : '#E7E5E4',
+lerTudo: () => this.setState({ lidas: todas.map((n) => n.id) }),
+abas: [['mim', 'Para mim', todas.filter((n) => n.mim && !lida(n)).length], ['tudo', 'Tudo', naoLidas]].map(([id, nome, n]) => ({ nome, n: n || '', on: aba === id ? 'true' : 'false', bg: aba === id ? '#FFFFFF' : 'transparent', sombra: aba === id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none', peso: aba === id ? 600 : 400, pick: () => this.setState({ aba: id }) })),
+itens: lista.map((n) => { const t = tipos[n.tipo]; const nl = !lida(n); return { ...n, icone: t[0], iconeBg: t[1], iconeCor: t[2], naoLida: nl, fundo: nl ? (n.tipo === 'atraso' ? '#FEF2F2' : n.tipo === 'ajuste' ? '#FFFBEB' : '#F0FDFA') : '#FFFFFF', ler: () => this.setState({ lidas: lidas.concat(n.id) }) }; })
+};
+}
+}
+</script>
+</body>
+</html>

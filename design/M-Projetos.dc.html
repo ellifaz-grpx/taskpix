@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Projetos · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-direction: column">
+<dc-import name="MTopo" titulo="Projetos" sub="Portfólio da agência" hint-size="390px,56px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div role="radiogroup" aria-label="Situação" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{blocos}}" as="n" hint-placeholder-count="4"><button role="radio" aria-checked="{{n.on}}" onClick="{{n.pick}}" style="font: inherit; cursor: pointer; text-align: left; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; border-color: {{n.borda}}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 700; color: {{n.cor}}">{{n.v}}</span><span style="font-size: 12px; color: #57534E">{{n.nome}}</span></button></sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="padding: 10px 12px; border-radius: 12px; background: #FAFAF9; border: 1px solid #ECEBE8"><strong style="font-size: 18px">84%</strong><span style="display: block; font-size: 12px; color: #57534E">Pontualidade · meta 90%</span></div>
+<div style="padding: 10px 12px; border-radius: 12px; background: #FAFAF9; border: 1px solid #ECEBE8"><strong style="font-size: 18px">15%</strong><span style="display: block; font-size: 12px; color: #57534E">Refação · meta 15%</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{projetos}}" as="p" hint-placeholder-count="6">
+<a href="M-Projeto.dc.html" style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #1C1917">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{p.nome}}</span><span style="font-size: 12px; color: #78716C">{{p.cliente}}</span></span><span style="flex: none; align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: {{p.bg}}; color: {{p.fg}}; font-size: 11px; font-weight: 600">{{p.saude}}</span></span>
+<span style="height: 5px; border-radius: 5px; background: #F0EFEC; overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{p.pct}}; background: #0F766E"></span></span>
+<span style="display: flex; justify-content: space-between; font-size: 12px; color: #57534E"><span>{{p.motivo}}</span><span>{{p.prazo}}</span></span>
+</a>
+</sc-for>
+</div>
+</main>
+<dc-import name="MTabs" ativo="projetos" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { f: 'ativos' }; }
+renderVals() {
+const { f } = this.state;
+const S = { 'Em risco': ['#FEF2F2', '#B91C1C'], 'Atenção': ['#FFF7ED', '#9A3412'], 'No prazo': ['#F0FDF4', '#166534'] };
+const P = (nome, cliente, saude, motivo, pct, prazo) => ({ nome, cliente, saude, motivo, pct, prazo, bg: S[saude][0], fg: S[saude][1] });
+const todos = [P('Redes Sociais · Dezembro', 'Móveis Serra', 'Em risco', '1 atrasada, 1 ajuste', '42%', '31 dez'), P('Campanha de Volta às Aulas', 'Educação Sul Brasil', 'Atenção', '2 pautas atrasadas', '38%', '21 dez'), P('Tráfego pago · Dezembro', 'Clínica Vitta', 'Atenção', 'aguardando aprovação', '40%', '31 dez'), P('Conteúdo mensal', 'Clínica Vitta', 'No prazo', 'tudo no prazo', '38%', '31 dez'), P('Redes Sociais · Dezembro', 'Educação Sul Brasil', 'No prazo', 'produção começando', '8%', '31 dez'), P('Rebranding 2027', 'Móveis Serra', 'No prazo', 'começa em janeiro', '0%', '01 fev')];
+const conta = (s) => todos.filter((p) => p.saude === s).length;
+return {
+blocos: [['ativos', 'Projetos ativos', todos.length, '#1C1917'], ['Em risco', 'Em risco', conta('Em risco'), '#B91C1C'], ['Atenção', 'Em atenção', conta('Atenção'), '#9A3412'], ['No prazo', 'No prazo', conta('No prazo'), '#166534']].map(([id, nome, v, cor]) => ({ nome, v, cor, on: f === id ? 'true' : 'false', borda: f === id ? '#1C1917' : '#ECEBE8', pick: () => this.setState({ f: f === id ? 'ativos' : id }) })),
+projetos: todos.filter((p) => f === 'ativos' || p.saude === f)
+};
+}
+}
+</script>
+</body>
+</html>

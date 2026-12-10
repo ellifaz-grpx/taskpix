@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pauta · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1260px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-direction: column">
+<dc-import name="MTopo" titulo="Plano de mídia" sub="Campanha de Volta às Aulas" voltar="M-Pautas.dc.html" hint-size="390px,56px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 700">Plano de mídia</h1>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{etapas}}" as="e" hint-placeholder-count="4"><button onClick="{{e.pick}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 11px; font-weight: {{e.peso}}; color: {{e.cor}}"><span style="display: block; width: 100%; height: 4px; border-radius: 4px; background: {{e.barra}}"></span>{{e.nome}}</button></sc-for>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #6B6762">Etapa
+<select value="{{etapaValor}}" onChange="{{mudarEtapa}}" style="height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; color: #1C1917; background: #FFFFFF"><option value="0">1 · Planejamento</option><option value="1">2 · Captação</option><option value="2">3 · Criação</option><option value="3">4 · Entrega</option></select></label>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><button style="font: inherit; cursor: pointer; height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; font-size: 14px; color: #1C1917">▶ Iniciar 00:00</button><button style="font: inherit; cursor: pointer; height: 44px; border: 0; border-radius: 10px; background: #0F766E; color: #FFFFFF; font-size: 14px; font-weight: 600">Concluir</button></div>
+</div>
+<details style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 14px">
+<summary style="font-size: 14px; font-weight: 600; cursor: pointer">Briefing e referências</summary>
+<p style="margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #44403C">Seguem os temas que o cliente mandou para o mês de [MÊS]: [Tema 1], [Tema 2].</p>
+</details>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Criativos · 3</h2><button style="font: inherit; cursor: pointer; border: 0; background: transparent; color: #0F766E; font-size: 13px; font-weight: 600">+ Novo</button></div>
+<sc-for list="{{criativos}}" as="t" hint-placeholder-count="3">
+<a href="M-Criativo.dc.html" style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: #1C1917">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 15px; font-weight: 600">{{t.nome}}</span><span style="display: flex; gap: 6px; align-items: center"><span style="padding: 2px 8px; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; font-size: 11px; font-weight: 600">{{t.status}}</span><span style="font-size: 12px; color: #78716C">Reels · Cléo · 11 dez</span></span></span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8A29E" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+</a>
+</sc-for>
+</section>
+<section style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Conteúdo · 6</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<div data-picture-slot style="aspect-ratio: 4 / 5; border-radius: 10px; background: #EFEEEA; color: #78716C; font-size: 10px; display: flex; align-items: center; justify-content: center">Arte 1</div>
+<div style="aspect-ratio: 4 / 5; border-radius: 10px; background: #292524"></div>
+<div data-picture-slot style="aspect-ratio: 4 / 5; border-radius: 10px; background: #EFEEEA; color: #78716C; font-size: 10px; display: flex; align-items: center; justify-content: center">Arte 2</div>
+<div data-picture-slot style="aspect-ratio: 4 / 5; border-radius: 10px; background: #EFEEEA; color: #78716C; font-size: 10px; display: flex; align-items: center; justify-content: center">Arte 3</div>
+<div style="aspect-ratio: 4 / 5; border-radius: 10px; background: #292524"></div>
+<div data-picture-slot style="aspect-ratio: 4 / 5; border-radius: 10px; background: #EFEEEA; color: #78716C; font-size: 10px; display: flex; align-items: center; justify-content: center">Capa</div>
+</div>
+</section>
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Comentários · 3</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #44403C"><strong style="color: #1C1917">Jajo</strong> · 2h<br>Subi a v2 da arte, falta ajustar o CTA.</p>
+<input placeholder="Comentar… use @" aria-label="Comentário" style="height: 42px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px">
+</section>
+</main>
+<dc-import name="MTabs" ativo="pautas" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { etapa: 1 }; }
+renderVals() {
+const cur = this.state.etapa;
+const CORES = { Planejamento: ['#EFF6FF', '#1E40AF'], Captação: ['#FFF7ED', '#9A3412'], Criação: ['#F5F3FF', '#5B21B6'], Entrega: ['#F0FDFA', '#115E59'] };
+const FASE = { ToDo: 'Planejamento', Redação: 'Planejamento', Preparação: 'Captação', Captação: 'Captação', Decupagem: 'Captação', Edição: 'Captação', Organização: 'Criação', Design: 'Criação', Produção: 'Criação', Revisão: 'Criação', 'Aprovação (Portal)': 'Entrega', Entrega: 'Entrega', Agendamento: 'Entrega' };
+const TELA = { Reels: 'M-Criativo.dc.html', Feed: 'M-Criativo.dc.html', Carrossel: 'M-Criativo.dc.html' };
+const C = (nome, status) => ({ nome, status, bg: CORES[FASE[status]][0], fg: CORES[FASE[status]][1] });
+return {
+etapas: ['Planejamento', 'Captação', 'Criação', 'Entrega'].map((nome, i) => ({ nome, barra: i < cur ? '#1C1917' : i === cur ? '#0F766E' : '#E7E5E4', cor: i > cur ? '#78716C' : '#1C1917', peso: i === cur ? 700 : 500, pick: () => this.setState({ etapa: i }) })),
+etapaValor: String(cur), mudarEtapa: (ev) => this.setState({ etapa: Number(ev.target.value) }),
+criativos: [C('Reels de Natal', 'Captação'), C('Reels de Retrospectiva 2026', 'Edição'), C('Reels Institucional', 'Redação')]
+};
+}
+}
+</script>
+</body>
+</html>

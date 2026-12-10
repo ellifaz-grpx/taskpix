@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início · meu dia</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<dc-import name="Navegacao" ativo="inicio" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; padding: 32px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 8px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 13px; color: #6B6762">Quarta, 9 de dezembro</p>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Boa tarde, Ursula</h1>
+<p style="margin: 0; font-size: 15px; color: #57534E">{{frase}}</p>
+</div>
+<a href="Tarefas.dc.html" style="height: 40px; padding: 0 16px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; text-decoration: none; font-size: 14px; font-weight: 500; display: flex; align-items: center">Ver todas as pautas</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<div style="flex: 999 1 600px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{numeros}}" as="n" hint-placeholder-count="4">
+<a href="Tarefas.dc.html" style="padding: 16px 18px; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; text-decoration: none; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 28px; font-weight: 700; color: {{n.cor}}; font-variant-numeric: tabular-nums">{{n.valor}}</span>
+<span style="font-size: 13px; color: #57534E">{{n.nome}}</span>
+</a>
+</sc-for>
+</div>
+
+<a href="Criativo-Feed.dc.html" style="display: flex; align-items: center; gap: 16px; padding: 18px 20px; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; text-decoration: none; color: #1C1917">
+<span style="width: 56px; height: 70px; flex: none; border-radius: 8px; background: #EFEEEA"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Continuar de onde parou</span>
+<span style="font-size: 16px; font-weight: 600">Post de Matrículas</span>
+<span style="font-size: 13px; color: #78716C">› Campanha de Volta às Aulas - Educação Sul Brasil · Design · 1h20 registradas</span>
+</span>
+<span style="height: 44px; padding: 0 18px; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>Retomar</span>
+</a>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Precisa de você agora</h2>
+<sc-for list="{{urgentes}}" as="u" hint-placeholder-count="2">
+<a href="{{u.link}}" style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; border: 1px solid {{u.borda}}; background: {{u.fundo}}; text-decoration: none; color: #1C1917">
+<span style="width: 8px; height: 8px; flex: none; border-radius: 50%; background: {{u.ponto}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{u.nome}}</span><span style="font-size: 12px; color: #78716C">› {{u.pauta}} - {{u.cliente}}</span></span>
+<span style="font-size: 13px; font-weight: 600; color: {{u.motivoCor}}">{{u.motivo}}</span>
+</a>
+</sc-for>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B6762" stroke-width="2" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Minha bandeja · {{nBandeja}}</h2>
+</div>
+<sc-for list="{{bandeja}}" as="b" hint-placeholder-count="2">
+<div style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 12px; border: 1px dashed #E7E5E4">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{b.nome}}</span><span style="font-size: 12px; color: #78716C">› {{b.pauta}} - {{b.cliente}} · {{b.tipo}} · prazo {{b.data}}</span></span>
+<button onClick="{{b.puxar}}" style="font: inherit; cursor: pointer; height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: #1C1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Puxar para mim</button>
+</div>
+</sc-for>
+<sc-if value="{{bandejaVazia}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 4px; font-size: 14px; color: #78716C">Bandeja vazia. Nada esperando você.</p></sc-if>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0 0 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Minha pauta · {{nPauta}}</h2>
+<sc-for list="{{pauta}}" as="t" hint-placeholder-count="4">
+<a href="{{t.link}}" style="display: grid; grid-template-columns: minmax(0, 1fr) 88px 70px 160px; gap: 14px; align-items: center; padding: 11px 12px; border-radius: 10px; border: 1px solid #F0EFEC; text-decoration: none; color: #1C1917; font-size: 14px">
+<span style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 500">{{t.nome}}</span><span style="font-size: 12px; color: #78716C">› {{t.pauta}} - {{t.cliente}}</span></span>
+<span style="justify-self: start; padding: 2px 8px; border-radius: 6px; background: #F5F5F4; color: #44403C; font-size: 12px">{{t.tipo}}</span>
+<span style="color: {{t.dataCor}}; font-weight: {{t.dataPeso}}; font-variant-numeric: tabular-nums">{{t.data}}</span>
+<span style="justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{t.fg}}"></span>{{t.status}}</span>
+</a>
+</sc-for>
+</section>
+</div>
+
+<aside style="flex: 1 1 340px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Publicações · hoje e amanhã</h2>
+<sc-for list="{{publicacoes}}" as="p" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start">
+<span style="display: flex; flex-direction: column; font-variant-numeric: tabular-nums"><span style="font-size: 14px; font-weight: 600">{{p.hora}}</span><span style="font-size: 12px; color: #78716C">{{p.dia}}</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid {{p.linha}}"><span style="font-size: 14px; font-weight: 500">{{p.nome}}</span><span style="font-size: 12px; color: #78716C">{{p.cliente}} · {{p.tipo}}</span></span>
+</div>
+</sc-for>
+<a href="#" style="font-size: 13px; font-weight: 500; text-decoration: none; color: #0F766E">Abrir calendário</a>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Atividade recente</h2>
+<sc-for list="{{atividade}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; gap: 10px; font-size: 13px; line-height: 1.5">
+<span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: {{a.bg}}; color: {{a.fg}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{a.icone}}</span>
+<p style="margin: 0; color: #44403C"><strong style="color: #1C1917; font-weight: 600">{{a.quem}}</strong> {{a.texto}} <span style="color: #1C1917; font-weight: 500">{{a.alvo}}</span><br><span style="font-size: 12px; color: #78716C">{{a.quando}}</span></p>
+</div>
+</sc-for>
+</section>
+</aside>
+
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1220}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { puxados: [] }; }
+renderVals() {
+const { puxados } = this.state;
+const cores = { Planejamento: ['#EFF6FF', '#1E40AF'], Captação: ['#FFF7ED', '#9A3412'], Criação: ['#F5F3FF', '#5B21B6'], Entrega: ['#F0FDFA', '#115E59'] };
+const fase = { Organização: 'Criação', Design: 'Criação', Produção: 'Criação', Revisão: 'Criação', 'Aprovação (Portal)': 'Entrega' };
+const telas = { Reels: 'Criativo.dc.html', Feed: 'Criativo-Feed.dc.html', Carrossel: 'Criativo-Carrossel.dc.html' };
+const C = (nome, tipo, pauta, cliente, data, status, atrasado) => ({ nome, tipo, pauta, cliente, data, status, link: telas[tipo], bg: cores[fase[status]][0], fg: cores[fase[status]][1], dataCor: atrasado ? '#B91C1C' : '#57534E', dataPeso: atrasado ? 600 : 400 });
+const bandejaBase = [
+C('Carrossel Educativo · 5 motivos', 'Carrossel', 'Campanha de Volta às Aulas', 'Educação Sul Brasil', '15 dez', 'Organização'),
+C('Carrossel de Agenda', 'Carrossel', 'Conteúdo mensal', 'Clínica Vitta', '19 dez', 'Organização')
+];
+const pautaBase = [
+C('Post de Venda · Fim de ano', 'Feed', 'Redes Sociais · Dezembro', 'Móveis Serra', '08 dez', 'Revisão', true),
+C('Carrossel de Lançamento · Linha Aurora', 'Carrossel', 'Redes Sociais · Dezembro', 'Móveis Serra', '10 dez', 'Aprovação (Portal)'),
+C('Post de Matrículas', 'Feed', 'Campanha de Volta às Aulas', 'Educação Sul Brasil', '14 dez', 'Design'),
+C('Carrossel de Retrospectiva', 'Carrossel', 'Conteúdo mensal', 'Clínica Vitta', '17 dez', 'Produção')
+];
+const bandeja = bandejaBase.filter((b) => !puxados.includes(b.nome)).map((b) => ({ ...b, puxar: () => this.setState({ puxados: puxados.concat(b.nome) }) }));
+const pauta = pautaBase.concat(bandejaBase.filter((b) => puxados.includes(b.nome)).map((b) => C(b.nome, b.tipo, b.pauta, b.cliente, b.data, 'Design')));
+const urg = (nome, pauta, cliente, tipo, motivo, tom) => ({ nome, pauta, cliente, link: telas[tipo], motivo, motivoCor: tom === 'atraso' ? '#B91C1C' : '#9A3412', ponto: tom === 'atraso' ? '#DC2626' : '#EA580C', fundo: tom === 'atraso' ? '#FEF2F2' : '#FFF7ED', borda: tom === 'atraso' ? '#FECACA' : '#FED7AA' });
+return {
+accent: this.props.accent ?? '#0F766E',
+frase: '1 criativo atrasado, 1 ajuste do cliente e ' + bandeja.length + ' na sua bandeja.',
+numeros: [
+{ nome: 'Na minha bandeja', valor: bandeja.length, cor: bandeja.length ? '#9A3412' : '#1C1917' },
+{ nome: 'Na minha pauta', valor: pauta.length, cor: '#1C1917' },
+{ nome: 'Vencem em 3 dias', valor: 2, cor: '#1C1917' },
+{ nome: 'Atrasados', valor: 1, cor: '#B91C1C' }
+],
+urgentes: [
+urg('Post de Venda · Fim de ano', 'Redes Sociais · Dezembro', 'Móveis Serra', 'Feed', 'Venceu 08 dez', 'atraso'),
+urg('Carrossel de Lançamento · Linha Aurora', 'Redes Sociais · Dezembro', 'Móveis Serra', 'Carrossel', 'Cliente pediu ajuste', 'ajuste')
+],
+bandeja, nBandeja: bandeja.length, bandejaVazia: bandeja.length === 0,
+pauta, nPauta: pauta.length,
+publicacoes: [
+{ hora: '12:00', dia: 'hoje', nome: 'Post de Produto · Mesa Aurora', cliente: 'Móveis Serra', tipo: 'Feed', linha: '#0F766E' },
+{ hora: '18:00', dia: 'hoje', nome: 'Reels de Dica · Verão', cliente: 'Clínica Vitta', tipo: 'Reels', linha: '#0F766E' },
+{ hora: '09:00', dia: 'amanhã', nome: 'Carrossel de Matrículas', cliente: 'Educação Sul Brasil', tipo: 'Carrossel', linha: '#E7E5E4' }
+],
+atividade: [
+{ icone: '✓', bg: '#F0FDFA', fg: '#0F766E', quem: 'Mariana', texto: '(Educação Sul Brasil) aprovou', alvo: 'Reels de Natal', quando: 'há 20 min' },
+{ icone: '!', bg: '#FFF7ED', fg: '#9A3412', quem: 'Móveis Serra', texto: 'pediu ajuste em', alvo: 'Carrossel de Lançamento · Linha Aurora', quando: 'há 2h' },
+{ icone: '@', bg: '#F5F5F4', fg: '#44403C', quem: 'Jajo', texto: 'mencionou você em', alvo: 'Post de Matrículas', quando: 'há 3h' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

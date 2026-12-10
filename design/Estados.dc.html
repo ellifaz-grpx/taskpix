@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estados do sistema</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes gpx-brilho{0%{background-position:100% 0}100%{background-position:0 0}}
+.gpx-sk{background:linear-gradient(90deg,#F0EFEC 0%,#F7F7F5 40%,#F0EFEC 80%);background-size:250% 100%;animation:gpx-brilho 1.4s ease-in-out infinite;border-radius:6px}
+@media (prefers-reduced-motion: reduce){.gpx-sk{animation:none}}
+</style>
+</helmet>
+<div style="min-height: 1700px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; gap: 32px">
+
+<header style="display: flex; flex-direction: column; gap: 6px; max-width: 760px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Estados do sistema</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #57534E">Como cada tela se comporta quando não tem nada, quando está carregando, quando algo dá errado e quando alguém vai excluir. A regra de texto é a mesma em todos: dizer o que aconteceu e qual é o próximo passo.</p>
+</header>
+
+<sc-for list="{{grupos}}" as="g" hint-placeholder-count="4">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #6B6762">{{g.nome}}</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{g.cards}}" as="c" hint-placeholder-count="3">
+<article style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; overflow: hidden; display: flex; flex-direction: column">
+<div style="padding: 10px 16px; border-bottom: 1px solid #F0EFEC; font-size: 12px; color: #78716C; display: flex; justify-content: space-between; gap: 8px"><span style="font-weight: 600; color: #44403C">{{c.titulo}}</span><span>{{c.onde}}</span></div>
+
+<sc-if value="{{c.vazio}}" hint-placeholder-val="{{ true }}">
+<div style="min-height: 260px; padding: 28px 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center">
+<span style="width: 52px; height: 52px; border-radius: 16px; background: #F0FDFA; color: #0F766E; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icone}}"></path></svg></span>
+<span style="font-size: 16px; font-weight: 600">{{c.h}}</span>
+<span style="font-size: 14px; line-height: 1.5; color: #57534E; max-width: 300px">{{c.p}}</span>
+<button style="font: inherit; cursor: pointer; margin-top: 6px; height: 40px; padding: 0 16px; border: {{c.btnBorda}}; border-radius: 10px; background: {{c.btnBg}}; color: {{c.btnCor}}; font-size: 14px; font-weight: 600">{{c.btn}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{c.skLista}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 260px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px" aria-busy="true" aria-label="Carregando pautas">
+<sc-for list="{{c.linhas}}" as="l" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 12px"><span class="gpx-sk" style="width: 32px; height: 32px; border-radius: 50%"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span class="gpx-sk" style="height: 12px; width: {{l}}"></span><span class="gpx-sk" style="height: 10px; width: 40%"></span></span><span class="gpx-sk" style="width: 70px; height: 22px; border-radius: 999px"></span></div>
+</sc-for>
+<span style="font-size: 12px; color: #A8A29E">Esqueleto aparece só se demorar mais de 300 ms</span>
+</div>
+</sc-if>
+
+<sc-if value="{{c.upload}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 260px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; justify-content: center">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="font-weight: 600">Enviando 3 de 6</span><span style="color: #57534E">cerca de 2 min</span></div>
+<div style="height: 8px; border-radius: 999px; background: #F0EFEC; overflow: hidden" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100"><div style="width: 64%; height: 100%; background: #0F766E; border-radius: 999px"></div></div>
+<sc-for list="{{c.arquivos}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px"><span style="width: 18px; height: 18px; border-radius: 50%; background: {{a.bg}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700">{{a.ic}}</span><span style="flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{a.nome}}</span><span style="color: #78716C">{{a.st}}</span></div>
+</sc-for>
+<span style="font-size: 12px; color: #78716C">Pode sair da tela: o envio continua.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{c.erro}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 260px; padding: 24px 22px; display: flex; flex-direction: column; justify-content: center; gap: 12px">
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; background: {{c.bg}}; border: 1px solid {{c.borda}}">
+<span style="width: 28px; height: 28px; flex: none; border-radius: 50%; background: {{c.icBg}}; color: #FFFFFF; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center" aria-hidden="true">!</span>
+<span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 600; color: {{c.cor}}">{{c.h}}</span><span style="font-size: 14px; line-height: 1.5; color: #44403C">{{c.p}}</span></span>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button style="font: inherit; cursor: pointer; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: #1C1917; color: #FFFFFF; font-size: 14px; font-weight: 600">{{c.btn}}</button>
+<sc-if value="{{c.btn2}}" hint-placeholder-val="{{ false }}"><button style="font: inherit; cursor: pointer; height: 40px; padding: 0 16px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">{{c.btn2}}</button></sc-if>
+</div>
+<span style="font-size: 12px; color: #A8A29E">{{c.nota}}</span>
+</div>
+</sc-if>
+
+<sc-if value="{{c.modal}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 260px; padding: 20px; background: #E7E5E4; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{modalAberto}}" hint-placeholder-val="{{ true }}">
+<div role="dialog" aria-modal="true" style="width: 100%; background: #FFFFFF; border-radius: 16px; box-shadow: 0 16px 40px rgba(28,25,23,0.18); padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 17px; font-weight: 700">Excluir a pauta Black Friday?</span>
+<span style="font-size: 14px; line-height: 1.5; color: #44403C">Os 6 criativos vão junto para a <strong>lixeira</strong> do projeto. Dá para restaurar por 30 dias.</span>
+<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px">
+<button style="font: inherit; cursor: pointer; height: 40px; padding: 0 14px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Cancelar</button>
+<button onClick="{{excluir}}" style="font: inherit; cursor: pointer; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #B91C1C; color: #FFFFFF; font-size: 14px; font-weight: 600">Excluir pauta</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{modalFechado}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="background: #1C1917; color: #FFFFFF; border-radius: 12px; padding: 12px 16px; font-size: 14px; display: flex; gap: 16px; align-items: center">Pauta excluída<button onClick="{{desfazer}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; color: #5EEAD4; font-size: 14px; font-weight: 600">Desfazer</button></div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{c.lixeira}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 260px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{c.itens}}" as="i" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #F5F5F4"><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{i.nome}}</span><span style="font-size: 12px; color: #78716C">{{i.info}}</span></span><button style="font: inherit; cursor: pointer; height: 34px; padding: 0 12px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; font-size: 13px; color: #1C1917">Restaurar</button></div>
+</sc-for>
+<span style="font-size: 12px; color: #78716C; margin-top: 4px">Depois de 30 dias, some de vez. Só a Direção pode apagar antes.</span>
+</div>
+</sc-if>
+
+<sc-if value="{{c.bloq}}" hint-placeholder-val="{{ false }}">
+<div style="min-height: 260px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; justify-content: center">
+<div style="display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #F5F5F4; font-size: 13px; color: #44403C"><span style="padding: 2px 8px; border-radius: 999px; background: #44403C; color: #FFFFFF; font-size: 11px; font-weight: 600">Bloqueado</span>Móveis Serra · produção pausada</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button disabled aria-describedby="gpx-bloq-msg" style="font: inherit; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: #E7E5E4; color: #78716C; font-size: 14px; font-weight: 600; cursor: not-allowed">+ Nova pauta</button>
+<button disabled style="font: inherit; height: 40px; padding: 0 14px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FAFAF9; color: #A8A29E; font-size: 14px; cursor: not-allowed">Enviar ao portal</button>
+</div>
+<p id="gpx-bloq-msg" style="margin: 0; font-size: 14px; line-height: 1.5; color: #44403C">Não dá para criar pautas, enviar ao portal ou agendar enquanto o cliente estiver bloqueado. O que já está em produção pode avançar. <strong>Só a Direção muda o status.</strong></p>
+</div>
+</sc-if>
+</article>
+</sc-for>
+</div>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { excluido: false }; }
+renderVals() {
+const base = { vazio: false, skLista: false, upload: false, erro: false, modal: false, lixeira: false, bloq: false };
+const V = (titulo, onde, icone, h, p, btn, principal) => ({ ...base, vazio: true, titulo, onde, icone, h, p, btn, btnBg: principal ? '#0F766E' : '#FFFFFF', btnCor: principal ? '#FFFFFF' : '#1C1917', btnBorda: principal ? '0' : '1px solid #E7E5E4' });
+const E = (titulo, onde, tom, h, p, btn, btn2, nota) => ({ ...base, erro: true, titulo, onde, h, p, btn, btn2, nota, ...(tom === 'erro' ? { bg: '#FEF2F2', borda: '#FECACA', icBg: '#B91C1C', cor: '#991B1B' } : { bg: '#FFF7ED', borda: '#FED7AA', icBg: '#C2410C', cor: '#9A3412' }) });
+return {
+modalAberto: !this.state.excluido, modalFechado: this.state.excluido,
+excluir: () => this.setState({ excluido: true }), desfazer: () => this.setState({ excluido: false }),
+grupos: [
+{ nome: 'Vazio', cards: [
+V('Minha bandeja', 'Pautas e criativos', 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z', 'Sua bandeja está vazia', 'Quando um criativo chegar em Organização, ele aparece aqui para você puxar.', 'Ver pautas da equipe', false),
+V('Cliente novo', 'Projetos do cliente', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 11v4M10 13h4', 'Nenhum projeto ainda', 'Crie o primeiro projeto de Clínica Vitta. Dá para começar de um modelo de pauta.', '+ Novo projeto', true),
+V('Busca sem resultado', 'Busca e filtros', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.35-4.35', 'Nada encontrado para “natal 2025”', 'Confira a grafia ou tire alguns filtros. Estão ativos: Status Em produção, Cliente Vitta.', 'Limpar filtros', false)
+] },
+{ nome: 'Carregando', cards: [
+{ ...base, skLista: true, titulo: 'Lista carregando', onde: 'Qualquer lista', linhas: ['70%', '55%', '80%', '60%', '45%'] },
+{ ...base, upload: true, titulo: 'Envio de arquivos', onde: 'Conteúdo da pauta', arquivos: [{ nome: 'Reels_bruto_01.mp4', st: 'Enviado', ic: '✓', bg: '#0F766E' }, { nome: 'Reels_bruto_02.mp4', st: '64%', ic: '↑', bg: '#57534E' }, { nome: 'Fotos_loja.zip', st: 'Na fila', ic: '·', bg: '#D6D3D1' }] },
+E('Sem internet', 'Celular e computador', 'aviso', 'Você está sem internet', 'O que fizer agora fica salvo neste aparelho e é enviado quando a conexão voltar.', 'Ok, entendi', null, 'Faixa fixa no topo. Some sozinha quando volta')
+] },
+{ nome: 'Erro', cards: [
+E('Falha ao carregar', 'Qualquer tela', 'erro', 'Não conseguimos carregar as pautas', 'Pode ser a conexão ou o sistema. Seus dados estão seguros.', 'Tentar de novo', null, 'Se repetir, aparece “Avisar o suporte”'),
+E('Arquivo grande demais', 'Conteúdo da pauta', 'erro', 'Reels_bruto_03.mov tem 3,2 GB', 'O limite é 2 GB por arquivo. Para material bruto grande, envie pela pasta do projeto no Google Drive.', 'Abrir pasta no Drive', 'Escolher outro', 'Os outros arquivos continuam enviando'),
+E('Link do portal expirado', 'Portal do cliente', 'aviso', 'Este link de aprovação expirou', 'Por segurança, os links valem 30 dias. Peça um novo para a Girapix e continue de onde parou.', 'Pedir novo link', null, 'O pedido chega como notificação para quem atende o cliente')
+] },
+{ nome: 'Excluir e bloqueios', cards: [
+{ ...base, modal: true, titulo: 'Confirmar exclusão', onde: 'Pauta, criativo, projeto' },
+{ ...base, lixeira: true, titulo: 'Lixeira do projeto', onde: 'Projeto → Pautas', itens: [{ nome: 'Black Friday', info: 'Pauta com 6 criativos · excluída por Marcos hoje' }, { nome: 'Stories de bastidores', info: 'Criativo · excluído há 12 dias' }, { nome: 'Post de Venda · Outubro', info: 'Criativo · some em 3 dias' }] },
+{ ...base, bloq: true, titulo: 'Cliente bloqueado', onde: 'Projeto e pauta' }
+] }
+]
+};
+}
+}
+</script>
+</body>
+</html>

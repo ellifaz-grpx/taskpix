@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Projeto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<sc-if value="{{comMenu}}" hint-placeholder-val="{{ true }}"><dc-import name="Navegacao" ativo="projetos" hint-size="232px,960px"></dc-import></sc-if>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<sc-if value="{{comMenu}}" hint-placeholder-val="{{ true }}"><dc-import name="Topo" hint-size="100%,64px"></dc-import></sc-if>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding: 24px; box-sizing: border-box">
+
+<main style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; display: flex; flex-direction: column">
+<div style="padding: 28px 32px 0; display: flex; flex-direction: column; gap: 10px">
+<nav aria-label="Caminho" style="font-size: 13px; color: #6B6762"><a href="#" style="color: #6B6762; text-decoration: none">Projetos</a> · <a href="Cliente.dc.html" style="color: #6B6762; text-decoration: none">{{cliente}}</a></nav>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">{{nome}}</h1>
+<sc-if value="{{temAvisoCliente}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; background: {{avisoBg}}; color: {{avisoFg}}; font-size: 13px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg><span><strong style="font-weight: 600">Cliente {{avisoStatus}}.</strong> {{avisoTexto}}</span></div></sc-if>
+<div role="tablist" style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px; border-bottom: 1px solid #ECEBE8">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="5">
+<button role="tab" aria-selected="{{a.on}}" onClick="{{a.pick}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 0 0 12px; border-bottom: 2px solid {{a.linha}}; margin-bottom: -1px; font-size: 14px; font-weight: {{a.peso}}; color: {{a.cor}}">{{a.nome}} <span style="color: #A8A29E; font-weight: 400">{{a.n}}</span></button>
+</sc-for>
+</div>
+</div>
+
+<div style="padding: 28px 32px 32px">
+
+<sc-if value="{{verTarefas}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{filtros}}" as="f" hint-placeholder-count="4">
+<button aria-pressed="{{f.on}}" onClick="{{f.pick}}" style="font: inherit; cursor: pointer; text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid {{f.borda}}; background: {{f.bg}}; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 26px; font-weight: 700; color: {{f.cor}}; font-variant-numeric: tabular-nums">{{f.n}}</span>
+<span style="font-size: 13px; color: #57534E">{{f.nome}}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 100px 70px 120px 76px; gap: 12px; padding: 0 8px 8px 12px; font-size: 12px; color: #78716C">
+<span>Pauta · {{rotulo}}</span><span>Tipo</span><span>Responsável</span><span>Prazo</span><span>Etapa</span><span style="text-align: right">Ações</span>
+</div>
+<sc-for list="{{tarefas}}" as="t" hint-placeholder-count="5">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 110px 100px 70px 120px 76px; gap: 12px; align-items: center; padding: 8px 8px 8px 12px; border-radius: 10px; border: 1px solid #F0EFEC; font-size: 14px; color: #1C1917">
+<a href="{{t.href}}" style="font-weight: 500; color: #1C1917; text-decoration: {{t.risco}}">{{t.nome}}</a>
+<span style="justify-self: start; padding: 2px 8px; border-radius: 6px; background: #F5F5F4; color: #44403C; font-size: 12px">{{t.tipo}}</span>
+<span style="display: flex; align-items: center; gap: 8px; color: #44403C"><span style="width: 22px; height: 22px; border-radius: 50%; background: #CCFBF1; color: #115E59; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{t.ini}}</span>{{t.pessoa}}</span>
+<span style="color: {{t.dataCor}}; font-weight: {{t.dataPeso}}; font-variant-numeric: tabular-nums">{{t.data}}</span>
+<span style="color: #57534E; font-size: 13px">{{t.etapa}}</span>
+<span style="display: flex; gap: 4px; justify-content: flex-end">
+<sc-if value="{{t.ativa}}" hint-placeholder-val="{{ true }}">
+<a href="Painel.dc.html" aria-label="Editar pauta" title="Editar" style="width: 34px; height: 34px; border-radius: 8px; color: #57534E; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg></a>
+<button onClick="{{t.excluir}}" aria-label="Excluir pauta" title="Excluir" style="font: inherit; cursor: pointer; width: 34px; height: 34px; border: 0; border-radius: 8px; background: transparent; color: #B91C1C; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg></button>
+</sc-if>
+<sc-if value="{{t.excluidaAgora}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{t.restaurar}}" style="font: inherit; cursor: pointer; height: 30px; padding: 0 10px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; color: #1C1917; font-size: 12px">Restaurar</button>
+</sc-if>
+</span>
+</div>
+</sc-for>
+</div>
+<button style="font: inherit; cursor: pointer; align-self: flex-start; border: 0; background: transparent; padding: 6px 0; font-size: 14px; font-weight: 600; color: #0F766E">+ Nova pauta</button>
+<sc-if value="{{temAviso}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: #1C1917; color: #FFFFFF; font-size: 13px"><span style="flex: 1">{{aviso}}</span><button onClick="{{desfazer}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; color: #5EEAD4; font-size: 13px; font-weight: 600">Desfazer</button></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{verBriefing}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 720px; font-size: 15px; line-height: 1.7; color: #44403C">
+<div><h2 style="margin: 0 0 4px; font-size: 14px; color: #1C1917">Objetivo</h2><p style="margin: 0">[Objetivo principal da campanha, ex.: captar matrículas para o 1º semestre]</p></div>
+<div><h2 style="margin: 0 0 4px; font-size: 14px; color: #1C1917">Público</h2><p style="margin: 0">[Quem queremos alcançar]</p></div>
+<div><h2 style="margin: 0 0 4px; font-size: 14px; color: #1C1917">Entregáveis</h2><p style="margin: 0">[Reels, posts, campanhas de mídia, landing page…]</p></div>
+<div><h2 style="margin: 0 0 4px; font-size: 14px; color: #1C1917">Aprendizados anteriores</h2><p style="margin: 0">[O que funcionou nas campanhas passadas]</p></div>
+<button style="font: inherit; cursor: pointer; align-self: flex-start; height: 40px; padding: 0 14px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; font-size: 13px; font-weight: 500; color: #1C1917">Editar briefing</button>
+</div>
+</sc-if>
+
+<sc-if value="{{verDocs}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{docs}}" as="d" hint-placeholder-count="4">
+<a href="#" style="display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid #F0EFEC; border-radius: 10px; text-decoration: none; color: #1C1917; font-size: 14px">
+<span style="width: 36px; height: 36px; flex: none; border-radius: 8px; background: {{d.bg}}; color: {{d.cor}}; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{d.ext}}</span>
+<span style="flex: 1; min-width: 0; font-weight: 500">{{d.nome}}</span>
+<span style="font-size: 13px; color: #78716C">{{d.info}}</span>
+</a>
+</sc-for>
+<button style="font: inherit; cursor: pointer; height: 44px; margin-top: 4px; border: 1px dashed #D6D3D1; border-radius: 10px; background: transparent; font-size: 13px; color: #44403C">Anexar documento · PDF, DOCX, XLSX, PPTX</button>
+</div>
+</sc-if>
+
+<sc-if value="{{verArquivos}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+<sc-for list="{{arquivos}}" as="f" hint-placeholder-count="6">
+<a href="#" style="display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: #44403C; font-size: 12px">
+<span style="aspect-ratio: 4 / 3; border-radius: 10px; background: {{f.bg}}; color: {{f.cor}}; font-size: 12px; display: flex; align-items: center; justify-content: center">{{f.tipo}}</span>{{f.nome}}</a>
+</sc-for>
+<button style="font: inherit; cursor: pointer; aspect-ratio: 4 / 3; border: 1px dashed #D6D3D1; border-radius: 10px; background: transparent; font-size: 13px; color: #44403C">+ Enviar arquivos</button>
+</div>
+</sc-if>
+
+<sc-if value="{{verAcessos}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0 0 8px; font-size: 13px; color: #6B6762; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Visível só para a equipe do projeto. Cada vez que alguém revela uma senha, fica registrado no histórico.</p>
+<sc-for list="{{acessos}}" as="s" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 120px auto; gap: 12px; align-items: center; padding: 12px; border: 1px solid #F0EFEC; border-radius: 10px; font-size: 14px">
+<span style="font-weight: 500">{{s.nome}}</span>
+<span style="color: #57534E">{{s.user}}</span>
+<span style="color: #57534E; letter-spacing: 2px">••••••••</span>
+<span style="display: flex; gap: 4px">
+<button style="font: inherit; cursor: pointer; height: 32px; padding: 0 10px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; font-size: 12px; color: #44403C">Revelar</button>
+<button style="font: inherit; cursor: pointer; height: 32px; padding: 0 10px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; font-size: 12px; color: #44403C">Copiar</button>
+</span>
+</div>
+</sc-for>
+<button style="font: inherit; cursor: pointer; align-self: flex-start; border: 0; background: transparent; padding: 6px 0; font-size: 14px; font-weight: 600; color: #0F766E">+ Novo acesso</button>
+</div>
+</sc-if>
+
+</div>
+</main>
+
+<aside style="flex: 1 1 340px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<a href="#" style="height: 48px; border-radius: 10px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">Área de aprovações<span style="display: flex; align-items: center; gap: 8px; font-weight: 500"><span style="padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.22); font-size: 12px">{{aprov}} aguardando</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></span></a>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Saúde do projeto</h2>
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: {{sBg}}; color: {{sFg}}; font-size: 12px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{sFg}}"></span>{{saude}}</span>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #57534E">{{motivo}}</p>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between"><span style="color: #6B6762">Pontualidade</span><strong style="font-variant-numeric: tabular-nums">{{pont}}</strong></div>
+<div style="height: 4px; border-radius: 4px; background: #F0EFEC; overflow: hidden"><div style="width: {{pontW}}; height: 100%; background: #0F766E"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between"><span style="color: #6B6762">Refação</span><strong style="font-variant-numeric: tabular-nums">{{ref}}</strong></div>
+<div style="height: 4px; border-radius: 4px; background: #F0EFEC; overflow: hidden"><div style="width: {{refW}}; height: 100%; background: #EA580C"></div></div>
+</div>
+<div style="display: flex; justify-content: space-between"><span style="color: #6B6762">Atraso médio</span><strong style="font-variant-numeric: tabular-nums">{{atraso}}</strong></div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<h2 style="margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Detalhes</h2>
+<div style="display: flex; justify-content: space-between"><span style="color: #6B6762">Cliente</span><a href="Cliente.dc.html" style="color: #0F766E; text-decoration: none; font-weight: 500">{{cliente}}</a></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #6B6762">Início</span><span>{{inicio}}</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: #6B6762">Prazo de entrega</span><span style="font-weight: 600">{{prazo}}</span></div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Equipe · {{nEquipe}}</h2>
+<button style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 4px 0; font-size: 13px; font-weight: 600; color: #0F766E">+ Adicionar</button>
+</div>
+<sc-for list="{{equipe}}" as="p" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 32px; height: 32px; border-radius: 50%; background: #CCFBF1; color: #115E59; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{p.ini}}</span><span style="flex: 1; display: flex; flex-direction: column"><span style="font-weight: 500">{{p.nome}}</span><span style="font-size: 12px; color: #78716C">{{p.papel}}</span></span><span style="font-size: 12px; color: #78716C">{{p.n}}</span></div>
+</sc-for>
+</div>
+</aside>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"embutido":{"editor":null,"default":""},"projeto":{"editor":"enum","options":["volta","serra","trafego","vitta","esb","rebrand","bf","vest"],"default":"volta"},"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { aba: 'tarefas', filtro: 'abertas', excluidas: [], ultima: null }; }
+renderVals() {
+const { aba, filtro } = this.state;
+const T = (nome, tipo, pessoa, data, etapa, cat, href) => ({ nome, tipo, pessoa, ini: pessoa[0], data, etapa, cat, href: href || '#',
+dataCor: cat === 'atrasada' ? '#B91C1C' : '#57534E', dataPeso: cat === 'atrasada' ? 600 : 400, risco: cat === 'excluida' ? 'line-through' : 'none' });
+const PROJ = {
+volta: { nome: 'Campanha de Volta às Aulas', cliente: 'Educação Sul Brasil', saude: 'Atenção', motivo: '2 pautas atrasadas e entrega em 12 dias.', pont: 78, ref: 22, atraso: '1,8 dia', inicio: '01 dez', prazo: '21 dez', aprov: 3, tarefas: [
+T('Landing page da campanha', 'Site', 'Ursula', '05 dez', 'Criação', 'atrasada'),
+T('Criativos Meta Ads', 'Tráfego', 'Jajo', '08 dez', 'Entrega', 'atrasada'),
+T('Reels de dezembro', 'Social Media', 'Cléo', '11 dez', 'Captação', 'afazer', 'Painel.dc.html'),
+T('Plano de mídia', 'Planejamento', 'Jajo', '21 dez', 'Planejamento', 'afazer', 'Painel.dc.html'),
+T('Relatório de resultados', 'Planejamento', 'Jajo', '21 dez', 'Planejamento', 'afazer'),
+T('Reunião de briefing', 'Atendimento', 'Jajo', '01 dez', 'Entrega', 'concluida'),
+T('Cronograma da campanha', 'Planejamento', 'Jajo', '02 dez', 'Entrega', 'concluida'),
+T('Identidade da campanha', 'Design', 'Ursula', '04 dez', 'Entrega', 'concluida'),
+T('Banner para outdoor', 'Design', 'Ursula', '06 dez', 'Cancelada', 'excluida')] },
+serra: { nome: 'Redes Sociais · Dezembro', cliente: 'Móveis Serra', saude: 'Em risco', motivo: '1 pauta atrasada, 1 ajuste pedido pelo cliente e entrega em 22 dias.', pont: 64, ref: 31, atraso: '3,2 dias', inicio: '25 nov', prazo: '31 dez', aprov: 1, tarefas: [
+T('Post de Venda · Fim de ano', 'Feed', 'Ursula', '08 dez', 'Criação', 'atrasada'),
+T('Carrossel de Lançamento · Linha Aurora', 'Carrossel', 'Ursula', '10 dez', 'Entrega', 'afazer'),
+T('Reels de Bastidores', 'Reels', 'Jajo', '12 dez', 'Captação', 'afazer'),
+T('Reels de Natal · Ceia', 'Reels', 'Jajo', '18 dez', 'Planejamento', 'afazer'),
+T('Reels de Novidades', 'Reels', 'Jajo', '03 dez', 'Entrega', 'concluida'),
+T('Post de Produto · Mesa Aurora', 'Feed', 'Ursula', '09 dez', 'Entrega', 'concluida')] },
+trafego: { nome: 'Tráfego pago · Dezembro', cliente: 'Clínica Vitta', saude: 'Atenção', motivo: 'Criativos aguardando aprovação do cliente.', pont: 82, ref: 15, atraso: '0,9 dia', inicio: '01 dez', prazo: '31 dez', aprov: 2, tarefas: [
+T('Criativos de remarketing', 'Tráfego', 'Jajo', '11 dez', 'Entrega', 'afazer'),
+T('Campanha de check-up', 'Tráfego', 'Jajo', '14 dez', 'Criação', 'afazer'),
+T('Configuração de públicos', 'Tráfego', 'Jajo', '03 dez', 'Entrega', 'concluida'),
+T('Relatório semanal', 'Planejamento', 'Jajo', '05 dez', 'Entrega', 'concluida')] },
+vitta: { nome: 'Conteúdo mensal', cliente: 'Clínica Vitta', saude: 'No prazo', motivo: 'Tudo dentro do prazo.', pont: 95, ref: 8, atraso: '0,2 dia', inicio: '01 dez', prazo: '31 dez', aprov: 0, tarefas: [
+T('Reels de Equipe', 'Reels', 'Jajo', '13 dez', 'Captação', 'afazer'),
+T('Post de Dica · Hidratação', 'Feed', 'Cléo', '16 dez', 'Planejamento', 'afazer'),
+T('Carrossel de Retrospectiva', 'Carrossel', 'Ursula', '17 dez', 'Criação', 'afazer'),
+T('Post Informativo · Horários', 'Feed', 'Cléo', '18 dez', 'Entrega', 'afazer'),
+T('Carrossel de Agenda', 'Carrossel', 'Ursula', '19 dez', 'Criação', 'afazer'),
+T('Post de Boas-vindas · Dezembro', 'Feed', 'Cléo', '01 dez', 'Entrega', 'concluida'),
+T('Reels de Dica · Verão', 'Reels', 'Cléo', '09 dez', 'Entrega', 'concluida')] },
+esb: { nome: 'Redes Sociais · Dezembro', cliente: 'Educação Sul Brasil', saude: 'No prazo', motivo: 'Planejamento concluído, produção começando.', pont: 100, ref: 0, atraso: '—', inicio: '03 dez', prazo: '31 dez', aprov: 0, tarefas: [
+T('Carrossel de Matrículas', 'Carrossel', 'Ursula', '10 dez', 'Entrega', 'afazer'),
+T('Post de Ano Novo', 'Feed', 'Cléo', '30 dez', 'Planejamento', 'afazer'),
+T('Carrossel de Vestibular', 'Carrossel', 'Ursula', '05 dez', 'Entrega', 'concluida')] },
+rebrand: { nome: 'Rebranding 2027', cliente: 'Móveis Serra', saude: 'No prazo', motivo: 'Começa em 5 de janeiro.', pont: null, ref: null, atraso: '—', inicio: '05 jan', prazo: '01 fev', aprov: 0, tarefas: [
+T('Imersão com o cliente', 'Planejamento', 'Jajo', '07 jan', 'Planejamento', 'afazer'),
+T('Pesquisa de referências', 'Design', 'Ursula', '12 jan', 'Planejamento', 'afazer')] },
+vest: { nome: 'Vestibular de inverno', cliente: 'Educação Sul Brasil', saude: 'Concluído', motivo: 'Encerrado em 30 de julho.', pont: 92, ref: 10, atraso: '0,3 dia', inicio: '01 jun', prazo: '30 jul', aprov: 0, tarefas: [
+T('Campanha de inscrições', 'Tráfego', 'Jajo', '20 jun', 'Entrega', 'concluida'),
+T('Reels do campus', 'Reels', 'Cléo', '05 jul', 'Entrega', 'concluida')] },
+bf: { nome: 'Black Friday', cliente: 'Móveis Serra', saude: 'Concluído', motivo: 'Encerrado em 30 de novembro.', pont: 89, ref: 12, atraso: '0,4 dia', inicio: '03 nov', prazo: '30 nov', aprov: 0, tarefas: [
+T('Campanha Black Friday', 'Tráfego', 'Jajo', '20 nov', 'Entrega', 'concluida'),
+T('Carrossel de ofertas', 'Carrossel', 'Ursula', '24 nov', 'Entrega', 'concluida'),
+T('Reels contagem regressiva', 'Reels', 'Cléo', '27 nov', 'Entrega', 'concluida')] }
+};
+const pj = PROJ[this.props.projeto] || PROJ.volta;
+const CS = { 'Educação Sul Brasil': 'Ativo', 'Móveis Serra': 'Alerta', 'Clínica Vitta': 'Inadimplente', 'Café Aroma': 'Ativo', 'Ótica Visão': 'Ativo', 'Studio Pilates Leve': 'Bloqueado', 'Construtora Horizonte': 'Arquivado' };
+const CSC = { Ativo: ['#F0FDF4', '#166534'], Alerta: ['#FFF7ED', '#9A3412'], Inadimplente: ['#FEF2F2', '#B91C1C'], Bloqueado: ['#E7E5E4', '#1C1917'], Arquivado: ['#F5F5F4', '#57534E'] };
+const stCli = CS[pj.cliente] || 'Ativo';
+const AVT = { Alerta: 'Atenção redobrada com prazos e aprovações deste cliente.', Inadimplente: 'Pagamento em atraso. Criar pauta ou enviar ao portal pede o ok da Direção, pauta a pauta.', Bloqueado: 'Sem novas pautas, portal ou agendamento. O que já está em produção pode avançar.', Arquivado: 'Cliente arquivado: projeto apenas para consulta.' };
+const S = { 'Em risco': ['#FEF2F2', '#B91C1C'], 'Atenção': ['#FFF7ED', '#9A3412'], 'No prazo': ['#F0FDF4', '#166534'], 'Concluído': ['#F5F5F4', '#57534E'] };
+const pessoas = { J: ['Jajo Silva', 'Gestor do projeto'], C: ['Cléo', 'Social media'], U: ['Ursula', 'Design'] };
+const { excluidas, ultima } = this.state;
+const todas = pj.tarefas.map((t) => (excluidas.includes(t.nome) ? { ...t, cat: 'excluida', risco: 'line-through', excluidaAgora: true } : t)).map((t) => ({ ...t, ativa: t.cat !== 'excluida', excluidaAgora: !!t.excluidaAgora,
+excluir: () => this.setState({ excluidas: excluidas.concat(t.nome), ultima: t.nome }),
+restaurar: () => this.setState({ excluidas: excluidas.filter((n) => n !== t.nome), ultima: null }) }));
+const iniciais = Object.keys(pessoas).filter((k) => todas.some((t) => t.ini === k));
+const equipe = iniciais.map((k) => { const n = todas.filter((t) => t.ini === k).length; return { ini: k, nome: pessoas[k][0], papel: pessoas[k][1], n: n + (n === 1 ? ' pauta' : ' pautas') }; });
+const conta = (c) => todas.filter((t) => t.cat === c).length;
+const fdef = [['afazer', 'A fazer', '#1C1917'], ['atrasada', 'Atrasadas', '#B91C1C'], ['concluida', 'Concluídas', '#0F766E'], ['excluida', 'Excluídas', '#78716C']];
+const tarefas = filtro === 'abertas' ? todas.filter((t) => t.cat === 'atrasada' || t.cat === 'afazer') : todas.filter((t) => t.cat === filtro);
+const nomesAbas = [['tarefas', 'Pautas', todas.length], ['briefing', 'Briefing', ''], ['docs', 'Documentos', 4], ['arquivos', 'Arquivos', 7], ['acessos', 'Senhas e acessos', 4]];
+return {
+comMenu: !this.props.embutido,
+accent: this.props.accent ?? '#0F766E',
+abas: nomesAbas.map(([id, nome, n]) => ({ nome, n, on: aba === id ? 'true' : 'false', linha: aba === id ? '#0F766E' : 'transparent', peso: aba === id ? 600 : 400, cor: aba === id ? '#1C1917' : '#6B6762', pick: () => this.setState({ aba: id }) })),
+verTarefas: aba === 'tarefas', verBriefing: aba === 'briefing', verDocs: aba === 'docs', verArquivos: aba === 'arquivos', verAcessos: aba === 'acessos',
+filtros: fdef.map(([id, nome, cor]) => ({ nome, cor, n: conta(id), on: filtro === id ? 'true' : 'false', bg: filtro === id ? '#F0FDFA' : '#FFFFFF', borda: filtro === id ? '#0F766E' : '#ECEBE8', pick: () => this.setState({ filtro: filtro === id ? 'abertas' : id }) })),
+rotulo: filtro === 'abertas' ? 'abertas' : fdef.find((f) => f[0] === filtro)[1].toLowerCase(),
+tarefas,
+docs: [
+{ ext: 'PDF', bg: '#FEF2F2', cor: '#B91C1C', nome: 'Proposta comercial.pdf', info: 'Aprovada · 28 nov' },
+{ ext: 'PPT', bg: '#FFF7ED', cor: '#9A3412', nome: 'Plano de mídia.pptx', info: 'Rascunho · Jajo' },
+{ ext: 'XLS', bg: '#F0FDF4', cor: '#166534', nome: 'Cronograma da campanha.xlsx', info: 'Atualizado hoje' },
+{ ext: 'DOC', bg: '#EFF6FF', cor: '#1E40AF', nome: 'Ata da reunião de briefing.docx', info: '01 dez' }
+],
+arquivos: [
+{ tipo: 'Imagem', bg: '#EFEEEA', cor: '#57534E', nome: 'logo-campanha.png' },
+{ tipo: 'Vídeo', bg: '#292524', cor: '#FFFFFF', nome: 'reels-natal-bruto.mp4' },
+{ tipo: 'Imagem', bg: '#EFEEEA', cor: '#57534E', nome: 'fotos-campus.zip' },
+{ tipo: 'Imagem', bg: '#EFEEEA', cor: '#57534E', nome: 'post-feed-v2.png' },
+{ tipo: 'Vídeo', bg: '#292524', cor: '#FFFFFF', nome: 'depoimento-aluno.mp4' },
+{ tipo: 'Fonte', bg: '#F5F5F4', cor: '#57534E', nome: 'fonte-campanha.otf' },
+{ tipo: 'Imagem', bg: '#EFEEEA', cor: '#57534E', nome: 'banner-site.jpg' }
+],
+acessos: [
+{ nome: 'Instagram', user: '@[perfil do cliente]' },
+{ nome: 'Meta Business', user: '[usuário ou e-mail]' },
+{ nome: 'Google Ads', user: '[usuário ou e-mail]' },
+{ nome: 'Site · WordPress', user: '[usuário]' }
+],
+equipe, nEquipe: equipe.length,
+nome: pj.nome, cliente: pj.cliente, saude: pj.saude, sBg: S[pj.saude][0], sFg: S[pj.saude][1], motivo: pj.motivo,
+pont: pj.pont === null ? '—' : pj.pont + '%', pontW: (pj.pont || 0) + '%', ref: pj.ref === null ? '—' : pj.ref + '%', refW: (pj.ref || 0) + '%',
+temAvisoCliente: stCli !== 'Ativo', avisoStatus: stCli.toLowerCase(), avisoTexto: AVT[stCli] || '', avisoBg: CSC[stCli][0], avisoFg: CSC[stCli][1],
+atraso: pj.atraso, inicio: pj.inicio, prazo: pj.prazo, aprov: pj.aprov,
+temAviso: !!ultima, aviso: ultima ? 'Pauta “' + ultima + '” excluída. Ela fica em Excluídas.' : '',
+desfazer: () => this.setState({ excluidas: excluidas.filter((n) => n !== ultima), ultima: null })
+};
+}
+}
+</script>
+</body>
+</html>

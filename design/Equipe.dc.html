@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Equipe e capacidade</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<dc-import name="Navegacao" ativo="equipe" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; padding: 32px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 8px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 13px; color: #6B6762">Semana de 7 a 11 de dezembro</p>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Equipe e capacidade</h1>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<button aria-label="Semana anterior" style="font: inherit; cursor: pointer; width: 38px; height: 38px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #44403C; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+<button aria-label="Próxima semana" style="font: inherit; cursor: pointer; width: 38px; height: 38px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #44403C; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+<button style="font: inherit; cursor: pointer; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600">+ Convidar pessoa</button>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{numeros}}" as="n" hint-placeholder-count="4">
+<div style="padding: 16px 18px; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 30px; font-weight: 700; color: {{n.cor}}; font-variant-numeric: tabular-nums">{{n.v}}</span>
+<span style="font-size: 13px; color: #57534E">{{n.nome}}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<div style="flex: 999 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<sc-for list="{{pessoas}}" as="p" hint-placeholder-count="3">
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap">
+<span style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #CCFBF1; color: #115E59; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{p.ini}}</span>
+<span style="flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{p.nome}}</span><span style="font-size: 13px; color: #78716C">{{p.papel}}</span></span>
+<span style="display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: {{p.selBg}}; color: {{p.selFg}}; font-size: 12px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{p.selFg}}"></span>{{p.selo}}</span>
+<a href="Tarefas.dc.html" style="height: 34px; padding: 0 12px; border: 1px solid #E7E5E4; border-radius: 8px; color: #1C1917; text-decoration: none; font-size: 13px; display: flex; align-items: center">Ver pauta</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 13px"><span style="color: #57534E"><strong style="color: #1C1917; font-variant-numeric: tabular-nums">{{p.horas}}h</strong> de {{p.cap}}h na semana</span><strong style="font-variant-numeric: tabular-nums; color: {{p.selFg}}">{{p.pct}}</strong></div>
+<div style="position: relative; height: 12px; border-radius: 6px; background: #F0EFEC; overflow: hidden; display: flex">
+<sc-for list="{{p.fases}}" as="f" hint-placeholder-count="4"><span title="{{f.nome}}: {{f.h}}h" style="display: block; height: 100%; width: {{f.w}}; background: {{f.cor}}"></span></sc-for>
+</div>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #57534E">
+<sc-for list="{{p.fases}}" as="f" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{f.cor}}"></span>{{f.nome}} {{f.h}}h</span></sc-for>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; font-size: 13px">
+<span style="padding: 10px 12px; border-radius: 10px; background: #FAFAF9"><strong style="display: block; font-size: 18px">{{p.pauta}}</strong>na pauta</span>
+<span style="padding: 10px 12px; border-radius: 10px; background: #FAFAF9"><strong style="display: block; font-size: 18px; color: {{p.atrasoCor}}">{{p.atrasados}}</strong>atrasados</span>
+<span style="padding: 10px 12px; border-radius: 10px; background: #FAFAF9"><strong style="display: block; font-size: 18px">{{p.proxima}}</strong>{{p.proximaNome}}</span>
+</div>
+</section>
+</sc-for>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; overflow-x: auto">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Horas por dia</h2>
+<span style="display: flex; gap: 12px; font-size: 12px; color: #57534E"><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #F0FDF4; border: 1px solid #86EFAC"></span>folga</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #F5F5F4; border: 1px solid #D6D3D1"></span>cheio</span><span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #FEF2F2; border: 1px solid #FCA5A5"></span>acima de 8h</span></span>
+</div>
+<div style="min-width: 560px; display: grid; grid-template-columns: 140px repeat(5, minmax(0, 1fr)); gap: 6px; font-size: 13px">
+<span></span>
+<sc-for list="{{diasSemana}}" as="d" hint-placeholder-count="5"><span style="font-size: 12px; font-weight: 600; color: #78716C; text-align: center">{{d}}</span></sc-for>
+<sc-for list="{{grade}}" as="g" hint-placeholder-count="18">
+<span style="height: 40px; border-radius: 8px; background: {{g.bg}}; border: 1px solid {{g.borda}}; color: {{g.cor}}; font-weight: {{g.peso}}; font-variant-numeric: tabular-nums; display: flex; align-items: center; justify-content: {{g.alinha}}; padding: 0 {{g.pad}}">{{g.txt}}</span>
+</sc-for>
+</div>
+</section>
+</div>
+
+<aside style="flex: 1 1 340px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Bandejas por área · {{nBandeja}}</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #78716C">Criativos esperando alguém puxar. Atribua direto daqui olhando a carga de cada um.</p>
+</div>
+<sc-for list="{{bandeja}}" as="b" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px dashed #E7E5E4; border-radius: 12px">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: {{b.areaCor}}">{{b.area}} · {{b.passo}}</span><span style="font-size: 12px; color: #78716C">≈ {{b.h}}h · {{b.prazo}}</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{b.nome}}</span><span style="font-size: 12px; color: #78716C">{{b.cliente}}</span></span>
+<div style="display: flex; gap: 6px; align-items: center">
+<label style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)" for="{{b.id}}">Atribuir a</label>
+<select id="{{b.id}}" value="{{b.escolha}}" onChange="{{b.escolher}}" style="flex: 1; min-width: 0; height: 36px; border: 1px solid #E7E5E4; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13px; color: #1C1917; background: #FFFFFF; cursor: pointer">
+<sc-for list="{{b.opcoes}}" as="o" hint-placeholder-count="3"><option value="{{o.nome}}">{{o.rotulo}}</option></sc-for>
+</select>
+<button onClick="{{b.atribuir}}" style="font: inherit; cursor: pointer; height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: #1C1917; color: #FFFFFF; font-size: 13px; font-weight: 600">Atribuir</button>
+</div>
+<span style="font-size: 12px; color: #0F766E">Sugestão: {{b.sugestao}}</span>
+</div>
+</sc-for>
+<sc-if value="{{bandejaVazia}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 12px 4px; font-size: 14px; color: #78716C">Nenhum criativo esperando. Bandejas vazias.</p></sc-if>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.5; color: #57534E">
+<h2 style="margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Como a carga é calculada</h2>
+<p style="margin: 0">Cada criativo tem uma estimativa de horas por passo. A semana soma o que está na pauta de cada pessoa, contra 40h de capacidade.</p>
+<p style="margin: 0">Acima de 100% a pessoa aparece como <strong style="color: #B91C1C">sobrecarregada</strong>.</p>
+</section>
+</aside>
+
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1420}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { feitos: {}, escolhas: {} }; }
+renderVals() {
+const { feitos, escolhas } = this.state;
+const FC = { Planejamento: '#3B82F6', Captação: '#F97316', Criação: '#8B5CF6', Entrega: '#14B8A6' };
+const base = [
+{ nome: 'Jajo Silva', curto: 'Jajo', ini: 'J', papel: 'Gestor de projetos · Atendimento e Tráfego', cap: 40, fases: { Planejamento: 14, Captação: 8, Criação: 6, Entrega: 18 }, dias: [10, 9, 9, 9, 9], pauta: 9, atrasados: 1, proxima: '10 dez', proximaNome: 'próxima entrega' },
+{ nome: 'Cléo', curto: 'Cléo', ini: 'C', papel: 'Social media · Redação e Captação', cap: 40, fases: { Planejamento: 10, Captação: 14, Criação: 0, Entrega: 6 }, dias: [6, 6, 7, 5, 6], pauta: 6, atrasados: 0, proxima: '11 dez', proximaNome: 'próxima entrega' },
+{ nome: 'Ursula', curto: 'Ursula', ini: 'U', papel: 'Design · Criação', cap: 40, fases: { Planejamento: 0, Captação: 0, Criação: 28, Entrega: 6 }, dias: [7, 7, 8, 6, 6], pauta: 7, atrasados: 1, proxima: '10 dez', proximaNome: 'próxima entrega' }
+];
+const fila = [
+{ id: 'b1', nome: 'Reels de Bastidores', cliente: 'Móveis Serra', area: 'Captação', passo: 'Preparação', h: 4, prazo: '12 dez' },
+{ id: 'b2', nome: 'Carrossel Educativo · 5 motivos', cliente: 'Educação Sul Brasil', area: 'Criação', passo: 'Organização', h: 6, prazo: '15 dez' },
+{ id: 'b3', nome: 'Carrossel de Agenda', cliente: 'Clínica Vitta', area: 'Criação', passo: 'Organização', h: 5, prazo: '19 dez' }
+];
+const extra = {};
+fila.forEach((b) => { if (feitos[b.id]) { const q = feitos[b.id]; extra[q] = extra[q] || { h: 0, n: 0, area: {} }; extra[q].h += b.h; extra[q].n += 1; extra[q].area[b.area] = (extra[q].area[b.area] || 0) + b.h; } });
+const pessoas = base.map((p) => {
+const ex = extra[p.curto] || { h: 0, n: 0, area: {} };
+const fases = Object.keys(FC).map((k) => ({ nome: k, h: p.fases[k] + (ex.area[k] || 0), cor: FC[k] }));
+const horas = fases.reduce((s, f) => s + f.h, 0);
+const pct = Math.round(horas / p.cap * 100);
+const sel = pct > 100 ? ['Sobrecarregado', '#FEF2F2', '#B91C1C'] : pct >= 80 ? ['No limite', '#FFF7ED', '#9A3412'] : ['Com folga', '#F0FDF4', '#166534'];
+const escala = Math.max(horas, p.cap);
+return { ...p, horas, pct: pct + '%', pctN: pct, selo: sel[0], selBg: sel[1], selFg: sel[2], pauta: p.pauta + ex.n, atrasoCor: p.atrasados ? '#B91C1C' : '#1C1917',
+fases: fases.filter((f) => f.h > 0).map((f) => ({ ...f, w: (f.h / escala * 100) + '%' })) };
+});
+const porNome = {}; pessoas.forEach((p) => { porNome[p.curto] = p; });
+const pendentes = fila.filter((b) => !feitos[b.id]);
+const sugerir = (area) => { const cands = pessoas.filter((p) => (area === 'Captação' ? ['Cléo', 'Jajo'] : ['Ursula', 'Cléo']).includes(p.curto)).sort((a, b) => a.pctN - b.pctN); return cands[0]; };
+const bandeja = pendentes.map((b) => {
+const sug = sugerir(b.area);
+const escolha = escolhas[b.id] || sug.curto;
+return { ...b, areaCor: b.area === 'Captação' ? '#9A3412' : '#5B21B6', sugestao: sug.curto + ' (' + sug.pct + ' da semana)', escolha,
+opcoes: pessoas.map((p) => ({ nome: p.curto, rotulo: p.curto + ' · ' + p.pct })),
+escolher: (ev) => this.setState({ escolhas: { ...escolhas, [b.id]: ev.target.value } }),
+atribuir: () => this.setState({ feitos: { ...feitos, [b.id]: escolha } }) };
+});
+const dias = ['Seg 7', 'Ter 8', 'Qua 9', 'Qui 10', 'Sex 11'];
+const grade = [];
+base.forEach((p) => {
+grade.push({ txt: p.curto, bg: 'transparent', borda: 'transparent', cor: '#1C1917', peso: 600, alinha: 'flex-start', pad: '0' });
+p.dias.forEach((h) => grade.push({ txt: h + 'h', bg: h > 8 ? '#FEF2F2' : h >= 7 ? '#F5F5F4' : '#F0FDF4', borda: h > 8 ? '#FCA5A5' : h >= 7 ? '#E7E5E4' : '#BBF7D0', cor: h > 8 ? '#B91C1C' : '#1C1917', peso: h > 8 ? 600 : 400, alinha: 'center', pad: '0' }));
+});
+const totalH = pessoas.reduce((s, p) => s + p.horas, 0), totalCap = pessoas.reduce((s, p) => s + p.cap, 0);
+const sobre = pessoas.filter((p) => p.pctN > 100).length;
+return {
+accent: this.props.accent ?? '#0F766E',
+numeros: [
+{ nome: 'Pessoas na equipe', v: pessoas.length, cor: '#1C1917' },
+{ nome: 'Horas alocadas de ' + totalCap + 'h', v: totalH + 'h', cor: '#1C1917' },
+{ nome: 'Criativos nas bandejas', v: pendentes.length, cor: pendentes.length ? '#9A3412' : '#1C1917' },
+{ nome: 'Sobrecarregados', v: sobre, cor: sobre ? '#B91C1C' : '#1C1917' }
+],
+pessoas, bandeja, nBandeja: pendentes.length, bandejaVazia: pendentes.length === 0,
+diasSemana: dias, grade
+};
+}
+}
+</script>
+</body>
+</html>

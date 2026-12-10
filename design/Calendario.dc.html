@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Calendário editorial</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<dc-import name="Navegacao" ativo="calendario" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding: 24px; box-sizing: border-box">
+
+<main style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; display: flex; flex-direction: column">
+<div style="padding: 24px 28px 18px; display: flex; flex-direction: column; gap: 18px; border-bottom: 1px solid #ECEBE8">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 10px">
+<h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Dezembro 2026</h1>
+<button aria-label="Mês anterior" style="font: inherit; cursor: pointer; width: 34px; height: 34px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; color: #44403C; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+<button aria-label="Próximo mês" style="font: inherit; cursor: pointer; width: 34px; height: 34px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; color: #44403C; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+<button onClick="{{irHoje}}" style="font: inherit; cursor: pointer; height: 34px; padding: 0 12px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; color: #1C1917; font-size: 13px">Hoje</button>
+</div>
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #6B6762">Cliente
+<select value="{{cliente}}" onChange="{{mudarCliente}}" style="height: 36px; border: 1px solid #E7E5E4; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; color: #1C1917; background: #FFFFFF; cursor: pointer">
+<option>Todos</option><option>Educação Sul Brasil</option><option>Móveis Serra</option><option>Clínica Vitta</option>
+</select></label>
+<div role="radiogroup" aria-label="Visualização" style="display: flex; gap: 2px; background: #F5F5F4; border-radius: 10px; padding: 3px">
+<sc-for list="{{vistas}}" as="v" hint-placeholder-count="2">
+<button role="radio" aria-checked="{{v.on}}" onClick="{{v.pick}}" style="font: inherit; cursor: pointer; height: 30px; padding: 0 14px; border: 0; border-radius: 8px; background: {{v.bg}}; box-shadow: {{v.sombra}}; font-size: 13px; font-weight: {{v.peso}}; color: #1C1917">{{v.nome}}</button>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #57534E">
+<sc-for list="{{legenda}}" as="l" hint-placeholder-count="6">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{l.bg}}; border: 1px solid {{l.fg}}"></span>{{l.nome}}</span>
+</sc-for>
+</div>
+</div>
+
+<sc-if value="{{ehMes}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 0 0 8px">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid #F0EFEC">
+<sc-for list="{{semanaNomes}}" as="d" hint-placeholder-count="7">
+<span style="padding: 10px 12px; font-size: 12px; font-weight: 600; color: #78716C; text-transform: uppercase; letter-spacing: 0.04em">{{d}}</span>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
+<sc-for list="{{dias}}" as="d" hint-placeholder-count="35">
+<button onClick="{{d.pick}}" aria-pressed="{{d.sel}}" aria-label="{{d.rotulo}}" style="font: inherit; cursor: pointer; min-height: 122px; padding: 8px; border: 0; border-right: 1px solid #F0EFEC; border-bottom: 1px solid #F0EFEC; background: {{d.fundo}}; box-shadow: {{d.anel}}; text-align: left; display: flex; flex-direction: column; gap: 4px; min-width: 0">
+<span style="align-self: flex-start; min-width: 24px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: {{d.numBg}}; color: {{d.numCor}}; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{d.n}}</span>
+<sc-for list="{{d.pills}}" as="p" hint-placeholder-count="2">
+<span style="display: block; width: 100%; box-sizing: border-box; padding: 3px 6px; border-radius: 6px; background: {{p.bg}}; color: {{p.fg}}; font-size: 11px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><strong style="font-weight: 600">{{p.hora}}</strong> {{p.nome}}</span>
+</sc-for>
+<sc-if value="{{d.temMais}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #57534E; padding-left: 4px">+{{d.mais}} mais</span></sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ehSemana}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 20px 24px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{semana}}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+<button onClick="{{d.pick}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 4px 2px; text-align: left; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; font-weight: 600; color: #78716C; text-transform: uppercase">{{d.semana}}</span>
+<span style="align-self: flex-start; min-width: 30px; height: 30px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: {{d.numBg}}; color: {{d.numCor}}; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{d.n}}</span>
+</button>
+<sc-for list="{{d.posts}}" as="p" hint-placeholder-count="2">
+<a href="{{p.link}}" style="display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: 10px; background: {{p.bg}}; text-decoration: none; color: #1C1917">
+<span style="font-size: 12px; font-weight: 600; color: {{p.fg}}">{{p.hora}} · {{p.tipo}}</span>
+<span style="font-size: 13px; font-weight: 500; line-height: 1.35">{{p.nome}}</span>
+<span style="font-size: 11px; color: #57534E">{{p.cliente}}</span>
+</a>
+</sc-for>
+<sc-if value="{{d.vazio}}" hint-placeholder-val="{{ false }}"><span style="padding: 10px; border-radius: 10px; border: 1px dashed #E7E5E4; font-size: 12px; color: #A8A29E; text-align: center">Livre</span></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</main>
+
+<aside style="flex: 1 1 320px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
+<button style="font: inherit; cursor: pointer; height: 48px; border: 0; border-radius: 12px; background: {{accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600">+ Agendar publicação</button>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">{{diaSemana}}</span>
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">{{diaTitulo}}</h2>
+</div>
+<sc-for list="{{doDia}}" as="p" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid #F0EFEC; border-radius: 12px">
+<div style="display: flex; gap: 12px">
+<span style="width: 52px; height: {{p.alt}}; flex: none; border-radius: 8px; background: {{p.thumb}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 12px; font-weight: 600; color: #57534E; font-variant-numeric: tabular-nums">{{p.hora}} · {{p.tipo}}</span>
+<span style="font-size: 14px; font-weight: 500; line-height: 1.35">{{p.nome}}</span>
+<span style="font-size: 12px; color: #78716C">{{p.cliente}}</span>
+<span style="align-self: flex-start; margin-top: 2px; padding: 2px 8px; border-radius: 999px; background: {{p.bg}}; color: {{p.fg}}; font-size: 11px; font-weight: 600">{{p.status}}</span>
+</span>
+</div>
+<div style="display: flex; gap: 6px">
+<a href="{{p.link}}" style="flex: 1; height: 34px; border: 1px solid #E7E5E4; border-radius: 8px; color: #1C1917; text-decoration: none; font-size: 13px; display: flex; align-items: center; justify-content: center">Abrir criativo</a>
+<button style="font: inherit; cursor: pointer; flex: 1; height: 34px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; color: #1C1917; font-size: 13px">Reagendar</button>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{diaVazio}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 20px 8px; font-size: 14px; color: #78716C; text-align: center">Nenhuma publicação neste dia.</p>
+</sc-if>
+</section>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<h2 style="margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Dezembro em números</h2>
+<sc-for list="{{numeros}}" as="n" hint-placeholder-count="4">
+<div style="display: flex; justify-content: space-between"><span style="color: #57534E">{{n.nome}}</span><strong style="font-variant-numeric: tabular-nums; color: {{n.cor}}">{{n.v}}</strong></div>
+</sc-for>
+<p style="margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: #78716C">Arraste uma publicação para outro dia para reagendar.</p>
+</section>
+</aside>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vista":{"editor":"enum","options":["mes","semana"],"default":"mes"},"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1060}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { vista: null, dia: 9, cliente: 'Todos' }; }
+renderVals() {
+const vista = this.state.vista ?? this.props.vista ?? 'mes';
+const { dia, cliente } = this.state;
+const ST = {
+'Publicado': ['#F5F5F4', '#57534E'],
+'Agendado': ['#F0FDFA', '#115E59'],
+'Aprovado': ['#ECFDF5', '#166534'],
+'Aguardando aprovação': ['#EFF6FF', '#1E40AF'],
+'Ajuste pedido': ['#FFF7ED', '#9A3412'],
+'Em produção': ['#F5F3FF', '#5B21B6']
+};
+const telas = { Reels: 'Criativo.dc.html', Feed: 'Criativo-Feed.dc.html', Carrossel: 'Criativo-Carrossel.dc.html' };
+const P = (d, hora, nome, cli, tipo, status) => ({ d, hora, nome, cliente: cli, tipo, status, bg: ST[status][0], fg: ST[status][1], link: telas[tipo], alt: tipo === 'Reels' ? '92px' : '65px', thumb: tipo === 'Reels' ? '#292524' : '#EFEEEA' });
+const todos = [
+P(1, '10:00', 'Post de Boas-vindas · Dezembro', 'Clínica Vitta', 'Feed', 'Publicado'),
+P(3, '18:00', 'Reels de Novidades', 'Móveis Serra', 'Reels', 'Publicado'),
+P(5, '12:00', 'Carrossel de Vestibular', 'Educação Sul Brasil', 'Carrossel', 'Publicado'),
+P(9, '12:00', 'Post de Produto · Mesa Aurora', 'Móveis Serra', 'Feed', 'Publicado'),
+P(9, '18:00', 'Reels de Dica · Verão', 'Clínica Vitta', 'Reels', 'Agendado'),
+P(10, '09:00', 'Carrossel de Matrículas', 'Educação Sul Brasil', 'Carrossel', 'Agendado'),
+P(12, '18:00', 'Carrossel de Lançamento · Linha Aurora', 'Móveis Serra', 'Carrossel', 'Ajuste pedido'),
+P(15, '12:00', 'Post de Venda · Fim de ano', 'Móveis Serra', 'Feed', 'Em produção'),
+P(16, '10:00', 'Carrossel de Retrospectiva', 'Clínica Vitta', 'Carrossel', 'Em produção'),
+P(18, '10:00', 'Post Informativo · Horários', 'Clínica Vitta', 'Feed', 'Agendado'),
+P(18, '18:00', 'Reels de Natal', 'Educação Sul Brasil', 'Reels', 'Aprovado'),
+P(18, '20:00', 'Reels de Natal · Ceia', 'Móveis Serra', 'Reels', 'Em produção'),
+P(18, '21:00', 'Post de Boas Festas', 'Clínica Vitta', 'Feed', 'Em produção'),
+P(20, '12:00', 'Reels de Retrospectiva 2026', 'Educação Sul Brasil', 'Reels', 'Aguardando aprovação'),
+P(22, '18:00', 'Reels Institucional', 'Educação Sul Brasil', 'Reels', 'Aguardando aprovação'),
+P(24, '10:00', 'Post de Matrículas', 'Educação Sul Brasil', 'Feed', 'Em produção'),
+P(26, '18:00', 'Reels de Equipe', 'Clínica Vitta', 'Reels', 'Em produção'),
+P(30, '12:00', 'Post de Ano Novo', 'Educação Sul Brasil', 'Feed', 'Em produção')
+];
+const lista = todos.filter((p) => cliente === 'Todos' || p.cliente === cliente);
+const doDiaN = (n) => lista.filter((p) => p.d === n).sort((a, b) => a.hora.localeCompare(b.hora));
+const nomesSem = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const nomesLongos = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const celula = (i) => { const n = i - 1; return n >= 1 && n <= 31 ? n : null; };
+const dias = [];
+for (let i = 0; i < 35; i++) {
+const n = celula(i);
+const posts = n ? doDiaN(n) : [];
+const hoje = n === 9, sel = n === dia;
+dias.push({
+n: n ? n : (i < 2 ? 29 + i : i - 32),
+rotulo: n ? n + ' de dezembro, ' + posts.length + ' publicações' : 'Fora do mês',
+pills: posts.slice(0, 3), temMais: posts.length > 3, mais: posts.length - 3,
+sel: sel ? 'true' : 'false',
+fundo: n ? (sel ? '#F0FDFA' : '#FFFFFF') : '#FAFAF9',
+anel: sel ? 'inset 0 0 0 2px #0F766E' : 'none',
+numBg: hoje ? '#1C1917' : 'transparent', numCor: hoje ? '#FFFFFF' : (n ? '#1C1917' : '#A8A29E'),
+pick: () => { if (n) this.setState({ dia: n }); }
+});
+}
+const inicioSemana = Math.floor((dia + 1) / 7) * 7 - 1;
+const semana = [0, 1, 2, 3, 4, 5, 6].map((k) => {
+const n = inicioSemana + k;
+const valido = n >= 1 && n <= 31;
+const posts = valido ? doDiaN(n) : [];
+return { semana: nomesSem[k], n: valido ? n : '', posts, vazio: posts.length === 0, numBg: n === 9 ? '#1C1917' : (n === dia ? '#F0FDFA' : 'transparent'), numCor: n === 9 ? '#FFFFFF' : '#1C1917', pick: () => { if (valido) this.setState({ dia: n }); } };
+});
+const doDia = doDiaN(dia);
+const conta = (s) => lista.filter((p) => p.status === s).length;
+return {
+accent: this.props.accent ?? '#0F766E',
+cliente,
+mudarCliente: (ev) => this.setState({ cliente: ev.target.value }),
+irHoje: () => this.setState({ dia: 9 }),
+vistas: [['mes', 'Mês'], ['semana', 'Semana']].map(([id, nome]) => ({ nome, on: vista === id ? 'true' : 'false', bg: vista === id ? '#FFFFFF' : 'transparent', sombra: vista === id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none', peso: vista === id ? 600 : 400, pick: () => this.setState({ vista: id }) })),
+ehMes: vista === 'mes', ehSemana: vista === 'semana',
+legenda: Object.keys(ST).map((nome) => ({ nome, bg: ST[nome][0], fg: ST[nome][1] })),
+semanaNomes: nomesSem,
+dias, semana,
+diaSemana: (dia === 9 ? 'Hoje · ' : '') + nomesLongos[(dia + 1) % 7],
+diaTitulo: dia + ' de dezembro',
+doDia, diaVazio: doDia.length === 0,
+numeros: [
+{ nome: 'Publicações no mês', v: lista.length, cor: '#1C1917' },
+{ nome: 'Já publicadas', v: conta('Publicado'), cor: '#1C1917' },
+{ nome: 'Agendadas ou aprovadas', v: conta('Agendado') + conta('Aprovado'), cor: '#115E59' },
+{ nome: 'Ainda sem aprovação', v: conta('Aguardando aprovação') + conta('Ajuste pedido') + conta('Em produção'), cor: '#9A3412' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Portal de aprovação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-direction: column">
+
+<header style="background: #FFFFFF; border-bottom: 1px solid #ECEBE8; padding: 14px 32px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; align-items: center; gap: 12px">
+<div data-picture-slot="contain" style="width: 36px; height: 36px; border-radius: 10px; background: #F5F5F4; color: #78716C; font-size: 9px; display: flex; align-items: center; justify-content: center">Logo</div>
+<div style="display: flex; flex-direction: column"><span style="font-size: 14px; font-weight: 600">Educação Sul Brasil</span><span style="font-size: 12px; color: #6B6762">Aprovação de conteúdo · por Girapix</span></div>
+</div>
+<span style="font-size: 13px; color: #57534E">Olá, Mariana</span>
+</header>
+
+<div style="max-width: 1360px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 24px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 13px; color: #6B6762">Pauta · aprovar até 12 dez</p>
+<h1 style="margin: 0; font-size: 30px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Plano de mídia</h1>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 260px">
+<span style="font-size: 13px; color: #44403C; text-align: right"><strong>{{feitos}} de {{total}}</strong> revisados</span>
+<div style="height: 6px; border-radius: 6px; background: #ECEBE8; overflow: hidden"><div style="height: 100%; width: {{progresso}}; background: #0F766E"></div></div>
+</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<nav aria-label="Criativos" style="flex: 1 1 260px; max-width: 300px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{itens}}" as="t" hint-placeholder-count="3">
+<button aria-current="{{t.atual}}" onClick="{{t.pick}}" style="font: inherit; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px; border: 1px solid {{t.borda}}; background: #FFFFFF; text-align: left">
+<span style="width: 44px; height: 78px; flex: none; border-radius: 8px; background: #292524"></span>
+<span style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="font-size: 14px; font-weight: 500; color: #1C1917; line-height: 1.35">{{t.nome}}</span>
+<span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{t.fg}}"></span>{{t.rotulo}}</span>
+</span>
+</button>
+</sc-for>
+</nav>
+
+<section aria-label="Prévia" style="flex: 0 0 340px; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 20px; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px">
+<span style="width: 30px; height: 30px; border-radius: 50%; background: #F5F5F4"></span>
+<span style="font-size: 13px; font-weight: 600">educacaosulbrasil</span>
+<span style="flex: 1"></span>
+<span style="font-size: 12px; color: #78716C">Reels</span>
+</div>
+<div style="position: relative; width: 100%; aspect-ratio: 9 / 16; background: #292524">
+<div data-picture-slot style="position: absolute; inset: 0; background: #292524; color: #A8A29E; font-size: 12px; display: flex; align-items: center; justify-content: center">{{atualNome}}</div>
+<button aria-label="Reproduzir" style="font: inherit; cursor: pointer; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1C1917" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg></button>
+<sc-if value="{{modoAjuste}}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.6); color: #FFFFFF; font-size: 12px; text-align: center">Pause no ponto e clique no vídeo para marcar</span>
+</sc-if>
+</div>
+<div style="padding: 12px 14px 16px; font-size: 13px; line-height: 1.55; color: #292524">
+<strong style="font-weight: 600">educacaosulbrasil</strong> {{legenda}}
+<p style="margin: 6px 0 0; color: #0F766E">#retrospectiva2026 #educacaosulbrasil</p>
+</div>
+</section>
+
+<aside style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px">
+
+<sc-if value="{{mostrarDecisao}}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; color: #6B6762">Criativo {{posicao}} de {{total}} · publicação em {{publicacao}}</span>
+<h2 style="margin: 0; font-size: 20px; line-height: 1.3; font-weight: 600">{{atualNome}}</h2>
+</div>
+<div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 8px 12px; padding: 14px 16px; background: #FAFAF9; border-radius: 12px; font-size: 13px; line-height: 1.45">
+<span style="color: #78716C">Editoria</span><span style="font-weight: 500">{{editoria}}</span>
+<span style="color: #78716C">Objetivo</span><span>{{objetivo}}</span>
+<span style="color: #78716C">Público-alvo</span><span>{{publico}}</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #57534E">Veja o vídeo e a legenda. Se estiver tudo certo, aprove. Se quiser mudar algo, peça um ajuste e diga o que mudar.</p>
+
+<sc-if value="{{semAjuste}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{aprovar}}" style="font: inherit; cursor: pointer; height: 52px; border: 0; border-radius: 12px; background: {{accent}}; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>Aprovar</button>
+<button onClick="{{abrirAjuste}}" style="font: inherit; cursor: pointer; height: 48px; border: 1px solid #FDBA74; border-radius: 12px; background: #FFFFFF; color: #9A3412; font-size: 15px; font-weight: 500">Pedir ajuste</button>
+</div>
+</sc-if>
+
+<sc-if value="{{modoAjuste}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<label for="aj" style="font-size: 13px; font-weight: 500; color: #44403C">O que você quer mudar?</label>
+<div style="display: flex; gap: 6px; flex-wrap: wrap">
+<span style="padding: 4px 10px; border-radius: 999px; background: #FFF7ED; color: #9A3412; font-size: 12px; font-weight: 600">No vídeo · 0:12</span>
+<button style="font: inherit; cursor: pointer; padding: 4px 10px; border-radius: 999px; border: 1px solid #E7E5E4; background: #FFFFFF; color: #44403C; font-size: 12px">Na legenda</button>
+</div>
+<textarea id="aj" rows="4" placeholder="Ex.: trocar a música, deixar o logo maior no final…" style="width: 100%; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 12px; padding: 12px; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical"></textarea>
+<div style="display: flex; gap: 8px">
+<button onClick="{{cancelarAjuste}}" style="font: inherit; cursor: pointer; flex: 1; height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Voltar</button>
+<button onClick="{{enviarAjuste}}" style="font: inherit; cursor: pointer; flex: 2; height: 44px; border: 0; border-radius: 10px; background: #C2410C; color: #FFFFFF; font-size: 14px; font-weight: 600">Enviar ajuste</button>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{concluido}}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 28px 24px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #F0FDFA; color: #0F766E; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">Tudo revisado, obrigado!</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #57534E">{{resumoFinal}} A equipe da Girapix já foi avisada.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{mostrarDecisao}}" hint-placeholder-val="{{ true }}">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; color: #57534E">Gostou de todos?</span>
+<button onClick="{{aprovarTodos}}" style="font: inherit; cursor: pointer; height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px; font-weight: 500">Aprovar os {{pendentes}} restantes</button>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #78716C">Este link é só seu. Cada aprovação fica registrada com nome, data e horário.</p>
+</aside>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { atual: 1, status: ['aprovado', 'pendente', 'pendente'], ajuste: false }; }
+renderVals() {
+const { atual, status, ajuste } = this.state;
+const base = [
+{ nome: 'Reels de Natal', pub: '18 dez · 18h', editoria: 'Datas comemorativas', objetivo: 'Engajamento · gerar compartilhamentos no Natal', publico: 'Alunos, pais e ex-alunos', legenda: '[Legenda do post: primeira linha que aparece antes do “mais”…]' },
+{ nome: 'Reels de Retrospectiva 2026', pub: '20 dez · 12h', editoria: 'Bastidores', objetivo: 'Relacionamento · humanizar a marca', publico: 'Comunidade escolar e famílias que pesquisam escolas', legenda: '[Legenda do post: agradecimento à equipe e convite para assistir até o fim…]' },
+{ nome: 'Reels Institucional', pub: '22 dez · 18h', editoria: 'Institucional', objetivo: 'Alcance · apresentar a escola para novos públicos', publico: 'Novas famílias da região', legenda: '[Legenda do post: texto curto com chamada para o link na bio…]' }
+];
+const vis = { aprovado: ['Aprovado', '#F0FDFA', '#115E59'], ajuste: ['Ajuste pedido', '#FFF7ED', '#9A3412'], pendente: ['Aguardando você', '#F5F5F4', '#44403C'] };
+const proximo = (st, de) => { for (let k = 1; k <= st.length; k++) { const i = (de + k) % st.length; if (st[i] === 'pendente') return i; } return de; };
+const decidir = (valor) => { const st = status.slice(); st[atual] = valor; this.setState({ status: st, ajuste: false, atual: proximo(st, atual) }); };
+const pendentes = status.filter((x) => x === 'pendente').length;
+const feitos = status.length - pendentes;
+const aprov = status.filter((x) => x === 'aprovado').length;
+const aj = status.filter((x) => x === 'ajuste').length;
+const concluido = pendentes === 0;
+return {
+accent: this.props.accent ?? '#0F766E',
+total: base.length, feitos, pendentes,
+progresso: Math.round((feitos / base.length) * 100) + '%',
+itens: base.map((b, i) => ({ nome: b.nome, rotulo: vis[status[i]][0], bg: vis[status[i]][1], fg: vis[status[i]][2], atual: i === atual ? 'true' : 'false', borda: i === atual ? '#1C1917' : '#ECEBE8', pick: () => this.setState({ atual: i, ajuste: false }) })),
+atualNome: base[atual].nome, editoria: base[atual].editoria, objetivo: base[atual].objetivo, publico: base[atual].publico, legenda: base[atual].legenda, publicacao: base[atual].pub, posicao: atual + 1,
+mostrarDecisao: !concluido, concluido,
+modoAjuste: ajuste && !concluido, semAjuste: !ajuste,
+aprovar: () => decidir('aprovado'),
+abrirAjuste: () => this.setState({ ajuste: true }),
+cancelarAjuste: () => this.setState({ ajuste: false }),
+enviarAjuste: () => decidir('ajuste'),
+aprovarTodos: () => this.setState({ status: status.map((x) => (x === 'pendente' ? 'aprovado' : x)), ajuste: false }),
+resumoFinal: aprov + ' aprovado' + (aprov === 1 ? '' : 's') + (aj ? ' e ' + aj + ' com ajuste pedido.' : '.')
+};
+}
+}
+</script>
+</body>
+</html>

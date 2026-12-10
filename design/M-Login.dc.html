@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Login · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; padding: 56px 24px 32px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 12px; background: #0F766E; color: #FFFFFF; font-weight: 700; display: flex; align-items: center; justify-content: center">G</span><span style="font-size: 18px; font-weight: 700">Girapix</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Bom te ver de novo</h1><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #57534E">Entre para ver a sua bandeja e a sua pauta do dia.</p></div>
+<form style="display: flex; flex-direction: column; gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">E-mail<input type="email" autocomplete="username" placeholder="voce@girapix.com.br" style="height: 50px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; background: #FFFFFF"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Senha<input type="password" autocomplete="current-password" placeholder="Sua senha" style="height: 50px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 12px; padding: 0 14px; font: inherit; font-size: 16px; font-weight: 400; background: #FFFFFF"></label>
+<a href="#" style="align-self: flex-end; font-size: 14px; color: #0F766E; text-decoration: none; font-weight: 500">Esqueci minha senha</a>
+<a href="M-Inicio.dc.html" style="height: 52px; border-radius: 12px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center">Entrar</a>
+</form>
+<button style="font: inherit; cursor: pointer; height: 52px; border: 1px solid #E7E5E4; border-radius: 12px; background: #FFFFFF; color: #1C1917; font-size: 15px">Receber link de acesso por e-mail</button>
+<span style="flex: 1"></span>
+<p style="margin: 0; font-size: 13px; color: #78716C; text-align: center">Acesso só por convite de um administrador.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

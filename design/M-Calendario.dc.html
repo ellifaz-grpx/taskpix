@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Calendário · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-direction: column">
+<dc-import name="MTopo" titulo="Calendário editorial" hint-size="390px,56px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; justify-content: space-between"><h1 style="margin: 0; font-size: 20px; font-weight: 700">Dezembro 2026</h1><div style="display: flex; gap: 4px; background: #EFEEEA; border-radius: 10px; padding: 3px"><span style="height: 28px; padding: 0 10px; border-radius: 8px; background: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center">Semana</span><span style="height: 28px; padding: 0 10px; font-size: 12px; color: #57534E; display: flex; align-items: center">Mês</span></div></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{semana}}" as="d" hint-placeholder-count="7">
+<button onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="font: inherit; cursor: pointer; border: 0; border-radius: 12px; background: {{d.bg}}; color: {{d.cor}}; padding: 8px 0; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="font-size: 11px; opacity: 0.8">{{d.nome}}</span><span style="font-size: 17px; font-weight: 700">{{d.n}}</span><span style="display: flex; gap: 2px; height: 5px"><sc-for list="{{d.pontos}}" as="p" hint-placeholder-count="2"><span style="width: 5px; height: 5px; border-radius: 50%; background: {{p}}"></span></sc-for></span>
+</button>
+</sc-for>
+</div>
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">{{diaTitulo}}</h2>
+<sc-for list="{{posts}}" as="p" hint-placeholder-count="3">
+<a href="M-Criativo.dc.html" style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 12px 14px; display: flex; gap: 12px; text-decoration: none; color: #1C1917">
+<span style="width: 46px; display: flex; flex-direction: column"><strong style="font-size: 15px">{{p.hora}}</strong><span style="font-size: 11px; color: #78716C">{{p.tipo}}</span></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 3px solid {{p.fg}}"><span style="font-size: 14px; font-weight: 600">{{p.nome}}</span><span style="font-size: 12px; color: #78716C">{{p.cliente}}</span><span style="align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: {{p.bg}}; color: {{p.fg}}; font-size: 11px; font-weight: 600">{{p.status}}</span></span>
+</a>
+</sc-for>
+<sc-if value="{{vazio}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 24px; text-align: center; font-size: 14px; color: #78716C">Nenhuma publicação neste dia.</p></sc-if>
+<button style="font: inherit; cursor: pointer; height: 48px; border: 1px dashed #D6D3D1; border-radius: 12px; background: transparent; font-size: 14px; color: #1C1917">+ Agendar publicação</button>
+</main>
+<dc-import name="MTabs" ativo="calendario" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { dia: 9 }; }
+renderVals() {
+const { dia } = this.state;
+const ST = { Publicado: ['#F5F5F4', '#57534E'], Agendado: ['#F0FDFA', '#115E59'], Aprovado: ['#ECFDF5', '#166534'], 'Aguardando aprovação': ['#EFF6FF', '#1E40AF'], 'Ajuste pedido': ['#FFF7ED', '#9A3412'], 'Em produção': ['#F5F3FF', '#5B21B6'] };
+const P = (d, hora, nome, cliente, tipo, status) => ({ d, hora, nome, cliente, tipo, status, bg: ST[status][0], fg: ST[status][1] });
+const todos = [P(9, '12:00', 'Post de Produto · Mesa Aurora', 'Móveis Serra', 'Feed', 'Publicado'), P(9, '18:00', 'Reels de Dica · Verão', 'Clínica Vitta', 'Reels', 'Agendado'), P(10, '09:00', 'Carrossel de Matrículas', 'Educação Sul Brasil', 'Carrossel', 'Agendado'), P(12, '18:00', 'Carrossel de Lançamento · Linha Aurora', 'Móveis Serra', 'Carrossel', 'Ajuste pedido')];
+const nomes = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const posts = todos.filter((p) => p.d === dia);
+return {
+semana: [6, 7, 8, 9, 10, 11, 12].map((n, i) => ({ n, nome: nomes[i], on: n === dia ? 'true' : 'false', bg: n === dia ? '#0F766E' : '#FFFFFF', cor: n === dia ? '#FFFFFF' : '#1C1917', pontos: todos.filter((p) => p.d === n).map((p) => (n === dia ? '#FFFFFF' : p.fg)), pick: () => this.setState({ dia: n }) })),
+diaTitulo: (dia === 9 ? 'Hoje · ' : '') + dia + ' de dezembro', posts, vazio: posts.length === 0
+};
+}
+}
+</script>
+</body>
+</html>

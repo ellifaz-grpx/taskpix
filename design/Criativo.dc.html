@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Criativo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<dc-import name="Navegacao" ativo="pautas" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; padding: 24px; box-sizing: border-box">
+
+<main style="flex: 999 1 600px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; display: flex; flex-direction: column">
+<div style="padding: 28px 32px 24px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid #ECEBE8">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<nav aria-label="Caminho" style="font-size: 13px; color: #6B6762"><a href="Projeto.dc.html" style="color: #6B6762; text-decoration: none">Campanha de Volta às Aulas</a> · <a href="Painel.dc.html" style="color: #6B6762; text-decoration: none">Reels de dezembro</a></nav>
+<button aria-label="Fechar" style="font: inherit; cursor: pointer; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #57534E; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">{{tituloPeca}}</h1>
+<div role="radiogroup" aria-label="Formato" style="display: flex; gap: 2px; background: #F5F5F4; border-radius: 10px; padding: 3px">
+<sc-for list="{{formatos}}" as="f" hint-placeholder-count="3">
+<button role="radio" aria-checked="{{f.on}}" onClick="{{f.pick}}" style="font: inherit; cursor: pointer; height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: {{f.bg}}; box-shadow: {{f.sombra}}; font-size: 13px; font-weight: {{f.peso}}; color: #1C1917">{{f.nome}} <span style="color: #78716C; font-weight: 400">{{f.prop}}</span></button>
+</sc-for>
+</div>
+</div>
+<div style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px">
+<ol aria-label="Fases" style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{fases}}" as="e" hint-placeholder-count="4">
+<li><button aria-current="{{e.atual}}" onClick="{{e.pick}}" style="font: inherit; cursor: pointer; width: 100%; border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; font-size: 13px; font-weight: {{e.peso}}; color: {{e.cor}}">
+<span style="display: block; width: 100%; height: 4px; border-radius: 4px; background: {{e.barra}}"></span>{{e.nome}}</button></li>
+</sc-for>
+</ol>
+<div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px 8px 14px; background: #FAFAF9; border-radius: 12px">
+<span style="font-size: 12px; font-weight: 600; color: #57534E">{{faseAtual}}</span>
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A8A29E" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+<sc-for list="{{passos}}" as="p" hint-placeholder-count="4">
+<button aria-current="{{p.atual}}" onClick="{{p.pick}}" title="{{p.dica}}" style="font: inherit; cursor: pointer; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid {{p.borda}}; background: {{p.bg}}; color: {{p.cor}}; font-size: 12px; font-weight: {{p.peso}}; display: inline-flex; align-items: center; gap: 6px">
+<sc-if value="{{p.feito}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></sc-if>
+<sc-if value="{{p.rec}}" hint-placeholder-val="{{ false }}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg></sc-if>{{p.nome}}</button>
+</sc-for>
+<span style="flex: 1"></span>
+<sc-if value="{{emRecebimento}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{puxar}}" style="font: inherit; cursor: pointer; height: 32px; padding: 0 14px; border: 0; border-radius: 8px; background: {{accent}}; color: #FFFFFF; font-size: 13px; font-weight: 600">Puxar para mim</button>
+</sc-if>
+<sc-if value="{{foraRecebimento}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{avancar}}" style="font: inherit; cursor: pointer; height: 32px; padding: 0 14px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; color: #1C1917; font-size: 13px; font-weight: 500">Avançar para {{proximoPasso}}</button>
+</sc-if>
+</div>
+</div>
+</div>
+
+<div style="padding: 28px 32px 32px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+<section aria-label="Prévia" style="flex: 0 0 300px; display: flex; flex-direction: column; gap: 12px">
+
+<sc-if value="{{ehReels}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="position: relative; width: 300px; aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; background: #1C1917">
+<div data-picture-slot style="position: absolute; inset: 0; background: #292524; color: #A8A29E; font-size: 12px; display: flex; align-items: center; justify-content: center">Prévia do vídeo</div>
+<button aria-label="Reproduzir" style="font: inherit; cursor: pointer; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 56px; height: 56px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.92); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1C1917" aria-hidden="true"><polygon points="7 4 20 12 7 20 7 4"></polygon></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 6px; border-radius: 6px; background: #ECEBE8">
+<div style="width: 34%; height: 100%; border-radius: 6px; background: #1C1917"></div>
+<span title="Comentário em 0:07" style="position: absolute; left: 16%; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: #EA580C; border: 2px solid #FFFFFF; box-sizing: border-box"></span>
+<span title="Comentário em 0:21" style="position: absolute; left: 48%; top: -4px; width: 14px; height: 14px; border-radius: 50%; background: #EA580C; border: 2px solid #FFFFFF; box-sizing: border-box"></span>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #78716C; font-variant-numeric: tabular-nums"><span>0:15</span><span>0:44</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ehImagem}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="position: relative; width: 300px; aspect-ratio: 4 / 5; border-radius: 14px; overflow: hidden; background: #EFEEEA">
+<div data-picture-slot style="position: absolute; inset: 0; background: #EFEEEA; color: #78716C; font-size: 12px; display: flex; align-items: center; justify-content: center">{{rotuloArte}}</div>
+<sc-for list="{{pinos}}" as="p" hint-placeholder-count="2">
+<span title="Comentário {{p.n}}" style="position: absolute; left: {{p.x}}; top: {{p.y}}; width: 26px; height: 26px; border-radius: 50%; background: #EA580C; color: #FFFFFF; border: 2px solid #FFFFFF; box-sizing: border-box; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,0.2)">{{p.n}}</span>
+</sc-for>
+<sc-if value="{{ehCarrossel}}" hint-placeholder-val="{{ false }}">
+<button aria-label="Tela anterior" onClick="{{anterior}}" style="font: inherit; cursor: pointer; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.92); color: #1C1917; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+<button aria-label="Próxima tela" onClick="{{proxima}}" style="font: inherit; cursor: pointer; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.92); color: #1C1917; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+<span style="position: absolute; right: 10px; top: 10px; font-size: 11px; color: #FFFFFF; background: rgba(0,0,0,0.55); padding: 2px 8px; border-radius: 999px">{{slideN}} / 5</span>
+</sc-if>
+</div>
+<sc-if value="{{ehCarrossel}}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Telas do carrossel" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{telas}}" as="t" hint-placeholder-count="5">
+<button aria-pressed="{{t.on}}" aria-label="Tela {{t.n}}" onClick="{{t.pick}}" style="font: inherit; cursor: pointer; position: relative; aspect-ratio: 4 / 5; border-radius: 6px; border: 2px solid {{t.borda}}; background: #EFEEEA; font-size: 11px; font-weight: 600; color: #57534E; padding: 0">{{t.n}}<sc-if value="{{t.temNota}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: #EA580C"></span></sc-if></button>
+</sc-for>
+<button aria-label="Adicionar tela" style="font: inherit; cursor: pointer; aspect-ratio: 4 / 5; border-radius: 6px; border: 1px dashed #D6D3D1; background: transparent; font-size: 14px; color: #6B6762; padding: 0">+</button>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 12px; color: #78716C">Clique na arte para marcar um ponto e comentar.</p>
+</div>
+</sc-if>
+
+<div role="group" aria-label="Versões" style="display: flex; gap: 6px; align-items: center">
+<sc-for list="{{versoes}}" as="v" hint-placeholder-count="3">
+<button aria-pressed="{{v.on}}" onClick="{{v.pick}}" style="font: inherit; cursor: pointer; height: 32px; padding: 0 12px; border-radius: 8px; border: 1px solid {{v.borda}}; background: {{v.bg}}; font-size: 13px; font-weight: {{v.peso}}; color: {{v.nomeCor}}">{{v.nome}}</button>
+</sc-for>
+<span style="flex: 1"></span>
+<button style="font: inherit; cursor: pointer; height: 32px; padding: 0 12px; border: 1px dashed #D6D3D1; border-radius: 8px; background: transparent; font-size: 13px; color: #44403C">+ Versão</button>
+</div>
+</section>
+
+<section style="flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+<div role="tablist" style="display: flex; gap: 2px; background: #F5F5F4; border-radius: 10px; padding: 3px; align-self: flex-start">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="3">
+<button role="tab" aria-selected="{{a.on}}" onClick="{{a.pick}}" style="font: inherit; cursor: pointer; height: 34px; padding: 0 16px; border: 0; border-radius: 8px; background: {{a.bg}}; box-shadow: {{a.sombra}}; font-size: 13px; font-weight: {{a.peso}}; color: #1C1917">{{a.nome}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{verRoteiro}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{blocos}}" as="c" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 12px 14px; border: 1px solid {{c.borda}}; border-radius: 10px; font-size: 14px; line-height: 1.5">
+<span style="font-size: 12px; font-weight: 600; color: #57534E; font-variant-numeric: tabular-nums">{{c.rotulo}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{c.texto}}</span><span style="color: #78716C; font-size: 13px">{{c.nota}}</span></span>
+</div>
+</sc-for>
+<button style="font: inherit; cursor: pointer; align-self: flex-start; border: 0; background: transparent; padding: 6px 0; font-size: 14px; font-weight: 600; color: #0F766E">{{adicionar}}</button>
+</div>
+</sc-if>
+
+<sc-if value="{{verEdicao}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Versões</h2>
+<sc-for list="{{versoes}}" as="v" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px 14px; border: 1px solid {{v.borda2}}; border-radius: 10px; font-size: 14px">
+<span style="font-weight: 600">{{v.nome}}</span>
+<span style="display: flex; flex-direction: column"><span>{{v.nota}}</span><span style="font-size: 12px; color: #78716C">{{v.quem}}</span></span>
+<span style="padding: 2px 8px; border-radius: 999px; background: {{v.tagBg}}; color: {{v.tagCor}}; font-size: 12px">{{v.tag}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Checklist de entrega</h2>
+<sc-for list="{{checklist}}" as="k" hint-placeholder-count="5">
+<label style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #44403C"><input type="checkbox" defaultChecked="{{k.ok}}" style="width: 18px; height: 18px; margin: 0; accent-color: #0F766E">{{k.nome}}</label>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{verLegenda}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<label for="leg" style="font-size: 13px; font-weight: 500; color: #44403C">Legenda do post</label>
+<textarea id="leg" rows="8" placeholder="[Escreva a legenda. A primeira linha é o que aparece antes do “mais”.]" style="width: 100%; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 12px; padding: 14px; font: inherit; font-size: 14px; line-height: 1.6; resize: vertical"></textarea>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #78716C"><span>Primeira linha: até 125 caracteres</span><span style="font-variant-numeric: tabular-nums">0 / 2.200</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="padding: 4px 10px; border-radius: 999px; background: #F0FDFA; color: #115E59; font-size: 13px">#retrospectiva2026</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: #F0FDFA; color: #115E59; font-size: 13px">#[hashtag da marca]</span>
+<button style="font: inherit; cursor: pointer; padding: 4px 10px; border-radius: 999px; border: 1px dashed #D6D3D1; background: transparent; font-size: 13px; color: #6B6762">+ Hashtag</button>
+</div>
+</div>
+</sc-if>
+</section>
+</div>
+</main>
+
+<aside style="flex: 1 1 340px; max-width: 100%; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 8px">
+<button style="font: inherit; cursor: pointer; height: 48px; border: 0; border-radius: 10px; background: {{accent}}; font-size: 14px; font-weight: 600; color: #FFFFFF">Enviar v3 para aprovação</button>
+<button style="font: inherit; cursor: pointer; height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; font-size: 14px; font-weight: 500; color: #1C1917; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>Iniciar 00:00</button>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 500; color: #6B6762; margin-top: 6px">Etapa
+<select value="{{passoValor}}" onChange="{{mudarPasso}}" style="height: 44px; width: 100%; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 500; color: #1C1917; background: #FFFFFF; cursor: pointer">
+<optgroup label="1 · Planejamento"><option value="0-0">ToDo</option><option value="0-1">Redação</option></optgroup>
+<optgroup label="2 · Captação"><option value="1-0">Preparação</option><option value="1-1">Captação</option><option value="1-2">Decupagem</option><option value="1-3">Edição</option></optgroup>
+<optgroup label="3 · Criação"><option value="2-0">Organização</option><option value="2-1">Design</option><option value="2-2">Produção</option><option value="2-3">Revisão</option></optgroup>
+<optgroup label="4 · Entrega"><option value="3-0">Aprovação (Portal)</option><option value="3-1">Entrega</option><option value="3-2">Agendamento</option></optgroup>
+</select>
+</label>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<h2 style="margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Publicação</h2>
+<div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Data<input type="date" defaultValue="2026-12-18" style="height: 42px; width: 100%; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 400; color: #1C1917"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Horário<input type="time" defaultValue="18:00" style="height: 42px; width: 100%; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 400; color: #1C1917"></label>
+</div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Estratégia da peça</h2>
+<button style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 4px 0; font-size: 13px; color: #0F766E">Editar</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #78716C">Editoria</span><span style="align-self: flex-start; margin-top: 2px; padding: 2px 10px; border-radius: 999px; background: #F5F5F4; color: #44403C; font-size: 13px; font-weight: 500">Bastidores</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #78716C">Objetivo da peça</span><span style="font-size: 14px; line-height: 1.45; color: #1C1917">Relacionamento · humanizar a marca mostrando quem fez o ano acontecer</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #78716C">Público-alvo</span><span style="font-size: 14px; line-height: 1.45; color: #1C1917">Comunidade escolar (alunos, pais e equipe) e famílias que pesquisam escolas</span></div>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<h2 style="margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Material de apoio</h2>
+<sc-for list="{{material}}" as="m" hint-placeholder-count="2">
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #F0EFEC; border-radius: 10px; text-decoration: none; color: #1C1917"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#57534E" stroke-width="1.8" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg><span style="flex: 1">{{m.nome}}</span><span style="font-size: 12px; color: #78716C">{{m.onde}}</span></a>
+</sc-for>
+</div>
+
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; font-size: 13px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Ajustes na v3 · 2</h2>
+<button style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 4px 0; font-size: 13px; color: #0F766E">Ver todos</button>
+</div>
+<sc-for list="{{ajustes}}" as="j" hint-placeholder-count="2">
+<div style="display: flex; gap: 10px"><button onClick="{{j.pick}}" style="font: inherit; cursor: pointer; flex: none; height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: #FFF7ED; color: #9A3412; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums">{{j.ancora}}</button>
+<p style="margin: 0; line-height: 1.5; color: #44403C"><strong style="color: #1C1917; font-weight: 600">{{j.quem}}</strong> <span style="color: #78716C">· {{j.quando}}</span><br>{{j.texto}}</p></div>
+</sc-for>
+<label for="cCr" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Comentário</label>
+<div style="display: flex; align-items: center; gap: 6px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 4px 4px 4px 12px">
+<span style="font-size: 12px; color: #9A3412; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap">{{ancoraAtual}}</span>
+<input id="cCr" placeholder="{{dicaComentario}}" style="flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: 13px; height: 32px; background: transparent">
+<button aria-label="Enviar comentário" style="font: inherit; cursor: pointer; width: 32px; height: 32px; border: 0; border-radius: 8px; background: #1C1917; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+</div>
+</div>
+</aside>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"formato":{"editor":"enum","options":["reels","feed","carrossel"],"default":"reels"},"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { formato: null, fase: null, passo: null, aba: 'edicao', versao: 2, slide: 1 }; }
+renderVals() {
+const acc = this.props.accent ?? '#0F766E';
+const fmt = this.state.formato ?? this.props.formato ?? 'reels';
+const reels = fmt === 'reels', carr = fmt === 'carrossel';
+const { aba, versao, slide } = this.state;
+const fluxo = [['Planejamento', ['ToDo', 'Redação']], ['Captação', ['Preparação', 'Captação', 'Decupagem', 'Edição']], ['Criação', ['Organização', 'Design', 'Produção', 'Revisão']], ['Entrega', ['Aprovação (Portal)', 'Entrega', 'Agendamento']]];
+const recebe = ['Preparação', 'Organização'];
+const fase = this.state.fase ?? (reels ? 1 : 2);
+const passo = this.state.passo ?? (reels ? 3 : 1);
+const lista = fluxo[fase][1];
+const nomePasso = lista[passo];
+const seguinte = passo < lista.length - 1 ? { fase, passo: passo + 1 } : fase < 3 ? { fase: fase + 1, passo: 0 } : null;
+const nomesAbas = reels ? ['Roteiro', 'Edição', 'Legenda'] : carr ? ['Copy das telas', 'Design', 'Legenda'] : ['Copy da arte', 'Design', 'Legenda'];
+const idsAbas = ['roteiro', 'edicao', 'legenda'];
+const tag = (t, quente) => ({ tag: t, tagBg: quente ? '#FFF7ED' : '#F5F5F4', tagCor: quente ? '#9A3412' : '#44403C' });
+const notas = reels ? ['Primeiro corte', 'Trilha nova e cortes revisados', 'Ajustes de texto e transições'] : carr ? ['Rascunho das 5 telas', 'Nova capa e cores da marca', 'Textos revisados nas telas 2 e 4'] : ['Primeira arte', 'Foto trocada e logo maior', 'Ajuste no título'];
+const vs = [
+{ nome: 'v1', nota: notas[0], quem: 'Ursula · 05 dez', ...tag('3 ajustes') },
+{ nome: 'v2', nota: notas[1], quem: 'Ursula · 07 dez', ...tag('2 ajustes') },
+{ nome: 'v3', nota: notas[2], quem: 'Ursula · hoje 10:20', ...tag('Em revisão', true) }
+];
+const blocos = reels ? [
+{ rotulo: '0:00–0:03', texto: '[Gancho: abertura que prende a atenção]', nota: 'Texto na tela: [frase curta]' },
+{ rotulo: '0:03–0:15', texto: '[Bastidores da equipe ao longo do ano]', nota: 'Texto na tela: [frase curta]' },
+{ rotulo: '0:15–0:35', texto: '[Depoimentos rápidos]', nota: 'Texto na tela: [nome e cargo]' },
+{ rotulo: '0:35–0:44', texto: '[Agradecimento e assinatura da marca]', nota: 'Texto na tela: [chamada final]' }
+] : carr ? [
+{ rotulo: 'Tela 1', texto: 'Capa · [título que gera curiosidade]', nota: 'Visual: [foto da equipe]' },
+{ rotulo: 'Tela 2', texto: '[Primeiro destaque do ano]', nota: 'Visual: [foto ou número grande]' },
+{ rotulo: 'Tela 3', texto: '[Segundo destaque]', nota: 'Visual: [foto]' },
+{ rotulo: 'Tela 4', texto: '[Terceiro destaque]', nota: 'Visual: [foto]' },
+{ rotulo: 'Tela 5', texto: 'Chamada · [salve e compartilhe]', nota: 'Visual: [logo da marca]' }
+].map((b, i) => ({ ...b, borda: i === slide ? '#99F6E4' : '#F0EFEC' })) : [
+{ rotulo: 'Título', texto: '[Frase principal da arte]', nota: 'Até 8 palavras, legível no celular' },
+{ rotulo: 'Apoio', texto: '[Texto de apoio]', nota: 'Opcional' },
+{ rotulo: 'Chamada', texto: '[Ex.: Post de Matrículas]', nota: 'Selo ou botão na arte' }
+];
+const checklist = reels ? ['Formato 1080 × 1920', 'Duração até 90 segundos', 'Legendas no vídeo (sem som)', 'Trilha licenciada', 'Logo e chamada no final']
+: carr ? ['1080 × 1350 (4:5) em todas as telas', 'Capa com gancho claro', 'Sequência visual entre as telas', 'Última tela com chamada', 'Revisão de texto']
+: ['1080 × 1350 (4:5)', 'Texto curto e legível no celular', 'Logo aplicado', 'Contraste conferido', 'Revisão de texto'];
+const pinos = fmt === 'feed' ? [{ n: 1, x: '22%', y: '18%' }, { n: 2, x: '62%', y: '74%' }] : carr ? (slide === 1 ? [{ n: 1, x: '58%', y: '30%' }] : slide === 3 ? [{ n: 2, x: '30%', y: '66%' }] : []) : [];
+const ajustes = reels ? [
+{ ancora: '0:07', quem: 'Jajo', quando: '1h', texto: 'Transição muito rápida, segurar 1s a mais.' },
+{ ancora: '0:21', quem: 'Cléo', quando: '40 min', texto: 'Trocar o texto na tela pelo do roteiro.' }
+] : carr ? [
+{ ancora: 'Tela 2', quem: 'Jajo', quando: '1h', texto: 'Número precisa de mais destaque.', ir: 1 },
+{ ancora: 'Tela 4', quem: 'Cléo', quando: '40 min', texto: 'Trocar a foto por uma da equipe toda.', ir: 3 }
+] : [
+{ ancora: '1', quem: 'Jajo', quando: '1h', texto: 'Título maior, está pequeno no celular.' },
+{ ancora: '2', quem: 'Cléo', quando: '40 min', texto: 'Aumentar o respiro do logo.' }
+];
+return {
+accent: acc,
+formatos: [['reels', 'Reels', '9:16'], ['feed', 'Feed', '4:5'], ['carrossel', 'Carrossel', '4:5']].map(([id, nome, prop]) => ({ nome, prop, on: fmt === id ? 'true' : 'false', bg: fmt === id ? '#FFFFFF' : 'transparent', sombra: fmt === id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none', peso: fmt === id ? 600 : 400, pick: () => this.setState({ formato: id, fase: null, passo: null }) })),
+fases: fluxo.map(([nome], i) => ({ nome: (i + 1) + ' · ' + nome, atual: i === fase ? 'step' : 'false', barra: i < fase ? '#1C1917' : i === fase ? acc : '#ECEBE8', cor: i > fase ? '#6B6762' : '#1C1917', peso: i === fase ? 600 : 400, pick: () => this.setState({ fase: i, passo: 0 }) })),
+faseAtual: fluxo[fase][0],
+passoValor: fase + '-' + passo,
+mudarPasso: (ev) => { const [f, q] = ev.target.value.split('-').map(Number); this.setState({ fase: f, passo: q }); },
+passos: lista.map((nome, i) => ({ nome, feito: i < passo, rec: recebe.includes(nome), atual: i === passo ? 'step' : 'false', dica: recebe.includes(nome) ? 'Recebimento: o responsável puxa o criativo da bandeja' : nome,
+bg: i === passo ? '#FFFFFF' : 'transparent', borda: i === passo ? acc : 'transparent', cor: i > passo ? '#78716C' : '#1C1917', peso: i === passo ? 600 : 400, pick: () => this.setState({ fase, passo: i }) })),
+emRecebimento: recebe.includes(nomePasso), foraRecebimento: !recebe.includes(nomePasso) && seguinte !== null,
+proximoPasso: seguinte ? fluxo[seguinte.fase][1][seguinte.passo] : '',
+puxar: () => this.setState({ fase, passo: passo + 1 }),
+avancar: () => { if (seguinte) this.setState(seguinte); },
+ehReels: reels, ehImagem: !reels, ehCarrossel: carr,
+tituloPeca: reels ? 'Reels de Retrospectiva 2026' : carr ? 'Carrossel de Retrospectiva' : 'Post de Matrículas',
+rotuloArte: carr ? 'Tela ' + (slide + 1) + ' do carrossel' : 'Arte do post',
+slideN: slide + 1,
+anterior: () => this.setState({ slide: Math.max(0, slide - 1) }),
+proxima: () => this.setState({ slide: Math.min(4, slide + 1) }),
+telas: [0, 1, 2, 3, 4].map((i) => ({ n: i + 1, on: i === slide ? 'true' : 'false', borda: i === slide ? '#1C1917' : 'transparent', temNota: i === 1 || i === 3, pick: () => this.setState({ slide: i }) })),
+pinos,
+abas: idsAbas.map((id, i) => ({ nome: nomesAbas[i], on: aba === id ? 'true' : 'false', bg: aba === id ? '#FFFFFF' : 'transparent', sombra: aba === id ? '0 1px 2px rgba(0,0,0,0.08)' : 'none', peso: aba === id ? 600 : 400, pick: () => this.setState({ aba: id }) })),
+verRoteiro: aba === 'roteiro', verEdicao: aba === 'edicao', verLegenda: aba === 'legenda',
+blocos: blocos.map((b) => ({ borda: '#F0EFEC', ...b })),
+adicionar: reels ? '+ Cena' : carr ? '+ Tela' : '+ Texto',
+versoes: vs.map((v, i) => ({ ...v, on: i === versao ? 'true' : 'false', bg: i === versao ? '#1C1917' : '#FFFFFF', borda: i === versao ? '#1C1917' : '#E7E5E4', peso: i === versao ? 600 : 400, nomeCor: i === versao ? '#FFFFFF' : '#1C1917', borda2: i === versao ? '#99F6E4' : '#F0EFEC', pick: () => this.setState({ versao: i }) })),
+checklist: checklist.map((nome, i) => ({ nome, ok: i < 4 })),
+material: reels ? [{ nome: 'Captação · 23 arquivos', onde: 'Drive' }, { nome: 'Trilha licenciada', onde: 'MP3' }] : [{ nome: 'Captação · 36 fotos', onde: 'Drive' }, { nome: 'Arquivo aberto da arte', onde: 'Figma' }],
+ajustes: ajustes.map((j) => ({ ...j, pick: () => { if (j.ir !== undefined) this.setState({ slide: j.ir }); } })),
+ancoraAtual: reels ? '0:15' : carr ? 'Tela ' + (slide + 1) : 'Pino 3',
+dicaComentario: reels ? 'Comentar neste ponto do vídeo…' : carr ? 'Comentar nesta tela…' : 'Comentar no ponto marcado…'
+};
+}
+}
+</script>
+</body>
+</html>

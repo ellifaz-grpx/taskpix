@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Projeto · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1080px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-direction: column">
+<dc-import name="MTopo" titulo="Campanha de Volta às Aulas" sub="Educação Sul Brasil" voltar="M-Projetos.dc.html" hint-size="390px,56px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div role="status" style="padding: 10px 12px; border-radius: 10px; background: #FFF7ED; color: #9A3412; font-size: 13px"><strong>Saúde: Atenção.</strong> 2 pautas atrasadas e entrega em 12 dias.</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 10px 4px"><strong style="font-size: 17px">78%</strong><span style="display: block; font-size: 11px; color: #57534E">Pontualidade</span></div>
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 10px 4px"><strong style="font-size: 17px">22%</strong><span style="display: block; font-size: 11px; color: #57534E">Refação</span></div>
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 10px 4px"><strong style="font-size: 17px">21 dez</strong><span style="display: block; font-size: 11px; color: #57534E">Entrega</span></div>
+</div>
+<a href="Portal-Celular.dc.html" style="height: 46px; border-radius: 12px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">Área de aprovações<span style="font-size: 12px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.22)">3 aguardando</span></a>
+</div>
+<div role="tablist" style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="5"><button role="tab" aria-selected="{{a.on}}" onClick="{{a.pick}}" style="font: inherit; cursor: pointer; flex: none; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid {{a.borda}}; background: {{a.bg}}; color: {{a.cor}}; font-size: 13px; font-weight: 500">{{a.nome}}</button></sc-for>
+</div>
+<sc-if value="{{verPautas}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{pautas}}" as="t" hint-placeholder-count="5">
+<div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; gap: 10px">
+<a href="M-Pauta.dc.html" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: #1C1917"><span style="font-size: 14px; font-weight: 600">{{t.nome}}</span><span style="font-size: 12px; color: {{t.cor}}">{{t.info}}</span></a>
+<button aria-label="Excluir pauta" style="font: inherit; cursor: pointer; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #B91C1C; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg></button>
+</div>
+</sc-for>
+<button style="font: inherit; cursor: pointer; height: 44px; border: 1px dashed #D6D3D1; border-radius: 12px; background: transparent; font-size: 14px; color: #1C1917">+ Nova pauta</button>
+</div>
+</sc-if>
+<sc-if value="{{verOutra}}" hint-placeholder-val="{{ false }}"><div style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 16px; font-size: 14px; color: #57534E">{{outraTexto}}</div></sc-if>
+</main>
+<dc-import name="MTabs" ativo="projetos" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1080}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { aba: 'pautas' }; }
+renderVals() {
+const { aba } = this.state;
+const T = { briefing: 'Objetivo, público, entregáveis e aprendizados anteriores.', docs: '4 documentos: proposta, plano de mídia, cronograma e ata.', arquivos: '7 arquivos: logos, fotos e vídeos brutos.', acessos: '4 acessos, com senha escondida. Revelar fica registrado.' };
+const P = (nome, info, atrasada) => ({ nome, info, cor: atrasada ? '#B91C1C' : '#78716C' });
+return {
+abas: [['pautas', 'Pautas 5'], ['briefing', 'Briefing'], ['docs', 'Documentos'], ['arquivos', 'Arquivos'], ['acessos', 'Senhas e acessos']].map(([id, nome]) => ({ nome, on: aba === id ? 'true' : 'false', bg: aba === id ? '#1C1917' : '#FFFFFF', cor: aba === id ? '#FFFFFF' : '#44403C', borda: aba === id ? '#1C1917' : '#E7E5E4', pick: () => this.setState({ aba: id }) })),
+verPautas: aba === 'pautas', verOutra: aba !== 'pautas', outraTexto: T[aba] || '',
+pautas: [P('Landing page da campanha', 'Atrasada · venceu 05 dez · Criação', true), P('Criativos Meta Ads', 'Atrasada · venceu 08 dez · Entrega', true), P('Reels de dezembro', '11 dez · Captação · Cléo'), P('Plano de mídia', '21 dez · Planejamento · Jajo'), P('Relatório de resultados', '21 dez · Planejamento · Jajo')]
+};
+}
+}
+</script>
+</body>
+</html>

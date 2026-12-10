@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Configurações</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<dc-import name="Navegacao" ativo="config" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; padding: 32px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 8px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 13px; color: #6B6762">Girapix · somente Direção e administradores</p>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Configurações</h1>
+</div>
+<button style="font: inherit; cursor: pointer; height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600">Salvar alterações</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<nav aria-label="Seções" style="flex: 1 1 240px; max-width: 100%; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 10px; display: flex; flex-direction: column; gap: 2px">
+<sc-for list="{{secoes}}" as="s" hint-placeholder-count="7">
+<button onClick="{{s.pick}}" aria-current="{{s.on}}" style="font: inherit; cursor: pointer; text-align: left; border: 0; border-radius: 10px; background: {{s.bg}}; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: {{s.peso}}; color: #1C1917">{{s.nome}}</span>
+<span style="font-size: 12px; color: #78716C">{{s.sub}}</span>
+</button>
+</sc-for>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; padding: 28px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{{titulo}}</h2>
+<p style="margin: 0; font-size: 14px; color: #57534E">{{descricao}}</p>
+</div>
+
+<sc-if value="{{verEmpresa}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; align-items: center; gap: 16px">
+<div data-picture-slot="contain" style="width: 72px; height: 72px; border-radius: 16px; background: #F5F5F4; color: #78716C; font-size: 11px; display: flex; align-items: center; justify-content: center">Logo</div>
+<span style="font-size: 13px; color: #57534E">Aparece no login, no portal do cliente e nos relatórios.</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Nome da agência<input defaultValue="Girapix Comunicação" style="height: 42px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">CNPJ<input placeholder="00.000.000/0000-00" style="height: 42px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">E-mail de contato<input placeholder="contato@girapix.com.br" style="height: 42px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Fuso horário<select style="height: 42px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; font-weight: 400; background: #FFFFFF"><option>Brasília (GMT-3)</option></select></label>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{verEquipe}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{pessoas}}" as="p" hint-placeholder-count="4">
+<div style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 170px 160px 80px; gap: 12px; align-items: center; padding: 12px; border: 1px solid #F0EFEC; border-radius: 12px; font-size: 14px">
+<span style="width: 36px; height: 36px; border-radius: 50%; background: #CCFBF1; color: #115E59; font-weight: 700; display: flex; align-items: center; justify-content: center">{{p.ini}}</span>
+<span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{p.nome}}</span><span style="font-size: 12px; color: #78716C">{{p.email}}</span></span>
+<select style="height: 36px; border: 1px solid #E7E5E4; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13px; background: #FFFFFF" defaultValue="{{p.perfil}}" aria-label="Perfil de {{p.nome}}"><option>Direção</option><option>Gestor</option><option>Colaborador</option></select>
+<span style="font-size: 13px; color: #57534E">{{p.area}}</span>
+<span style="font-size: 12px; color: {{p.stCor}}">{{p.status}}</span>
+</div>
+</sc-for>
+</div>
+<button style="font: inherit; cursor: pointer; align-self: flex-start; height: 38px; padding: 0 14px; border: 1px dashed #D6D3D1; border-radius: 10px; background: transparent; color: #1C1917; font-size: 14px">+ Convidar pessoa</button>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h3 style="margin: 8px 0 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">O que cada perfil pode fazer</h3>
+<div style="overflow-x: auto"><div style="min-width: 560px; display: grid; grid-template-columns: minmax(0, 1fr) 100px 100px 110px; font-size: 13px">
+<span style="padding: 8px 0; color: #78716C"></span><span style="padding: 8px 0; font-weight: 600">Direção</span><span style="padding: 8px 0; font-weight: 600">Gestor</span><span style="padding: 8px 0; font-weight: 600">Colaborador</span>
+<sc-for list="{{permissoes}}" as="r" hint-placeholder-count="6">
+<span style="padding: 9px 0; border-top: 1px solid #F0EFEC">{{r.nome}}</span><span style="padding: 9px 0; border-top: 1px solid #F0EFEC; color: {{r.c1}}">{{r.d}}</span><span style="padding: 9px 0; border-top: 1px solid #F0EFEC; color: {{r.c2}}">{{r.g}}</span><span style="padding: 9px 0; border-top: 1px solid #F0EFEC; color: {{r.c3}}">{{r.c}}</span>
+</sc-for>
+</div></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{verFluxo}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{fluxo}}" as="f" hint-placeholder-count="4">
+<div style="border: 1px solid #ECEBE8; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 10px; height: 10px; border-radius: 3px; background: {{f.cor}}"></span><h3 style="margin: 0; font-size: 15px; font-weight: 600">{{f.n}} · {{f.nome}}</h3><span style="flex: 1"></span><button style="font: inherit; cursor: pointer; border: 0; background: transparent; color: #0F766E; font-size: 13px; font-weight: 600">+ Passo</button></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{f.passos}}" as="p" hint-placeholder-count="4">
+<span style="display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid #E7E5E4; background: #FAFAF9; font-size: 13px"><span style="color: #A8A29E" aria-hidden="true">⋮⋮</span>{{p.nome}}<sc-if value="{{p.rec}}" hint-placeholder-val="{{ false }}"><span style="padding: 0 6px; border-radius: 4px; background: #FFF7ED; color: #9A3412; font-size: 11px; font-weight: 600">recebimento</span></sc-if></span>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 13px; color: #78716C">Arraste para reordenar. Passos de <strong>recebimento</strong> são os que caem na bandeja da área para alguém puxar.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{verHoras}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="overflow-x: auto; border: 1px solid #ECEBE8; border-radius: 14px">
+<div style="min-width: 640px; display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(5, minmax(76px, 1fr)); align-items: center; font-size: 14px">
+<span style="padding: 10px 14px; font-size: 12px; color: #78716C">Passo</span>
+<sc-for list="{{formatos}}" as="fm" hint-placeholder-count="5"><span style="padding: 10px 8px; font-size: 12px; font-weight: 600; color: #44403C; text-align: center">{{fm}}</span></sc-for>
+<sc-for list="{{horasLinhas}}" as="l" hint-placeholder-count="13">
+<span style="padding: 6px 14px; border-top: 1px solid #F0EFEC; display: flex; align-items: center; gap: 8px; min-height: 40px"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{l.cor}}"></span><span style="display: flex; flex-direction: column"><span style="font-weight: 500">{{l.passo}}</span><sc-if value="{{l.nota}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: #78716C">{{l.notaTxt}}</span></sc-if></span></span>
+<sc-for list="{{l.cels}}" as="c" hint-placeholder-count="5">
+<span style="padding: 6px 8px; border-top: 1px solid #F0EFEC; display: flex; justify-content: center"><sc-if value="{{c.conta}}" hint-placeholder-val="{{ true }}"><input type="number" step="0.25" min="0" value="{{c.v}}" onChange="{{c.mudar}}" aria-label="{{c.label}}" style="width: 64px; height: 34px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 14px; text-align: right"></sc-if><sc-if value="{{c.naoConta}}" hint-placeholder-val="{{ false }}"><span style="color: #A8A29E">—</span></sc-if></span>
+</sc-for>
+</sc-for>
+<span style="padding: 12px 14px; border-top: 1px solid #E7E5E4; background: #FAFAF9; font-weight: 600">Total por criativo</span>
+<sc-for list="{{totais}}" as="t" hint-placeholder-count="5"><span style="padding: 12px 8px; border-top: 1px solid #E7E5E4; background: #FAFAF9; text-align: center; font-weight: 700">{{t}}</span></sc-for>
+</div>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #78716C">Valores em horas (0,25 = 15 min). Passos com — não contam na carga: são fila (recebimento e ToDo) ou tempo do cliente (aprovação). Captação é por peça: numa diária com vários criativos, o tempo é dividido entre eles.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{verTipos}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+<sc-for list="{{listas}}" as="l" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">{{l.nome}}</h3>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{l.itens}}" as="i" hint-placeholder-count="5"><span style="height: 32px; padding: 0 12px; border-radius: 999px; background: #F5F5F4; color: #1C1917; font-size: 13px; display: inline-flex; align-items: center">{{i}}</span></sc-for>
+<button style="font: inherit; cursor: pointer; height: 32px; padding: 0 12px; border-radius: 999px; border: 1px dashed #D6D3D1; background: transparent; font-size: 13px; color: #57534E">+ Adicionar</button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{verMetas}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<sc-for list="{{grupos}}" as="g" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">{{g.nome}}</h3>
+<sc-for list="{{g.itens}}" as="i" hint-placeholder-count="3">
+<label style="display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 16px; align-items: center; padding: 12px 14px; border: 1px solid #F0EFEC; border-radius: 12px">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{i.nome}}</span><span style="font-size: 12px; color: #78716C">{{i.ajuda}}</span></span>
+<span style="display: flex; align-items: center; gap: 8px"><input type="number" defaultValue="{{i.v}}" style="width: 80px; height: 38px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 14px; text-align: right"><span style="font-size: 13px; color: #57534E">{{i.unidade}}</span></span>
+</label>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{verNotif}}" hint-placeholder-val="{{ false }}">
+<div style="overflow-x: auto"><div style="min-width: 560px; display: grid; grid-template-columns: minmax(0, 1fr) 90px 90px 100px; align-items: center; font-size: 14px">
+<span style="padding: 8px 0; font-size: 12px; color: #78716C">Quando</span><span style="padding: 8px 0; font-size: 12px; color: #78716C; text-align: center">No sistema</span><span style="padding: 8px 0; font-size: 12px; color: #78716C; text-align: center">E-mail</span><span style="padding: 8px 0; font-size: 12px; color: #78716C; text-align: center">WhatsApp</span>
+<sc-for list="{{eventos}}" as="e" hint-placeholder-count="8">
+<span style="padding: 12px 0; border-top: 1px solid #F0EFEC; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 500">{{e.nome}}</span><span style="font-size: 12px; color: #78716C">{{e.quem}}</span></span>
+<span style="padding: 12px 0; border-top: 1px solid #F0EFEC; text-align: center"><input type="checkbox" aria-label="{{e.nome}} no sistema" defaultChecked="{{e.s}}" style="width: 18px; height: 18px; accent-color: #0F766E"></span>
+<span style="padding: 12px 0; border-top: 1px solid #F0EFEC; text-align: center"><input type="checkbox" aria-label="{{e.nome}} por e-mail" defaultChecked="{{e.m}}" style="width: 18px; height: 18px; accent-color: #0F766E"></span>
+<span style="padding: 12px 0; border-top: 1px solid #F0EFEC; text-align: center"><input type="checkbox" aria-label="{{e.nome}} por WhatsApp" defaultChecked="{{e.w}}" style="width: 18px; height: 18px; accent-color: #0F766E"></span>
+</sc-for>
+</div></div>
+</sc-if>
+
+<sc-if value="{{verPortal}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{portal}}" as="o" hint-placeholder-count="5">
+<label style="display: flex; align-items: center; gap: 16px; padding: 14px; border: 1px solid #F0EFEC; border-radius: 12px; cursor: pointer">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500">{{o.nome}}</span><span style="font-size: 12px; color: #78716C">{{o.ajuda}}</span></span>
+<input type="checkbox" defaultChecked="{{o.on}}" style="width: 20px; height: 20px; margin: 0; accent-color: #0F766E">
+</label>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{verIntegracoes}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{integracoes}}" as="x" hint-placeholder-count="4">
+<div style="padding: 16px; border: 1px solid #ECEBE8; border-radius: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 36px; height: 36px; border-radius: 10px; background: #F5F5F4; color: #44403C; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{x.sigla}}</span><span style="flex: 1; font-size: 15px; font-weight: 600">{{x.nome}}</span><span style="font-size: 12px; font-weight: 600; color: {{x.stCor}}">{{x.status}}</span></div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #57534E">{{x.uso}}</p>
+<button style="font: inherit; cursor: pointer; align-self: flex-start; height: 34px; padding: 0 12px; border: 1px solid #E7E5E4; border-radius: 8px; background: #FFFFFF; color: #1C1917; font-size: 13px">{{x.acao}}</button>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"secao":{"editor":"enum","options":["empresa","equipe","fluxo","horas","tipos","metas","portal","integracoes"],"default":"metas"},"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { secao: null, horas: null }; }
+renderVals() {
+const secao = this.state.secao ?? this.props.secao ?? 'metas';
+const S = [
+['empresa', 'Empresa', 'Dados e logo da agência', 'Dados da agência usados no login, no portal e nos relatórios.'],
+['equipe', 'Equipe e permissões', 'Perfis e acessos', 'Quem faz parte da equipe e o que cada perfil pode fazer.'],
+['fluxo', 'Fluxo e etapas', 'Fases e passos dos criativos', 'As 4 fases da pauta e os passos de cada criativo.'],
+['horas', 'Horas estimadas', 'Por passo e por formato', 'Quanto tempo cada passo leva em cada formato. Alimenta a carga da Equipe, os modelos de pauta e os prazos. Ajuste conforme a realidade.'],
+['tipos', 'Tipos e editorias', 'Formatos, editorias, objetivos', 'As listas usadas ao criar criativos, para manter os nomes padronizados.'],
+['metas', 'Metas e regras', 'Prazos, alertas e capacidade', 'Os números que alimentam a saúde dos projetos, os avisos e os indicadores.'],
+['notificacoes', 'Notificações', 'O que recebe e por onde', 'Escolha o que cada pessoa recebe no sistema, por e-mail e por WhatsApp.'],
+['portal', 'Portal do cliente', 'Aprovação e lembretes', 'Como o portal de aprovação funciona para os clientes.'],
+['integracoes', 'Integrações', 'Instagram, Drive e outros', 'Serviços conectados ao sistema.']
+];
+const atual = S.find((s) => s[0] === secao);
+const FMT = ['Reels', 'Post', 'Carrossel', 'Stories', 'Anúncio'];
+const PASSOS = [
+['ToDo', '#3B82F6', null], ['Redação', '#3B82F6', [1, 0.5, 1, 0.25, 1]],
+['Preparação', '#F97316', null, 'recebimento'], ['Captação', '#F97316', [2, 0.5, 0.5, 0.5, 1]], ['Decupagem', '#F97316', [1, 0.25, 0.25, 0.25, 0.5]], ['Edição', '#F97316', [3, 0.5, 0.5, 0.5, 1]],
+['Organização', '#8B5CF6', null, 'recebimento'], ['Design', '#8B5CF6', [0.5, 1.5, 3, 0.5, 1]], ['Produção', '#8B5CF6', [0.5, 0.5, 1, 0.25, 0.5]], ['Revisão', '#8B5CF6', [0.5, 0.25, 0.5, 0.25, 0.5]],
+['Aprovação (Portal)', '#14B8A6', null, 'tempo do cliente'], ['Entrega', '#14B8A6', [0.25, 0.25, 0.25, 0.25, 0.25]], ['Agendamento', '#14B8A6', [0.25, 0.25, 0.25, 0, 0.25]]
+];
+const H = this.state.horas || Object.fromEntries(PASSOS.filter((p) => p[2]).map((p) => [p[0], p[2].slice()]));
+const fmtH = (h) => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60); return mm ? hh + 'h' + String(mm).padStart(2, '0') : hh + 'h'; };
+const horasLinhas = PASSOS.map(([passo, cor, base, nota]) => ({ passo, cor, nota: !!nota, notaTxt: nota || '', cels: FMT.map((fm, i) => ({ conta: !!base, naoConta: !base, v: base ? H[passo][i] : 0, label: passo + ' em ' + fm + ', horas', mudar: (e) => { const n = Math.max(0, parseFloat(String(e && e.target ? e.target.value : e).replace(',', '.')) || 0); const novo = Object.fromEntries(Object.entries(H).map(([k, v]) => [k, v.slice()])); novo[passo][i] = n; this.setState({ horas: novo }); } })) }));
+const totais = FMT.map((_, i) => fmtH(Object.values(H).reduce((a, v) => a + v[i], 0)));
+const sim = '✓', nao = '—';
+const P = (nome, d, g, c) => ({ nome, d: d ? sim : nao, g: g ? sim : nao, c: c ? sim : nao, c1: d ? '#166534' : '#A8A29E', c2: g ? '#166534' : '#A8A29E', c3: c ? '#166534' : '#A8A29E' });
+return {
+accent: this.props.accent ?? '#0F766E',
+secoes: S.map(([id, nome, sub]) => ({ nome, sub, on: id === secao ? 'true' : 'false', bg: id === secao ? '#F0FDFA' : 'transparent', peso: id === secao ? 600 : 500, pick: () => this.setState({ secao: id }) })),
+titulo: atual[1], descricao: atual[3], formatos: FMT, horasLinhas, totais,
+verEmpresa: secao === 'empresa', verEquipe: secao === 'equipe', verFluxo: secao === 'fluxo', verTipos: secao === 'tipos', verMetas: secao === 'metas', verPortal: secao === 'portal', verNotif: secao === 'notificacoes', verIntegracoes: secao === 'integracoes', verHoras: secao === 'horas',
+pessoas: [
+{ ini: 'D', nome: 'Direção', email: 'direcao@girapix.com.br', perfil: 'Direção', area: 'Todas as áreas', status: 'Ativo', stCor: '#166534' },
+{ ini: 'J', nome: 'Jajo Silva', email: 'jajo@girapix.com.br', perfil: 'Gestor', area: 'Atendimento e Tráfego', status: 'Ativo', stCor: '#166534' },
+{ ini: 'C', nome: 'Cléo', email: 'cleo@girapix.com.br', perfil: 'Colaborador', area: 'Captação e Redação', status: 'Ativo', stCor: '#166534' },
+{ ini: 'U', nome: 'Ursula', email: 'ursula@girapix.com.br', perfil: 'Colaborador', area: 'Criação', status: 'Convite enviado', stCor: '#9A3412' }
+],
+permissoes: [
+P('Mudar status do cliente', true, false, false),
+P('Ver e editar contratos', true, false, false),
+P('Criar projetos e pautas', true, true, false),
+P('Atribuir criativos a outras pessoas', true, true, false),
+P('Produzir e avançar criativos', true, true, true),
+P('Ver senhas e acessos do projeto', true, true, true),
+P('Mudar configurações', true, false, false)
+],
+fluxo: [
+{ n: 1, nome: 'Planejamento', cor: '#3B82F6', passos: [{ nome: 'ToDo' }, { nome: 'Redação' }] },
+{ n: 2, nome: 'Captação', cor: '#F97316', passos: [{ nome: 'Preparação', rec: true }, { nome: 'Captação' }, { nome: 'Decupagem' }, { nome: 'Edição' }] },
+{ n: 3, nome: 'Criação', cor: '#8B5CF6', passos: [{ nome: 'Organização', rec: true }, { nome: 'Design' }, { nome: 'Produção' }, { nome: 'Revisão' }] },
+{ n: 4, nome: 'Entrega', cor: '#14B8A6', passos: [{ nome: 'Aprovação (Portal)' }, { nome: 'Entrega' }, { nome: 'Agendamento' }] }
+].map((f) => ({ ...f, passos: f.passos.map((p) => ({ nome: p.nome, rec: !!p.rec })) })),
+listas: [
+{ nome: 'Tipos de criativo', itens: ['Reels', 'Post', 'Carrossel', 'Stories', 'Anúncio'] },
+{ nome: 'Editorias', itens: ['Institucional', 'Bastidores', 'Educativo', 'Datas comemorativas', 'Promocional', 'Prova social'] },
+{ nome: 'Objetivos da peça', itens: ['Alcance', 'Engajamento', 'Relacionamento', 'Conversão', 'Branding'] },
+{ nome: 'Motivos de refação', itens: ['Texto ou legenda', 'Cores ou identidade visual', 'Corte ou ritmo do vídeo', 'Falta de timing', 'Informação errada no briefing'] },
+{ nome: 'Nichos de cliente', itens: ['Educação', 'Varejo', 'Saúde', 'Alimentação', 'Serviços', 'Indústria'] }
+],
+grupos: [
+{ nome: 'Metas de qualidade', itens: [
+{ nome: 'Pontualidade mínima', ajuda: 'Abaixo disso o indicador fica laranja', v: 90, unidade: '%' },
+{ nome: 'Refação máxima', ajuda: 'Acima disso o indicador fica laranja', v: 10, unidade: '%' },
+{ nome: 'Atraso médio máximo', ajuda: 'Usado na saúde dos projetos', v: 1, unidade: 'dia' }] },
+{ nome: 'Prazos e avisos', itens: [
+{ nome: 'Prazo de produção antes da publicação', ajuda: 'Usado ao gerar pautas pelos modelos', v: 5, unidade: 'dias úteis' },
+{ nome: 'Avisar contratos que vencem em', ajuda: 'Aparece na lista e no cadastro do cliente', v: 60, unidade: 'dias' },
+{ nome: 'Lembrar o cliente de aprovar após', ajuda: 'Lembrete automático pelo portal', v: 2, unidade: 'dias' }] },
+{ nome: 'Capacidade da equipe', itens: [
+{ nome: 'Horas por semana por pessoa', ajuda: 'Base da tela Equipe e capacidade', v: 40, unidade: 'horas' },
+{ nome: 'Alerta de sobrecarga a partir de', ajuda: 'Selo vermelho na Equipe', v: 100, unidade: '%' }] }
+],
+portal: [
+{ nome: 'Acesso por link seguro, sem login', ajuda: 'O cliente informa só o nome na primeira vez', on: true },
+{ nome: 'Pedir motivo ao solicitar ajuste', ajuda: 'Alimenta “Por que refazemos” nos indicadores', on: true },
+{ nome: 'Lembrete automático de aprovação', ajuda: 'Envia por e-mail após o prazo definido em Metas', on: true },
+{ nome: 'Mostrar editoria, objetivo e público', ajuda: 'Ajuda o cliente a aprovar com contexto', on: true },
+{ nome: 'Permitir aprovar todos de uma vez', ajuda: 'Botão “Aprovar os restantes”', on: true },
+{ nome: 'Bloquear portal para clientes bloqueados', ajuda: 'Clientes com status Bloqueado não conseguem abrir o link', on: true }
+],
+eventos: [
+{ nome: 'Fui mencionado', quem: 'Comentários em pautas e criativos', s: true, m: true, w: false },
+{ nome: 'Chegou algo na minha bandeja', quem: 'Passos de recebimento da minha área', s: true, m: false, w: false },
+{ nome: 'Cliente pediu ajuste em algo meu', quem: 'Pelo portal de aprovação', s: true, m: true, w: true },
+{ nome: 'Algo meu está atrasado', quem: 'No dia seguinte ao prazo', s: true, m: true, w: false },
+{ nome: 'Cliente aprovou', quem: 'Pelo portal de aprovação', s: true, m: false, w: false },
+{ nome: 'Contrato vencendo', quem: 'Somente Direção · a partir de 60 dias', s: true, m: true, w: false },
+{ nome: 'Cliente mudou de status', quem: 'Somente Direção e gestores', s: true, m: true, w: false },
+{ nome: 'Resumo do dia', quem: 'Todo dia às 8h', s: false, m: true, w: false }
+],
+integracoes: [
+{ sigla: 'GD', nome: 'Google Drive', uso: 'Pastas de material bruto e documentos de cada projeto.', status: 'Conectado', stCor: '#166534', acao: 'Gerenciar' },
+{ sigla: 'IG', nome: 'Instagram e Meta', uso: 'Agendar e publicar criativos e trazer os resultados dos posts.', status: 'Próxima versão', stCor: '#78716C', acao: 'Avise-me' },
+{ sigla: 'WA', nome: 'WhatsApp', uso: 'Enviar o link do portal e os lembretes de aprovação.', status: 'Próxima versão', stCor: '#78716C', acao: 'Avise-me' },
+{ sigla: 'GC', nome: 'Google Agenda', uso: 'Reuniões e datas de captação no calendário da equipe.', status: 'Próxima versão', stCor: '#78716C', acao: 'Avise-me' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pautas e criativos · celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 1200px; box-sizing: border-box; overflow: hidden; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-direction: column">
+<dc-import name="MTopo" titulo="Pautas e criativos" sub="Ursula · Design" hint-size="390px,56px"></dc-import>
+<main style="flex: 1; min-height: 0; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px">
+<sc-for list="{{escopos}}" as="e" hint-placeholder-count="3">
+<button onClick="{{e.pick}}" aria-pressed="{{e.on}}" style="font: inherit; cursor: pointer; flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{e.borda}}; background: {{e.bg}}; color: {{e.cor}}; font-size: 13px; font-weight: 500">{{e.nome}} {{e.n}}</button>
+</sc-for>
+</div>
+<div style="display: flex; gap: 6px; overflow-x: auto; margin: -6px -16px 0; padding: 0 16px">
+<sc-for list="{{fases}}" as="f" hint-placeholder-count="5">
+<button onClick="{{f.pick}}" aria-pressed="{{f.on}}" style="font: inherit; cursor: pointer; flex: none; height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: {{f.bg}}; color: {{f.cor}}; font-size: 12px; font-weight: 600">{{f.nome}} · {{f.n}}</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{itens}}" as="t" hint-placeholder-count="6">
+<a href="{{t.link}}" style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: #1C1917">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{t.nome}}</span><span style="font-size: 12px; color: #78716C">› {{t.pauta}} - {{t.cliente}}</span></span>
+<span style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: {{t.bg}}; color: {{t.fg}}; font-size: 11px; font-weight: 600"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{t.fg}}"></span>{{t.status}}</span><span style="padding: 2px 7px; border-radius: 6px; background: #F5F5F4; font-size: 11px; color: #44403C">{{t.tipo}}</span><span style="flex: 1"></span><span style="font-size: 12px; color: {{t.dataCor}}; font-weight: 600">{{t.data}}</span><span style="width: 22px; height: 22px; border-radius: 50%; background: #CCFBF1; color: #115E59; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{t.ini}}</span></span>
+</a>
+</sc-for>
+</div>
+</main>
+<dc-import name="MTabs" ativo="pautas" hint-size="390px,84px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1200}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { escopo: 'todos', fase: 'todas' }; }
+renderVals() {
+const { escopo, fase } = this.state;
+const CORES = { Planejamento: ['#EFF6FF', '#1E40AF'], Captação: ['#FFF7ED', '#9A3412'], Criação: ['#F5F3FF', '#5B21B6'], Entrega: ['#F0FDFA', '#115E59'] };
+const FASE = { ToDo: 'Planejamento', Redação: 'Planejamento', Preparação: 'Captação', Captação: 'Captação', Decupagem: 'Captação', Edição: 'Captação', Organização: 'Criação', Design: 'Criação', Produção: 'Criação', Revisão: 'Criação', 'Aprovação (Portal)': 'Entrega', Entrega: 'Entrega', Agendamento: 'Entrega' };
+const TELA = { Reels: 'M-Criativo.dc.html', Feed: 'M-Criativo.dc.html', Carrossel: 'M-Criativo.dc.html' };
+const I = (nome, tipo, pauta, cliente, pessoa, data, status, atrasado) => ({ nome, tipo, pauta, cliente, pessoa, ini: pessoa[0], data, status, fase: FASE[status], bg: CORES[FASE[status]][0], fg: CORES[FASE[status]][1], dataCor: atrasado ? '#B91C1C' : '#57534E', link: TELA[tipo], rec: status === 'Preparação' || status === 'Organização' });
+const todos = [
+I('Post de Venda · Fim de ano', 'Feed', 'Redes Sociais · Dezembro', 'Móveis Serra', 'Ursula', '08 dez', 'Revisão', true),
+I('Carrossel de Lançamento · Linha Aurora', 'Carrossel', 'Redes Sociais · Dezembro', 'Móveis Serra', 'Ursula', '10 dez', 'Aprovação (Portal)'),
+I('Reels de Natal', 'Reels', 'Plano de mídia', 'Educação Sul Brasil', 'Cléo', '11 dez', 'Captação'),
+I('Reels de Retrospectiva 2026', 'Reels', 'Plano de mídia', 'Educação Sul Brasil', 'Cléo', '11 dez', 'Edição'),
+I('Reels Institucional', 'Reels', 'Plano de mídia', 'Educação Sul Brasil', 'Cléo', '11 dez', 'Redação'),
+I('Reels de Bastidores', 'Reels', 'Redes Sociais · Dezembro', 'Móveis Serra', 'Jajo', '12 dez', 'Preparação'),
+I('Post de Matrículas', 'Feed', 'Campanha de Volta às Aulas', 'Educação Sul Brasil', 'Ursula', '14 dez', 'Design'),
+I('Carrossel Educativo · 5 motivos', 'Carrossel', 'Campanha de Volta às Aulas', 'Educação Sul Brasil', 'Ursula', '15 dez', 'Organização'),
+I('Carrossel de Retrospectiva', 'Carrossel', 'Conteúdo mensal', 'Clínica Vitta', 'Ursula', '17 dez', 'Produção')
+];
+const esc = escopo === 'minha' ? todos.filter((t) => t.pessoa === 'Ursula' && !t.rec) : escopo === 'bandeja' ? todos.filter((t) => t.status === 'Organização') : todos;
+const itens = esc.filter((t) => fase === 'todas' || t.fase === fase);
+return {
+escopos: [['todos', 'Todos', todos.length], ['minha', 'Minha pauta', todos.filter((t) => t.pessoa === 'Ursula' && !t.rec).length], ['bandeja', 'Minha bandeja', todos.filter((t) => t.status === 'Organização').length]].map(([id, nome, n]) => ({ nome, n, on: escopo === id ? 'true' : 'false', bg: escopo === id ? '#1C1917' : '#FFFFFF', cor: escopo === id ? '#FFFFFF' : '#44403C', borda: escopo === id ? '#1C1917' : '#E7E5E4', pick: () => this.setState({ escopo: id }) })),
+fases: ['todas', 'Planejamento', 'Captação', 'Criação', 'Entrega'].map((f) => ({ nome: f === 'todas' ? 'Todas as fases' : f, n: f === 'todas' ? esc.length : esc.filter((t) => t.fase === f).length, on: fase === f ? 'true' : 'false', bg: fase === f ? (f === 'todas' ? '#E7E5E4' : CORES[f][0]) : 'transparent', cor: fase === f ? (f === 'todas' ? '#1C1917' : CORES[f][1]) : '#57534E', pick: () => this.setState({ fase: f }) })),
+itens
+};
+}
+}
+</script>
+</body>
+</html>

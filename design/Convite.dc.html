@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Convidar pessoa</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-wrap: wrap; align-items: stretch">
+<dc-import name="Navegacao" ativo="equipe" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="padding: 32px; display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Equipe e capacidade</h1>
+<div style="height: 120px; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEBE8"></div>
+<div style="height: 120px; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEBE8"></div>
+</div>
+</div>
+
+<div style="position: absolute; inset: 0; background: rgba(28,25,23,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 72px 24px; box-sizing: border-box">
+<section role="dialog" aria-modal="true" aria-labelledby="titulo-convite" style="width: 100%; max-width: 600px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 24px 64px rgba(28,25,23,0.25); display: flex; flex-direction: column; overflow: hidden">
+
+<sc-if value="{{editando}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 24px 28px 8px; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 4px"><h2 id="titulo-convite" style="margin: 0; font-size: 22px; font-weight: 700">Convidar pessoa</h2><p style="margin: 0; font-size: 14px; color: #57534E">Ela recebe um link por e-mail para criar a senha e entrar.</p></div>
+<button aria-label="Fechar" style="font: inherit; cursor: pointer; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: #57534E; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+</div>
+<form style="padding: 16px 28px 8px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Nome<input defaultValue="Rafael Mendes" style="height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; color: #1C1917"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">E-mail<input type="email" defaultValue="rafael@girapix.com.br" style="height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 15px; font-weight: 400; color: #1C1917"></label>
+</div>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 13px; font-weight: 500; color: #44403C; margin-bottom: 8px">Perfil</legend>
+<div role="radiogroup" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{perfis}}" as="p" hint-placeholder-count="3">
+<button type="button" role="radio" aria-checked="{{p.on}}" onClick="{{p.pick}}" style="font: inherit; cursor: pointer; text-align: left; padding: 12px; border-radius: 12px; border: {{p.borda}}; background: {{p.bg}}; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; font-weight: 600; color: #1C1917">{{p.nome}}</span>
+<span style="font-size: 12px; line-height: 1.4; color: #57534E">{{p.desc}}</span>
+</button>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 13px; font-weight: 500; color: #44403C; margin-bottom: 8px">Áreas <span style="font-weight: 400; color: #78716C">· definem a bandeja da pessoa</span></legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{areas}}" as="a" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{a.on}}" onClick="{{a.pick}}" style="font: inherit; cursor: pointer; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{a.borda}}; background: {{a.bg}}; color: {{a.cor}}; font-size: 13px; font-weight: 500">{{a.nome}}</button>
+</sc-for>
+</div>
+</fieldset>
+
+<div style="display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 14px; align-items: end">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Horas por semana<span style="display: flex; align-items: center; gap: 8px"><input type="number" defaultValue="40" style="width: 80px; height: 44px; box-sizing: border-box; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 15px; text-align: right"><span style="font-weight: 400; color: #57534E">horas</span></span></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Projetos para começar <span style="font-weight: 400; color: #78716C; margin-top: -4px">opcional</span><select style="height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 400; background: #FFFFFF"><option>Campanha de Volta às Aulas</option><option>Conteúdo mensal · Clínica Vitta</option><option>Nenhum por enquanto</option></select></label>
+</div>
+
+<p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #FAFAF9; font-size: 13px; line-height: 1.5; color: #44403C">{{resumo}}</p>
+</form>
+<div style="padding: 16px 28px 24px; display: flex; justify-content: flex-end; gap: 8px">
+<button style="font: inherit; cursor: pointer; height: 44px; padding: 0 18px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Cancelar</button>
+<button onClick="{{enviar}}" style="font: inherit; cursor: pointer; height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: #0F766E; color: #FFFFFF; font-size: 14px; font-weight: 600">Enviar convite</button>
+</div>
+</sc-if>
+
+<sc-if value="{{enviado}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 36px 28px 28px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start">
+<span style="width: 48px; height: 48px; border-radius: 50%; background: #F0FDFA; color: #0F766E; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Convite enviado</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #44403C">Rafael Mendes recebeu um e-mail em <strong>rafael@girapix.com.br</strong>. O link vale por <strong>7 dias</strong>. Até ele aceitar, aparece como "Convite enviado" na equipe.</p>
+<div style="display: flex; gap: 8px; margin-top: 6px">
+<button style="font: inherit; cursor: pointer; height: 42px; padding: 0 16px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Copiar link do convite</button>
+<a href="Acessos.dc.html" style="height: 42px; padding: 0 16px; border-radius: 10px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center">Ver acessos da equipe</a>
+</div>
+<button onClick="{{outro}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 4px 0; font-size: 14px; color: #0F766E; font-weight: 500">Convidar outra pessoa</button>
+</div>
+</sc-if>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { perfil: 'Colaborador', areas: ['Criação'], enviado: false }; }
+renderVals() {
+const { perfil, areas, enviado } = this.state;
+const P = [['Direção', 'Tudo, inclusive status de clientes, contratos e configurações'], ['Gestor', 'Cria projetos e pautas e atribui criativos'], ['Colaborador', 'Produz e avança os criativos da sua área']];
+const A = ['Planejamento', 'Captação', 'Criação', 'Atendimento', 'Tráfego'];
+return {
+editando: !enviado, enviado,
+perfis: P.map(([nome, desc]) => ({ nome, desc, on: nome === perfil ? 'true' : 'false', bg: nome === perfil ? '#F0FDFA' : '#FFFFFF', borda: nome === perfil ? '2px solid #0F766E' : '1px solid #E7E5E4', pick: () => this.setState({ perfil: nome }) })),
+areas: A.map((nome) => { const on = areas.includes(nome); return { nome, on: on ? 'true' : 'false', bg: on ? '#1C1917' : '#FFFFFF', cor: on ? '#FFFFFF' : '#44403C', borda: on ? '#1C1917' : '#E7E5E4', pick: () => this.setState({ areas: on ? areas.filter((x) => x !== nome) : areas.concat(nome) }) }; }),
+resumo: 'Rafael entra como ' + perfil + (areas.length ? ' em ' + areas.join(' e ') : '') + ', com 40h por semana. ' + (areas.includes('Captação') || areas.includes('Criação') ? 'Os criativos em ' + [areas.includes('Captação') ? 'Preparação' : null, areas.includes('Criação') ? 'Organização' : null].filter(Boolean).join(' e ') + ' vão aparecer na bandeja dele.' : 'Ele não terá bandeja de recebimento.'),
+enviar: () => this.setState({ enviado: true }),
+outro: () => this.setState({ enviado: false })
+};
+}
+}
+</script>
+</body>
+</html>

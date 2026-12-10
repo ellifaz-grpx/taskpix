@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Acessos da equipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; min-height: 1080px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-wrap: wrap; align-items: stretch">
+<dc-import name="Navegacao" ativo="equipe" hint-size="232px,1080px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<main style="padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<a href="Equipe.dc.html" style="font-size: 13px; color: #57534E; text-decoration: none">← Equipe e capacidade</a>
+<h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Acessos da equipe</h1>
+<p style="margin: 0; font-size: 14px; color: #57534E">Quem entra no sistema, com qual perfil e quais áreas. Só a direção altera perfis.</p>
+</div>
+<a href="Convite.dc.html" style="height: 44px; padding: 0 18px; border-radius: 10px; background: #0F766E; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>Convidar pessoa</a>
+</div>
+
+<div role="tablist" style="display: flex; gap: 6px; flex-wrap: wrap">
+<sc-for list="{{abas}}" as="t" hint-placeholder-count="4">
+<button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="font: inherit; cursor: pointer; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid {{t.borda}}; background: {{t.bg}}; color: {{t.cor}}; font-size: 13px; font-weight: 500">{{t.nome}} <span style="opacity: 0.7">{{t.n}}</span></button>
+</sc-for>
+</div>
+
+<section style="background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; overflow: hidden">
+<div style="display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr) 56px; gap: 12px; padding: 12px 20px; border-bottom: 1px solid #ECEBE8; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #78716C">
+<span>Pessoa</span><span>Perfil</span><span>Áreas</span><span>Situação</span><span></span>
+</div>
+<sc-for list="{{linhas}}" as="p" hint-placeholder-count="7">
+<div style="position: relative; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr) 56px; gap: 12px; align-items: center; padding: 14px 20px; border-bottom: 1px solid #F5F5F4; opacity: {{p.op}}">
+<div style="display: flex; align-items: center; gap: 12px; min-width: 0">
+<span style="width: 38px; height: 38px; flex: none; border-radius: 50%; background: {{p.avBg}}; color: {{p.avCor}}; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{p.ini}}</span>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; font-weight: 600">{{p.nome}}</span><span style="font-size: 13px; color: #57534E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{p.email}}</span></span>
+</div>
+<span style="font-size: 14px; color: #1C1917">{{p.perfil}}</span>
+<span style="font-size: 14px; color: #44403C">{{p.areas}}</span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="align-self: flex-start; height: 24px; padding: 0 10px; border-radius: 999px; background: {{p.stBg}}; color: {{p.stCor}}; font-size: 12px; font-weight: 600; display: flex; align-items: center">{{p.status}}</span><span style="font-size: 12px; color: #78716C">{{p.detalhe}}</span></span>
+<button aria-label="{{p.acoesLabel}}" aria-expanded="{{p.aberto}}" onClick="{{p.toggle}}" style="font: inherit; cursor: pointer; width: 40px; height: 40px; border: 1px solid #ECEBE8; border-radius: 10px; background: #FFFFFF; color: #44403C; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="19" cy="12" r="2"></circle></svg></button>
+<sc-if value="{{p.menu}}" hint-placeholder-val="{{ false }}">
+<div role="menu" style="position: absolute; right: 20px; top: 58px; z-index: 5; width: 260px; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 12px; box-shadow: 0 12px 32px rgba(28,25,23,0.14); padding: 6px; display: flex; flex-direction: column">
+<sc-for list="{{p.acoes}}" as="a" hint-placeholder-count="4">
+<button role="menuitem" onClick="{{a.go}}" style="font: inherit; cursor: pointer; text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 500; color: {{a.cor}}">{{a.nome}}</span><span style="font-size: 12px; color: #78716C">{{a.desc}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</section>
+
+<sc-if value="{{desativando}}" hint-placeholder-val="{{ false }}">
+<div style="position: fixed; inset: 0; z-index: 10; background: rgba(28,25,23,0.45); display: flex; align-items: flex-start; justify-content: center; padding: 120px 24px">
+<section role="dialog" aria-modal="true" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 24px 64px rgba(28,25,23,0.25); padding: 26px 28px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Desativar acesso de Bruno Lima?</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #44403C">Ele deixa de entrar no sistema na hora. Comentários, horas e histórico continuam com o nome dele. Dá para reativar depois.</p>
+<div style="border: 1px solid #ECEBE8; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 14px; font-weight: 600">Bruno tem 4 criativos em andamento</span>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #44403C">Passar para<select style="height: 42px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; background: #FFFFFF"><option>Devolver para a bandeja de Captação</option><option>Carla Souza · Captação</option><option>Rafael Mendes · Captação</option></select></label>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button onClick="{{fecharDialogo}}" style="font: inherit; cursor: pointer; height: 44px; padding: 0 18px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Cancelar</button>
+<button onClick="{{confirmarDesativar}}" style="font: inherit; cursor: pointer; height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #B91C1C; color: #FFFFFF; font-size: 14px; font-weight: 600">Desativar acesso</button>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 11; background: #1C1917; color: #FFFFFF; border-radius: 12px; padding: 12px 16px; font-size: 14px; display: flex; gap: 16px; align-items: center">{{toastTexto}}<button onClick="{{fecharToast}}" style="font: inherit; cursor: pointer; border: 0; background: transparent; color: #5EEAD4; font-size: 14px; font-weight: 600">Ok</button></div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { aba: 'Todos', menu: null, dialogo: false, brunoOff: false, toast: '' }; }
+renderVals() {
+const s = this.state;
+const base = [
+['Débora Girardi', 'debora@girapix.com.br', 'Direção', 'Todas', 'Ativo', 'Último acesso hoje, 9:12'],
+['Marcos Prado', 'marcos@girapix.com.br', 'Gestor', 'Planejamento, Atendimento', 'Ativo', 'Último acesso hoje, 8:40'],
+['Ursula Reis', 'ursula@girapix.com.br', 'Colaborador', 'Criação', 'Ativo', 'Último acesso hoje, 8:05'],
+['Carla Souza', 'carla@girapix.com.br', 'Colaborador', 'Captação', 'Ativo', 'Último acesso ontem'],
+['Bruno Lima', 'bruno@girapix.com.br', 'Colaborador', 'Captação', s.brunoOff ? 'Desativado' : 'Ativo', s.brunoOff ? 'Desde hoje · 4 criativos repassados' : 'Último acesso há 3 dias'],
+['Rafael Mendes', 'rafael@girapix.com.br', 'Colaborador', 'Criação', 'Convite enviado', 'Expira em 7 dias'],
+['Lívia Costa', 'livia@girapix.com.br', 'Colaborador', 'Planejamento', 'Convite expirado', 'Enviado em 28 nov'],
+['Tiago Alves', 'tiago@girapix.com.br', 'Colaborador', 'Captação', 'Desativado', 'Desde 14 out']
+];
+const grupo = (st) => st === 'Ativo' ? 'Ativos' : st === 'Desativado' ? 'Desativados' : 'Convites';
+const cores = { 'Ativo': ['#DCFCE7', '#166534'], 'Convite enviado': ['#EFF6FF', '#1E40AF'], 'Convite expirado': ['#FFF7ED', '#9A3412'], 'Desativado': ['#F5F5F4', '#57534E'] };
+const nAba = { Todos: base.length };
+base.forEach((r) => { const g = grupo(r[4]); nAba[g] = (nAba[g] || 0) + 1; });
+const acoesDe = (st, nome) => {
+if (st === 'Ativo') return [['Mudar perfil', 'Direção, Gestor ou Colaborador', '#1C1917', () => this.setState({ menu: null, toast: 'Perfil de ' + nome + ' atualizado' })], ['Editar áreas e horas', 'Muda a bandeja e a capacidade', '#1C1917', () => this.setState({ menu: null })], ['Reatribuir criativos', 'Passa os criativos dele para outra pessoa', '#1C1917', () => this.setState({ menu: null })], ['Desativar acesso', 'Mantém o histórico', '#B91C1C', () => this.setState({ menu: null, dialogo: true })]];
+if (st === 'Desativado') return [['Reativar acesso', 'Volta com o mesmo perfil e áreas', '#1C1917', () => this.setState({ menu: null, brunoOff: nome === 'Bruno Lima' ? false : s.brunoOff, toast: nome + ' pode entrar de novo' })]];
+return [['Reenviar convite', 'Novo link, válido por 7 dias', '#1C1917', () => this.setState({ menu: null, toast: 'Convite reenviado para ' + nome })], ['Copiar link do convite', 'Para mandar pelo WhatsApp', '#1C1917', () => this.setState({ menu: null, toast: 'Link copiado' })], ['Cancelar convite', 'O link para de funcionar', '#B91C1C', () => this.setState({ menu: null })]];
+};
+const linhas = base.filter((r) => s.aba === 'Todos' || grupo(r[4]) === s.aba).map((r, i) => {
+const [nome, email, perfil, areas, status, detalhe] = r;
+const ini = nome.split(' ').map((x) => x[0]).join('').slice(0, 2);
+const off = status === 'Desativado';
+const aberto = s.menu === nome;
+return { nome, email, perfil, areas, status, detalhe, ini, op: off ? '0.6' : '1', avBg: off ? '#E7E5E4' : '#CCFBF1', avCor: off ? '#57534E' : '#115E59', stBg: cores[status][0], stCor: cores[status][1], acoesLabel: 'Ações para ' + nome, aberto: aberto ? 'true' : 'false', menu: aberto, toggle: () => this.setState({ menu: aberto ? null : nome }), acoes: acoesDe(status, nome).map(([n, d, c, go]) => ({ nome: n, desc: d, cor: c, go })) };
+});
+return {
+abas: ['Todos', 'Ativos', 'Convites', 'Desativados'].map((nome) => { const on = s.aba === nome; return { nome, n: nAba[nome] || 0, on: on ? 'true' : 'false', bg: on ? '#1C1917' : '#FFFFFF', cor: on ? '#FFFFFF' : '#44403C', borda: on ? '#1C1917' : '#E7E5E4', pick: () => this.setState({ aba: nome, menu: null }) }; }),
+linhas,
+desativando: s.dialogo,
+fecharDialogo: () => this.setState({ dialogo: false }),
+confirmarDesativar: () => this.setState({ dialogo: false, brunoOff: true, toast: 'Acesso de Bruno Lima desativado' }),
+toast: !!s.toast, toastTexto: s.toast, fecharToast: () => this.setState({ toast: '' })
+};
+}
+}
+</script>
+</body>
+</html>

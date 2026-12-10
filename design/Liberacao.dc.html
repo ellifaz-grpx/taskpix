@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ok da Direção · cliente inadimplente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; display: flex; flex-wrap: wrap; align-items: stretch">
+<dc-import name="Navegacao" ativo="projetos" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="padding: 28px 32px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.02em">Conteúdo mensal · Clínica Vitta</h1><span style="padding: 3px 10px; border-radius: 999px; background: #FEF2F2; color: #B91C1C; font-size: 12px; font-weight: 600">Inadimplente</span></div>
+<div style="height: 140px; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEBE8"></div>
+<div style="height: 220px; border-radius: 16px; background: #FFFFFF; border: 1px solid #ECEBE8"></div>
+</div>
+</div>
+
+<div style="position: absolute; inset: 0; background: rgba(28,25,23,0.45); display: flex; flex-direction: column; align-items: center; padding: 28px 24px; box-sizing: border-box; gap: 28px">
+<div role="tablist" aria-label="Ver como" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,0.9)">
+<sc-for list="{{visoes}}" as="v" hint-placeholder-count="2">
+<button role="tab" aria-selected="{{v.on}}" onClick="{{v.pick}}" style="font: inherit; cursor: pointer; height: 34px; padding: 0 14px; border: 0; border-radius: 8px; background: {{v.bg}}; color: {{v.cor}}; font-size: 13px; font-weight: 600">{{v.nome}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{verPedido}}" hint-placeholder-val="{{ true }}">
+<section role="dialog" aria-modal="true" aria-labelledby="gpx-lib-t1" style="width: 100%; max-width: 540px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 24px 64px rgba(28,25,23,0.25); padding: 26px 28px; display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{pedidoAberto}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<span style="align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: #FEF2F2; color: #B91C1C; font-size: 12px; font-weight: 600">Pagamento em atraso</span>
+<h2 id="gpx-lib-t1" style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25">Esta pauta precisa do ok da Direção</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #44403C">Clínica Vitta está com pagamento em atraso. Para criar a pauta <strong>Conteúdo de janeiro</strong>, a Direção precisa liberar.</p>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Por que precisa seguir agora? <span style="font-weight: 400; color: #78716C; margin-top: -4px">opcional</span><textarea rows="3" style="border: 1px solid #E7E5E4; border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; resize: vertical">Captação já marcada para 6/jan com a equipe da clínica.</textarea></label>
+<p style="margin: 0; font-size: 13px; color: #78716C">Enquanto isso, a pauta fica salva como rascunho.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button style="font: inherit; cursor: pointer; height: 44px; padding: 0 18px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Salvar rascunho</button>
+<button onClick="{{pedir}}" style="font: inherit; cursor: pointer; height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #0F766E; color: #FFFFFF; font-size: 14px; font-weight: 600">Pedir ok da Direção</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{pedidoEnviado}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: #FFF7ED; color: #C2410C; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg></span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">Pedido enviado para Débora</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #44403C">A pauta <strong>Conteúdo de janeiro</strong> fica como rascunho com o selo “Aguardando Direção”. Você recebe uma notificação com a resposta.</p>
+<div style="display: flex; gap: 8px"><button onClick="{{fecharPedido}}" style="font: inherit; cursor: pointer; height: 42px; padding: 0 16px; border: 0; border-radius: 10px; background: #1C1917; color: #FFFFFF; font-size: 14px; font-weight: 600">Entendi</button><button onClick="{{verComoDirecao}}" style="font: inherit; cursor: pointer; height: 42px; padding: 0 16px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Ver o que a Direção recebe</button></div>
+</div>
+</sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{verDirecao}}" hint-placeholder-val="{{ false }}">
+<section role="dialog" aria-modal="true" aria-labelledby="gpx-lib-t2" style="width: 100%; max-width: 560px; background: #FFFFFF; border-radius: 20px; box-shadow: 0 24px 64px rgba(28,25,23,0.25); padding: 26px 28px; display: flex; flex-direction: column; gap: 16px">
+<sc-if value="{{semDecisao}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: #57534E"><span style="width: 32px; height: 32px; border-radius: 50%; background: #CCFBF1; color: #115E59; font-weight: 700; display: flex; align-items: center; justify-content: center">MP</span><span><strong style="color: #1C1917">Marcos Prado</strong> pediu ok · há 5 min</span></div>
+<h2 id="gpx-lib-t2" style="margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25">Liberar a pauta Conteúdo de janeiro?</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{fatos}}" as="f" hint-placeholder-count="3"><div style="padding: 12px; border-radius: 12px; background: #FAFAF9; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #78716C">{{f.k}}</span><span style="font-size: 16px; font-weight: 700; color: {{f.cor}}">{{f.v}}</span></div></sc-for>
+</div>
+<div style="padding: 12px 14px; border-left: 3px solid #0F766E; background: #F0FDFA; border-radius: 4px 10px 10px 4px; font-size: 14px; line-height: 1.5; color: #134E4A">“Captação já marcada para 6/jan com a equipe da clínica.”</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Recado para o Marcos <span style="font-weight: 400; color: #78716C; margin-top: -4px">opcional</span><input placeholder="Ex.: pode seguir, já falei com o financeiro" style="height: 44px; border: 1px solid #E7E5E4; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px"></label>
+<p style="margin: 0; font-size: 13px; color: #78716C">A liberação vale só para esta pauta, inclusive o envio ao portal. A próxima pede de novo.</p>
+<div style="display: flex; justify-content: flex-end; gap: 8px">
+<button onClick="{{negar}}" style="font: inherit; cursor: pointer; height: 44px; padding: 0 18px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #B91C1C; font-size: 14px; font-weight: 600">Não liberar</button>
+<button onClick="{{liberar}}" style="font: inherit; cursor: pointer; height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: #0F766E; color: #FFFFFF; font-size: 14px; font-weight: 600">Liberar esta pauta</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{temDecisao}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<span style="width: 44px; height: 44px; border-radius: 50%; background: {{dBg}}; color: {{dCor}}; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700" aria-hidden="true">{{dIc}}</span>
+<h2 style="margin: 0; font-size: 22px; font-weight: 700">{{dTitulo}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #44403C">{{dTexto}}</p>
+<button onClick="{{refazer}}" style="font: inherit; cursor: pointer; align-self: flex-start; height: 42px; padding: 0 16px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Voltar ao pedido</button>
+</div>
+</sc-if>
+</section>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"visao":{"editor":"enum","options":["pedido","direcao"],"default":"pedido"},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { visao: null, enviado: false, decisao: null }; }
+renderVals() {
+const visao = this.state.visao ?? this.props.visao ?? 'pedido';
+const d = this.state.decisao;
+return {
+visoes: [['pedido', 'Quem cria a pauta'], ['direcao', 'Direção']].map(([id, nome]) => ({ nome, on: visao === id ? 'true' : 'false', bg: visao === id ? '#1C1917' : 'transparent', cor: visao === id ? '#FFFFFF' : '#44403C', pick: () => this.setState({ visao: id }) })),
+verPedido: visao === 'pedido', verDirecao: visao === 'direcao',
+pedidoAberto: !this.state.enviado, pedidoEnviado: this.state.enviado,
+pedir: () => this.setState({ enviado: true }), fecharPedido: () => this.setState({ enviado: false }), verComoDirecao: () => this.setState({ visao: 'direcao' }),
+fatos: [{ k: 'Em aberto', v: 'R$ 4.800', cor: '#B91C1C' }, { k: 'Atraso', v: '15 dias', cor: '#1C1917' }, { k: 'Liberações no mês', v: '1', cor: '#1C1917' }],
+semDecisao: !d, temDecisao: !!d,
+dIc: d === 'sim' ? '✓' : '×', dBg: d === 'sim' ? '#F0FDFA' : '#FEF2F2', dCor: d === 'sim' ? '#0F766E' : '#B91C1C',
+dTitulo: d === 'sim' ? 'Pauta liberada' : 'Pauta não liberada',
+dTexto: d === 'sim' ? 'Marcos foi avisado. A pauta sai do rascunho e segue o fluxo normal, com o selo “Liberada pela Direção” no histórico.' : 'Marcos foi avisado. A pauta continua como rascunho até o cliente regularizar ou você liberar depois.',
+liberar: () => this.setState({ decisao: 'sim' }), negar: () => this.setState({ decisao: 'nao' }), refazer: () => this.setState({ decisao: null })
+};
+}
+}
+</script>
+</body>
+</html>

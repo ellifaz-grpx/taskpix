@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Abas do celular</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<nav aria-label="Navegação" style="width: 390px; box-sizing: border-box; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid #ECEBE8; background: #FFFFFF; padding: 8px 6px 24px; font-family: Inter, system-ui, sans-serif">
+<sc-for list="{{abas}}" as="a" hint-placeholder-count="5">
+<a href="{{a.link}}" aria-current="{{a.atual}}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; text-decoration: none; color: {{a.cor}}; font-size: 11px; font-weight: 600">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{a.icone}}"></path></svg>{{a.nome}}
+<sc-if value="{{a.temN}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 0; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #EA580C; color: #FFFFFF; font-size: 10px; display: flex; align-items: center; justify-content: center">{{a.n}}</span></sc-if>
+</a>
+</sc-for>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"ativo":{"editor":"enum","options":["inicio","pautas","calendario","projetos","mais"],"default":"inicio"},"$preview":{"width":390,"height":84}}'>
+class Component extends DCLogic {
+renderVals() {
+const ativo = this.props.ativo || 'inicio';
+const T = [
+['inicio', 'Início', 'M-Inicio.dc.html', 'M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z'],
+['pautas', 'Pautas', 'M-Pautas.dc.html', 'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01', 2],
+['calendario', 'Agenda', 'M-Calendario.dc.html', 'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM16 3v4M8 3v4M3 10h18'],
+['projetos', 'Projetos', 'M-Projetos.dc.html', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+['mais', 'Mais', 'M-Mais.dc.html', 'M5 12h.01M12 12h.01M19 12h.01']
+];
+return { abas: T.map(([id, nome, link, icone, n]) => ({ nome, link, icone, n: n || 0, temN: !!n, atual: id === ativo ? 'page' : 'false', cor: id === ativo ? '#0F766E' : '#78716C' })) };
+}
+}
+</script>
+</body>
+</html>

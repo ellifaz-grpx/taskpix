@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Modelos de pauta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; align-items: stretch; min-height: 960px; background: #F7F7F5">
+<dc-import name="Navegacao" ativo="modelos" hint-size="232px,960px"></dc-import>
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<dc-import name="Topo" hint-size="100%,64px"></dc-import>
+<div style="min-height: 960px; font-family: Inter, system-ui, sans-serif; color: #1C1917; background: #F7F7F5; padding: 32px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 0 8px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 13px; color: #6B6762">Configure uma vez, use todo mês</p>
+<h1 style="margin: 0; font-size: 32px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Modelos de pauta</h1>
+</div>
+<button style="font: inherit; cursor: pointer; height: 40px; padding: 0 16px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px; font-weight: 500">+ Novo modelo</button>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+<nav aria-label="Modelos" style="flex: 1 1 280px; max-width: 100%; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{modelos}}" as="m" hint-placeholder-count="5">
+<button onClick="{{m.pick}}" aria-current="{{m.on}}" style="font: inherit; cursor: pointer; text-align: left; padding: 14px 16px; border-radius: 14px; border: 1px solid {{m.borda}}; background: #FFFFFF; box-shadow: {{m.anel}}; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 15px; font-weight: 600; color: #1C1917">{{m.nome}}</span>
+<span style="font-size: 12px; color: #78716C">{{m.n}} criativos · {{m.recorrencia}}</span>
+<span style="display: flex; gap: 4px; flex-wrap: wrap">
+<sc-for list="{{m.tipos}}" as="t" hint-placeholder-count="3"><span style="padding: 1px 7px; border-radius: 5px; background: #F5F5F4; color: #44403C; font-size: 11px">{{t}}</span></sc-for>
+</span>
+<span style="font-size: 12px; color: #57534E">Usado {{m.usos}} vezes</span>
+</button>
+</sc-for>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; background: #FFFFFF; border: 1px solid #ECEBE8; border-radius: 16px; display: flex; flex-direction: column">
+<div style="padding: 24px 28px; border-bottom: 1px solid #ECEBE8; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 260px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">{{atual.nome}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #57534E">{{atual.descricao}}</p>
+<div style="display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #44403C; margin-top: 4px">
+<span><span style="color: #78716C">Recorrência:</span> {{atual.recorrencia}}</span>
+<span><span style="color: #78716C">Fluxo:</span> Planejamento → Captação → Criação → Entrega</span>
+<span><span style="color: #78716C">Estimativa:</span> {{horasTotal}}h</span>
+</div>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="font: inherit; cursor: pointer; height: 40px; padding: 0 14px; border: 1px solid #E7E5E4; border-radius: 10px; background: #FFFFFF; color: #1C1917; font-size: 14px">Duplicar</button>
+<button onClick="{{abrirUso}}" style="font: inherit; cursor: pointer; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: {{accent}}; color: #FFFFFF; font-size: 14px; font-weight: 600">Usar este modelo</button>
+</div>
+</div>
+
+<sc-if value="{{usando}}" hint-placeholder-val="{{ false }}">
+<section aria-label="Criar pauta" style="margin: 20px 28px 0; padding: 18px; border-radius: 14px; background: #F0FDFA; border: 1px solid #99F6E4; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Criar pauta a partir de “{{atual.nome}}”</h3><button onClick="{{fecharUso}}" aria-label="Fechar" style="font: inherit; cursor: pointer; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #44403C; font-size: 18px">×</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Cliente
+<select value="{{cliente}}" onChange="{{mudarCliente}}" style="height: 40px; border: 1px solid #CCFBF1; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; color: #1C1917; background: #FFFFFF; cursor: pointer"><option>Educação Sul Brasil</option><option>Móveis Serra</option><option>Café Aroma</option><option>Ótica Visão</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Mês
+<select value="{{mes}}" onChange="{{mudarMes}}" style="height: 40px; border: 1px solid #CCFBF1; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; color: #1C1917; background: #FFFFFF; cursor: pointer"><option value="0">Janeiro 2027</option><option value="1">Fevereiro 2027</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #44403C">Nome da pauta
+<input value="{{nomePauta}}" readOnly style="height: 40px; box-sizing: border-box; border: 1px solid #CCFBF1; border-radius: 10px; padding: 0 12px; font: inherit; font-size: 14px; color: #1C1917; background: #FFFFFF"></label>
+</div>
+<p style="margin: 0; font-size: 13px; color: #115E59">Serão criados <strong>{{nItens}} criativos</strong> com datas de publicação e prazos de produção já calculados. Você ajusta os temas depois.</p>
+<div style="display: flex; justify-content: flex-end"><a href="Painel.dc.html" style="height: 40px; padding: 0 18px; border-radius: 10px; background: {{accent}}; color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 600; display: flex; align-items: center">Criar pauta</a></div>
+</section>
+</sc-if>
+
+<div style="padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 24px">
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h3 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Criativos do modelo · {{nItens}}</h3>
+<button style="font: inherit; cursor: pointer; border: 0; background: transparent; padding: 4px 0; font-size: 13px; font-weight: 600; color: #0F766E">+ Adicionar criativo</button>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 820px; display: flex; flex-direction: column; gap: 4px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 120px 110px 140px 60px 40px; gap: 12px; padding: 6px 12px; font-size: 12px; color: #78716C">
+<span>Nome padrão</span><span>Tipo</span><span>Editoria</span><span>Área</span><span>{{colData}}</span><span>Horas</span><span></span>
+</div>
+<sc-for list="{{itens}}" as="i" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 90px 120px 110px 140px 60px 40px; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid #F0EFEC; border-radius: 10px; font-size: 14px">
+<span style="font-weight: 500">{{i.nome}}</span>
+<span style="justify-self: start; padding: 2px 8px; border-radius: 6px; background: #F5F5F4; color: #44403C; font-size: 12px">{{i.tipo}}</span>
+<span style="color: #44403C; font-size: 13px">{{i.editoria}}</span>
+<span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #44403C"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{i.areaCor}}"></span>{{i.area}}</span>
+<span style="font-size: 13px; color: #44403C; font-variant-numeric: tabular-nums">{{i.quando}}</span>
+<span style="font-size: 13px; color: #57534E; font-variant-numeric: tabular-nums">{{i.h}}h</span>
+<button onClick="{{i.remover}}" aria-label="Remover do modelo" title="Remover" style="font: inherit; cursor: pointer; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #78716C; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+</div>
+</sc-for>
+</div>
+</div>
+<p style="margin: 0; font-size: 12px; color: #78716C">O que está entre colchetes é preenchido em cada pauta. O prazo de produção é sempre 5 dias úteis antes da publicação.</p>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Briefing padrão</h3>
+<div style="padding: 14px 16px; border-radius: 12px; background: #FAFAF9; font-size: 14px; line-height: 1.65; color: #44403C">{{atual.briefing}}</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B6762">Checklist da pauta</h3>
+<div style="padding: 14px 16px; border-radius: 12px; background: #FAFAF9; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #44403C">
+<sc-for list="{{atual.checklist}}" as="k" hint-placeholder-count="4"><span style="display: flex; gap: 8px; align-items: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0F766E" stroke-width="2.4" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>{{k}}</span></sc-for>
+</div>
+</div>
+</section>
+</div>
+</main>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0F766E","options":["#0F766E","#4F46E5","#C2410C","#1C1917"]},"$preview":{"width":1440,"height":1280}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { sel: 'mensal', removidos: {}, usando: false, cliente: 'Educação Sul Brasil', mes: '0' }; }
+renderVals() {
+const { sel, removidos, usando, cliente, mes } = this.state;
+const AC = { Captação: '#F97316', Criação: '#8B5CF6', Planejamento: '#3B82F6' };
+const I = (nome, tipo, editoria, area, semana, h) => ({ nome, tipo, editoria, area, semana, h, areaCor: AC[area] });
+const M = {
+mensal: { nome: 'Plano de mídia mensal', recorrencia: 'Mensal', usos: 14, descricao: 'Pauta padrão de redes sociais: 8 criativos por mês, distribuídos nas 4 semanas, com mistura de formatos e editorias.',
+briefing: 'Pauta do cliente para [MÊS]: [temas enviados]. Datas importantes do mês: [datas]. Aprendizados do mês anterior: [o que funcionou].',
+checklist: ['Pauta do cliente recebida', 'Datas comemorativas revisadas', 'Relatório do mês anterior anexado', 'Calendário aprovado pelo cliente'],
+itens: [I('Reels de [data do mês]', 'Reels', 'Datas comemorativas', 'Captação', 1, 6), I('Post de Venda · [produto]', 'Post', 'Promocional', 'Criação', 1, 3), I('Carrossel Educativo · [tema]', 'Carrossel', 'Educativo', 'Criação', 2, 5), I('Reels de Bastidores', 'Reels', 'Bastidores', 'Captação', 2, 6), I('Post Institucional · [tema]', 'Post', 'Institucional', 'Criação', 3, 3), I('Reels de Dica · [tema]', 'Reels', 'Educativo', 'Captação', 3, 5), I('Carrossel de Oferta · [produto]', 'Carrossel', 'Promocional', 'Criação', 4, 5), I('Post de [data do mês]', 'Post', 'Datas comemorativas', 'Criação', 4, 3)] },
+sazonal: { nome: 'Campanha sazonal', recorrencia: 'Sob demanda', usos: 6, descricao: 'Para datas fortes como Natal, Dia das Mães e Black Friday: aquecimento, campanha e encerramento.',
+briefing: 'Data da campanha: [data]. Oferta ou mensagem principal: [oferta]. Público prioritário: [público].',
+checklist: ['Oferta confirmada com o cliente', 'Verba de mídia definida', 'Landing ou link de destino pronto'],
+itens: [I('Reels de Aquecimento · [data]', 'Reels', 'Promocional', 'Captação', 1, 6), I('Carrossel de Oferta · [data]', 'Carrossel', 'Promocional', 'Criação', 2, 5), I('Post de Contagem regressiva', 'Post', 'Promocional', 'Criação', 2, 2), I('Reels da Campanha · [data]', 'Reels', 'Promocional', 'Captação', 3, 8), I('Post de Último dia', 'Post', 'Promocional', 'Criação', 3, 2), I('Post de Agradecimento', 'Post', 'Institucional', 'Criação', 4, 2)] },
+lancamento: { nome: 'Lançamento de produto', recorrencia: 'Sob demanda', usos: 3, descricao: 'Teaser, revelação e prova social para apresentar um produto ou serviço novo.',
+briefing: 'Produto: [nome]. Diferenciais: [3 diferenciais]. Data de lançamento: [data].',
+checklist: ['Fotos do produto recebidas', 'Preço e condições confirmados'],
+itens: [I('Post de Teaser · [produto]', 'Post', 'Promocional', 'Criação', 1, 2), I('Reels de Revelação · [produto]', 'Reels', 'Promocional', 'Captação', 2, 8), I('Carrossel de Lançamento · [produto]', 'Carrossel', 'Promocional', 'Criação', 2, 5), I('Reels de Depoimento', 'Reels', 'Prova social', 'Captação', 3, 6), I('Post de Oferta de lançamento', 'Post', 'Promocional', 'Criação', 4, 3)] },
+trafego: { nome: 'Tráfego pago mensal', recorrencia: 'Mensal', usos: 9, descricao: 'Criativos para campanhas de anúncios do mês, com variações para teste.',
+briefing: 'Objetivo da campanha: [objetivo]. Verba: [verba]. Público: [público].',
+checklist: ['Pixel e conversões conferidos', 'Verba aprovada'],
+itens: [I('Post de Anúncio · versão A', 'Post', 'Promocional', 'Criação', 1, 3), I('Post de Anúncio · versão B', 'Post', 'Promocional', 'Criação', 1, 2), I('Reels de Anúncio · [oferta]', 'Reels', 'Promocional', 'Captação', 2, 6), I('Carrossel de Remarketing', 'Carrossel', 'Promocional', 'Criação', 3, 4)] },
+institucional: { nome: 'Institucional trimestral', recorrencia: 'Trimestral', usos: 4, descricao: 'Conteúdos de marca: quem somos, equipe e resultados do período.',
+briefing: 'Mensagem institucional do trimestre: [mensagem]. Números para destacar: [números].',
+checklist: ['Fotos da equipe atualizadas'],
+itens: [I('Reels de Equipe', 'Reels', 'Bastidores', 'Captação', 1, 6), I('Carrossel de Resultados · [trimestre]', 'Carrossel', 'Institucional', 'Criação', 2, 5), I('Post Institucional · [valor da marca]', 'Post', 'Institucional', 'Criação', 3, 3)] }
+};
+const atual = M[sel];
+const rem = removidos[sel] || [];
+const ativos = atual.itens.map((it, idx) => ({ it, idx })).filter((x) => !rem.includes(x.idx));
+const nomesMes = ['Janeiro', 'Fevereiro'];
+const inicioMes = [Date.UTC(2027, 0, 4), Date.UTC(2027, 1, 1)];
+const fmt = (t) => { const d = new Date(t); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+const itens = ativos.map(({ it, idx }) => {
+let quando = 'Semana ' + it.semana;
+if (usando) { const pub = inicioMes[Number(mes)] + ((it.semana - 1) * 7 + 2) * 86400000; quando = 'Publica ' + fmt(pub); }
+return { ...it, quando, remover: () => this.setState({ removidos: { ...removidos, [sel]: rem.concat(idx) } }) };
+});
+const tiposU = (m) => Array.from(new Set(m.itens.map((x) => x.tipo)));
+return {
+accent: this.props.accent ?? '#0F766E',
+modelos: Object.keys(M).map((k) => ({ nome: M[k].nome, n: M[k].itens.length - (removidos[k] || []).length, recorrencia: M[k].recorrencia, usos: M[k].usos, tipos: tiposU(M[k]),
+on: k === sel ? 'true' : 'false', borda: k === sel ? '#1C1917' : '#ECEBE8', anel: k === sel ? '0 0 0 1px #1C1917' : 'none', pick: () => this.setState({ sel: k, usando: false }) })),
+atual, itens, nItens: itens.length, horasTotal: itens.reduce((s, x) => s + x.h, 0),
+colData: usando ? 'Publicação' : 'Quando',
+usando, abrirUso: () => this.setState({ usando: true }), fecharUso: () => this.setState({ usando: false }),
+cliente, mes, mudarCliente: (ev) => this.setState({ cliente: ev.target.value }), mudarMes: (ev) => this.setState({ mes: ev.target.value }),
+nomePauta: atual.nome.replace(' mensal', '') + ' · ' + nomesMes[Number(mes)]
+};
+}
+}
+</script>
+</body>
+</html>

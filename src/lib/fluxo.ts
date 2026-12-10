@@ -1,0 +1,152 @@
+/**
+ * Fluxo de fases e passos dos criativos.
+ * Regras completas em docs/01-dominio.md → "Fluxo: fases e passos".
+ * Funções puras: sem banco, sem React. Cobrir com testes.
+ */
+
+export const FASES = ["planejamento", "captacao", "criacao", "entrega"] as const;
+export type Fase = (typeof FASES)[number];
+
+export const AREAS = ["planejamento", "captacao", "criacao", "atendimento", "trafego"] as const;
+export type Area = (typeof AREAS)[number];
+
+export const TIPOS_CRIATIVO = ["reels", "post", "carrossel", "stories", "anuncio"] as const;
+export type TipoCriativo = (typeof TIPOS_CRIATIVO)[number];
+
+type DefPasso = {
+	fase: Fase;
+	rotulo: string;
+	/** Passo de bandeja: espera alguém da área puxar. */
+	recebimento?: Area;
+	/** Conta na carga da equipe (horas estimadas). */
+	contaHoras: boolean;
+};
+
+export const PASSOS = {
+	todo: { fase: "planejamento", rotulo: "ToDo", contaHoras: false },
+	redacao: { fase: "planejamento", rotulo: "Redação", contaHoras: true },
+	preparacao: { fase: "captacao", rotulo: "Preparação", recebimento: "captacao", contaHoras: false },
+	captacao: { fase: "captacao", rotulo: "Captação", contaHoras: true },
+	decupagem: { fase: "captacao", rotulo: "Decupagem", contaHoras: true },
+	edicao: { fase: "captacao", rotulo: "Edição", contaHoras: true },
+	organizacao: { fase: "criacao", rotulo: "Organização", recebimento: "criacao", contaHoras: false },
+	design: { fase: "criacao", rotulo: "Design", contaHoras: true },
+	producao: { fase: "criacao", rotulo: "Produção", contaHoras: true },
+	revisao: { fase: "criacao", rotulo: "Revisão", contaHoras: true },
+	aprovacao: { fase: "entrega", rotulo: "Aprovação (Portal)", contaHoras: false },
+	entrega: { fase: "entrega", rotulo: "Entrega", contaHoras: true },
+	agendamento: { fase: "entrega", rotulo: "Agendamento", contaHoras: true },
+} as const satisfies Record<string, DefPasso>;
+
+export type Passo = keyof typeof PASSOS;
+/** Status do criativo: um passo, ou concluído depois de Agendamento. */
+export type StatusCriativo = Passo | "concluido";
+
+export const ORDEM_PASSOS = Object.keys(PASSOS) as Passo[];
+
+export const ROTULO_FASE: Record<Fase, string> = {
+	planejamento: "Planejamento",
+	captacao: "Captação",
+	criacao: "Criação",
+	entrega: "Entrega",
+};
+
+export function faseDo(status: StatusCriativo): Fase {
+	return status === "concluido" ? "entrega" : PASSOS[status].fase;
+}
+
+export function proximoStatus(status: StatusCriativo): StatusCriativo {
+	if (status === "concluido") return "concluido";
+	const i = ORDEM_PASSOS.indexOf(status);
+	return ORDEM_PASSOS[i + 1] ?? "concluido";
+}
+
+export function areaDoRecebimento(status: StatusCriativo): Area | null {
+	if (status === "concluido") return null;
+	const def: DefPasso = PASSOS[status];
+	return def.recebimento ?? null;
+}
+
+export const estaNaBandeja = (status: StatusCriativo) => areaDoRecebimento(status) !== null;
+
+/**
+ * Fase exibida na barra da pauta: a mais atrasada entre os criativos ativos.
+ * Pauta sem criativos fica em Planejamento.
+ */
+export function faseDaPauta(statusCriativos: StatusCriativo[]): Fase {
+	if (statusCriativos.length === 0) return "planejamento";
+	return statusCriativos
+		.map((s) => faseDo(s))
+		.reduce((menor, f) => (FASES.indexOf(f) < FASES.indexOf(menor) ? f : menor), "entrega" as Fase);
+}
+
+export type Perfil = "direcao" | "gestor" | "colaborador";
+export type Ator = { membroId: string; perfil: Perfil; areas: Area[] };
+export type CriativoParaRegra = {
+	status: StatusCriativo;
+	responsavelId: string | null;
+	statusCliente: "ativo" | "inadimplente" | "bloqueado" | "alerta" | "arquivado";
+};
+
+export type Acao =
+	| { tipo: "puxar" }
+	| { tipo: "avancar" }
+	| { tipo: "atalho"; para: StatusCriativo };
+
+/** Retorna null se pode, ou o motivo (texto para a interface) se não pode. */
+export function motivoParaNaoPermitir(ator: Ator, c: CriativoParaRegra, acao: Acao): string | null {
+	const gestao = ator.perfil === "direcao" || ator.perfil === "gestor";
+	const area = areaDoRecebimento(c.status);
+
+	if (c.statusCliente === "arquivado") return "Cliente arquivado: projeto só para consulta.";
+
+	if (acao.tipo === "puxar") {
+		if (!area) return "Este passo não é de bandeja.";
+		if (!ator.areas.includes(area) && !gestao) return "Só quem é da área pode puxar.";
+		return null;
+	}
+
+	const destino = acao.tipo === "avancar" ? proximoStatus(c.status) : acao.para;
+
+	// Cliente bloqueado: pode avançar o que já está em produção, mas não enviar ao portal nem agendar.
+	if (c.statusCliente === "bloqueado" && (destino === "aprovacao" || destino === "agendamento" || destino === "concluido")) {
+		return "Cliente bloqueado: não dá para enviar ao portal, agendar nem publicar.";
+	}
+
+	if (acao.tipo === "avancar") {
+		if (area) return "Puxe para você antes de avançar.";
+		if (c.status === "aprovacao" && !gestao) return "Aguardando a decisão do cliente no portal.";
+		if (!gestao && c.responsavelId !== ator.membroId) return "Só o responsável pode avançar.";
+		return null;
+	}
+
+	// atalho
+	if (!gestao && c.responsavelId !== ator.membroId) return "Só o responsável, gestores ou a Direção usam o atalho.";
+	return null;
+}
+
+/** Horas estimadas iniciais (seed de horas_estimadas). Ordem: reels, post, carrossel, stories, anuncio. */
+export const HORAS_PADRAO: Partial<Record<Passo, Record<TipoCriativo, number>>> = {
+	redacao: { reels: 1, post: 0.5, carrossel: 1, stories: 0.25, anuncio: 1 },
+	captacao: { reels: 2, post: 0.5, carrossel: 0.5, stories: 0.5, anuncio: 1 },
+	decupagem: { reels: 1, post: 0.25, carrossel: 0.25, stories: 0.25, anuncio: 0.5 },
+	edicao: { reels: 3, post: 0.5, carrossel: 0.5, stories: 0.5, anuncio: 1 },
+	design: { reels: 0.5, post: 1.5, carrossel: 3, stories: 0.5, anuncio: 1 },
+	producao: { reels: 0.5, post: 0.5, carrossel: 1, stories: 0.25, anuncio: 0.5 },
+	revisao: { reels: 0.5, post: 0.25, carrossel: 0.5, stories: 0.25, anuncio: 0.5 },
+	entrega: { reels: 0.25, post: 0.25, carrossel: 0.25, stories: 0.25, anuncio: 0.25 },
+	agendamento: { reels: 0.25, post: 0.25, carrossel: 0.25, stories: 0, anuncio: 0.25 },
+};
+
+export function nomeDoCriativo(tipo: TipoCriativo, tema: string): string {
+	const rotulo: Record<TipoCriativo, string> = {
+		reels: "Reels",
+		post: "Post",
+		carrossel: "Carrossel",
+		stories: "Stories",
+		anuncio: "Anúncio",
+	};
+	const t = tema.trim();
+	// "Reels de Natal" quando o tema é curto e simples; "Post de Venda · Fim de ano" quando o tema já vem composto.
+	return t ? `${rotulo[tipo]} ${/^(de|da|do|das|dos)\s/i.test(t) ? t : `de ${t}`}` : rotulo[tipo];
+}

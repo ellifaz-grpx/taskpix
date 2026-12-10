@@ -1,0 +1,21 @@
+# Sistema
+.DS_Store
+
+# Dependências e build
+node_modules/
+.next/
+dist/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Ambiente
+.env
+.env*.local
+
+# Logs
+*.log
+
+# Cópia original do handoff (o conteúdo já está na raiz)
+girapix-handoff/
