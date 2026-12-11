@@ -38,3 +38,36 @@ export function saudacao(d: Date) {
 	const h = Number(hora.format(d));
 	return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 }
+
+const horaMin = new Intl.DateTimeFormat("pt-BR", {
+	hour: "2-digit",
+	minute: "2-digit",
+	hourCycle: "h23",
+	timeZone: FUSO,
+});
+const diaIso = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: FUSO });
+
+/** Diferença em dias de calendário (fuso de São Paulo): positivo = `d` está no futuro. */
+export function diasAte(d: Date, agora = new Date()) {
+	const dia = (x: Date) => Date.parse(`${diaIso.format(x)}T00:00:00Z`);
+	return Math.round((dia(d) - dia(agora)) / 86_400_000);
+}
+
+/** "hoje, 9:12" · "ontem" · "há 3 dias" · "10 dez" */
+export function quandoPassado(d: Date, agora = new Date()) {
+	const n = -diasAte(d, agora);
+	if (n <= 0) return `hoje, ${horaMin.format(d).replace(/^0/, "")}`;
+	if (n === 1) return "ontem";
+	if (n < 7) return `há ${n} dias`;
+	return dataCurta(d);
+}
+
+/** "Expira hoje" · "Expira amanhã" · "Expira em 5 dias" */
+export function expiraEm(d: Date, agora = new Date()) {
+	const n = diasAte(d, agora);
+	return n <= 0 ? "Expira hoje" : n === 1 ? "Expira amanhã" : `Expira em ${n} dias`;
+}
+
+/** "17 de dezembro" */
+export const diaEMes = (d: Date) =>
+	new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: FUSO }).format(d);

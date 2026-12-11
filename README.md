@@ -13,7 +13,12 @@ pnpm install
 pnpm db:migrate               # aplica as migrations
 pnpm db:seed                  # dados das telas (APAGA tudo). Senha de todos: girapix2026
 pnpm dev                      # http://localhost:3000
+pnpm worker                   # em outro terminal: fila de e-mails e jobs agendados
 ```
+
+Sem `SMTP_PASS` no `.env`, os e-mails (convite, nova senha, link de acesso) não são enviados: aparecem no terminal do worker, com o link.
+
+Testes de integração usam um banco separado (`TEST_DATABASE_URL`, ex.: `createdb girapix_teste`). Sem essa variável, `pnpm test` roda só os testes de regra.
 
 Pessoas do seed: `debora@` (Direção), `marcos@` (Gestor), `ursula@`, `carla@`, `bruno@` (Colaboradores), todas `@girapix.com.br`.
 
@@ -35,4 +40,4 @@ pnpm criar-direcao --nome "Nome Sobrenome" --email pessoa@girapix.com.br
 
 ## Produção (Coolify)
 
-O `Dockerfile` gera a imagem: ao subir, aplica as migrations pendentes (`dist/migrar.mjs`) e inicia o Next na porta 3000. Variáveis de ambiente em `.env.example`. A primeira pessoa da Direção é criada com `node dist/criar-direcao.mjs --nome ... --email ...` no terminal do container.
+O `Dockerfile` gera a imagem: ao subir (`iniciar.sh`), aplica as migrations pendentes, sobe o worker do pg-boss e inicia o Next na porta 3000. Variáveis de ambiente em `.env.example`. A primeira pessoa da Direção é criada com `node dist/criar-direcao.mjs --nome ... --email ...` no terminal do container.

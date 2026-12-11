@@ -1,0 +1,85 @@
+/** Modelos de e-mail em pt-BR: simples, com a marca da Girapix e um botão (docs/05). */
+
+export type Email = { para: string; assunto: string; html: string; texto: string };
+
+const esc = (s: string) =>
+	s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
+
+function modelo({
+	titulo,
+	paragrafos,
+	botao,
+	url,
+	rodape,
+}: {
+	titulo: string;
+	paragrafos: string[];
+	botao: string;
+	url: string;
+	rodape: string;
+}) {
+	const html = `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#F7F7F5;font-family:Inter,Arial,sans-serif;color:#1C1917">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FFFFFF;border:1px solid #ECEBE8;border-radius:16px;padding:32px">
+<tr><td style="padding-bottom:24px"><span style="display:inline-block;width:32px;height:32px;line-height:32px;text-align:center;border-radius:10px;background:#0F766E;color:#FFFFFF;font-weight:700">G</span>
+<span style="font-size:17px;font-weight:700;vertical-align:middle;margin-left:8px">Girapix</span></td></tr>
+<tr><td style="font-size:22px;font-weight:700;padding-bottom:12px">${esc(titulo)}</td></tr>
+${paragrafos.map((p) => `<tr><td style="font-size:15px;line-height:1.5;color:#44403C;padding-bottom:12px">${esc(p)}</td></tr>`).join("")}
+<tr><td style="padding:12px 0 20px"><a href="${esc(url)}" style="display:inline-block;background:#0F766E;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:13px 22px;border-radius:10px">${esc(botao)}</a></td></tr>
+<tr><td style="font-size:13px;line-height:1.5;color:#78716C">${esc(rodape)}</td></tr>
+</table></td></tr></table></body></html>`;
+	const texto = [titulo, "", ...paragrafos, "", `${botao}: ${url}`, "", rodape].join("\n");
+	return { html, texto };
+}
+
+export function emailConvite(d: {
+	para: string;
+	nome: string;
+	quemConvidou: string;
+	perfil: string;
+	url: string;
+	validoAte: string;
+}): Email {
+	return {
+		para: d.para,
+		assunto: "Seu convite para a Girapix",
+		...modelo({
+			titulo: `Bem-vindo, ${d.nome.split(" ")[0]}`,
+			paragrafos: [
+				`${d.quemConvidou} convidou você para o sistema da Girapix como ${d.perfil}.`,
+				"Clique no botão para criar sua senha e entrar.",
+			],
+			botao: "Aceitar convite",
+			url: d.url,
+			rodape: `Este convite vale até ${d.validoAte}. Não era para você? Ignore este e-mail.`,
+		}),
+	};
+}
+
+export function emailRedefinirSenha(d: { para: string; nome: string; url: string }): Email {
+	return {
+		para: d.para,
+		assunto: "Redefina sua senha da Girapix",
+		...modelo({
+			titulo: "Redefinir senha",
+			paragrafos: [`Olá, ${d.nome.split(" ")[0]}. Recebemos um pedido para trocar a sua senha.`],
+			botao: "Criar nova senha",
+			url: d.url,
+			rodape: "O link vale por 1 hora. Se não foi você, ignore este e-mail: a senha atual continua valendo.",
+		}),
+	};
+}
+
+export function emailLinkDeAcesso(d: { para: string; url: string }): Email {
+	return {
+		para: d.para,
+		assunto: "Seu link de acesso à Girapix",
+		...modelo({
+			titulo: "Entrar na Girapix",
+			paragrafos: ["Use o botão abaixo para entrar sem digitar a senha."],
+			botao: "Entrar agora",
+			url: d.url,
+			rodape: "O link vale por 10 minutos e funciona uma vez só. Se não foi você, ignore este e-mail.",
+		}),
+	};
+}

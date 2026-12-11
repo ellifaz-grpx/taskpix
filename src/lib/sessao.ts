@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { membro } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import type { Ator, Perfil } from "@/lib/fluxo";
-import { type Permissao, pode } from "@/lib/permissoes";
+import { ErroDePermissao, type Permissao, pode } from "@/lib/permissoes";
 
 export type MembroAtual = Ator & {
 	userId: string;
@@ -43,12 +43,7 @@ export async function exigirSessao(): Promise<MembroAtual> {
 	return m;
 }
 
-export class ErroDePermissao extends Error {
-	constructor(message = "Você não tem permissão para fazer isso.") {
-		super(message);
-		this.name = "ErroDePermissao";
-	}
-}
+export { ErroDePermissao };
 
 /**
  * Para Server Actions e páginas restritas. Checa no servidor, nunca só na interface.

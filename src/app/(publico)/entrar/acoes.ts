@@ -1,13 +1,10 @@
 "use server";
 
 import { APIError } from "better-auth/api";
-import { eq } from "drizzle-orm";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { db } from "@/db";
-import { membro } from "@/db/schema";
-import { auth } from "@/lib/auth";
+import { auth, ERRO_DESATIVADO } from "@/lib/auth";
 
 export type EstadoEntrar = { erro?: string; email?: string };
 
@@ -24,22 +21,19 @@ export async function entrar(_: EstadoEntrar, formData: FormData): Promise<Estad
 	if (!dados.success) return { erro: dados.error.issues[0]?.message, email };
 
 	const h = await headers();
-	let userId: string;
 	try {
-		const r = await auth.api.signInEmail({
+		await auth.api.signInEmail({
 			body: { email: dados.data.email, password: dados.data.senha, rememberMe: dados.data.manter === "on" },
 			headers: h,
 		});
-		userId = r.user.id;
 	} catch (e) {
-		if (e instanceof APIError) return { erro: "E-mail ou senha incorretos.", email };
+		if (e instanceof APIError) {
+			// O hook de sessão recusa quem está desativado (src/lib/auth.ts).
+			if (e.body?.code === ERRO_DESATIVADO)
+				return { erro: "Seu acesso está desativado. Fale com a Direção da Girapix.", email };
+			return { erro: "E-mail ou senha incorretos.", email };
+		}
 		throw e;
-	}
-
-	const [m] = await db.select({ ativo: membro.ativo }).from(membro).where(eq(membro.userId, userId)).limit(1);
-	if (!m?.ativo) {
-		await auth.api.signOut({ headers: h });
-		return { erro: "Seu acesso está desativado. Fale com a Direção da Girapix.", email };
 	}
 
 	const voltar = dados.data.voltar;

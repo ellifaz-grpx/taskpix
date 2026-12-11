@@ -22,10 +22,11 @@ RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/dist ./dist
+COPY --from=build --chown=app:app /app/scripts/iniciar.sh ./iniciar.sh
 COPY --from=build --chown=app:app /app/src/db/migrations ./migrations
 # Dependências que os scripts de dist/ usam e o standalone não traz.
 COPY --from=deps --chown=app:app /app/node_modules ./node_modules
 USER app
 EXPOSE 3000
-# Aplica migrations pendentes e sobe o Next.
-CMD ["sh", "-c", "node dist/migrar.mjs && node server.js"]
+# Aplica migrations pendentes, sobe o worker do pg-boss e o Next.
+CMD ["sh", "./iniciar.sh"]

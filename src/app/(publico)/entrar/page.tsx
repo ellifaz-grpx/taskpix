@@ -8,7 +8,8 @@ export const metadata = { title: "Entrar" };
 /** Login (design/Login.dc.html e M-Login.dc.html). Sem cadastro aberto: acesso só por convite. */
 export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
 	if (await membroAtual()) redirect("/");
-	const { voltar } = await searchParams;
+	const { voltar, erro } = await searchParams;
+	const erroInicial = erro === "link" ? "Este link de acesso expirou ou já foi usado. Peça um novo." : undefined;
 	return (
 		<div className="flex min-h-dvh flex-wrap bg-fundo">
 			<main className="flex min-w-0 flex-[1_1_520px] items-center justify-center px-6 py-12">
@@ -23,7 +24,7 @@ export default async function Entrar({ searchParams }: PageProps<"/entrar">) {
 							Entre com o seu e-mail da agência para ver a sua bandeja e a sua pauta do dia.
 						</p>
 					</div>
-					<FormularioEntrar voltar={typeof voltar === "string" ? voltar : undefined} />
+					<FormularioEntrar voltar={typeof voltar === "string" ? voltar : undefined} erroInicial={erroInicial} />
 					<p className="text-[13px] text-suave leading-normal">
 						Ainda não tem acesso? Peça a um administrador da Girapix para te convidar.
 					</p>

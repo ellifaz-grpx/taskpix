@@ -10,13 +10,11 @@ const EM_BREVE: Record<string, { nome: string; etapa: number }> = {
 	criativos: { nome: "Criativos", etapa: 3 },
 	clientes: { nome: "Clientes", etapa: 2 },
 	projetos: { nome: "Projetos", etapa: 2 },
-	equipe: { nome: "Equipe", etapa: 1 },
 	notificacoes: { nome: "Notificações", etapa: 5 },
 	busca: { nome: "Busca", etapa: 5 },
 	calendario: { nome: "Calendário", etapa: 6 },
 	indicadores: { nome: "Indicadores", etapa: 6 },
 	modelos: { nome: "Modelos de pauta", etapa: 6 },
-	configuracoes: { nome: "Configurações", etapa: 6 },
 	campo: { nome: "Captação no celular", etapa: 6 },
 };
 

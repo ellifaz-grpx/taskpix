@@ -26,6 +26,7 @@ const criativo = (over: Partial<CriativoParaRegra> = {}): CriativoParaRegra => (
 	status: "redacao",
 	responsavelId: "u",
 	statusCliente: "ativo",
+	statusPauta: "ativa",
 	pautaLiberada: false,
 	...over,
 });
@@ -180,6 +181,18 @@ describe("status do cliente", () => {
 				para: "concluido",
 			}),
 		).toMatch(/bloqueado/);
+	});
+
+	it("pauta aguardando a Direção: nada se move, nem por gestor ou Direção", () => {
+		const c = criativo({
+			statusCliente: "inadimplente",
+			statusPauta: "aguardando_direcao",
+			status: "redacao",
+			responsavelId: "u",
+		});
+		expect(motivoParaNaoPermitir(ursula, c, { tipo: "avancar" })).toMatch(/ok da Direção/);
+		expect(motivoParaNaoPermitir(direcao, c, { tipo: "atalho", para: "design" })).toMatch(/ok da Direção/);
+		expect(motivoParaNaoPermitir(carla, { ...c, status: "preparacao" }, { tipo: "puxar" })).toMatch(/ok da Direção/);
 	});
 
 	it("inadimplente: enviar ao portal exige a pauta liberada", () => {

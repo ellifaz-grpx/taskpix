@@ -45,3 +45,15 @@ export function podeUsarAtalho(ator: { perfil: Perfil; membroId: string }, respo
 export function podeVerAcessos(perfil: Perfil, ehMembroDoProjeto: boolean): boolean {
 	return perfil !== "colaborador" || ehMembroDoProjeto;
 }
+
+export class ErroDePermissao extends Error {
+	constructor(message = "Você não tem permissão para fazer isso.") {
+		super(message);
+		this.name = "ErroDePermissao";
+	}
+}
+
+/** Lança ErroDePermissao se o perfil não pode. Use no começo de toda regra de servidor. */
+export function garantir(ator: { perfil: Perfil }, permissao: Permissao, mensagem?: string) {
+	if (!pode(ator.perfil, permissao)) throw new ErroDePermissao(mensagem);
+}

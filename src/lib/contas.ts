@@ -23,6 +23,8 @@ export async function criarConta(dados: {
 	areas?: Area[];
 	apelido?: string;
 	horasSemana?: number;
+	whatsapp?: string;
+	fotoUrl?: string;
 }) {
 	const fraca = motivoSenhaFraca(dados.senha);
 	if (fraca) throw new Error(fraca);
@@ -50,6 +52,8 @@ export async function criarConta(dados: {
 			perfil: dados.perfil,
 			areas: dados.areas ?? [],
 			horasSemana: dados.horasSemana ?? 40,
+			whatsapp: dados.whatsapp,
+			fotoUrl: dados.fotoUrl,
 		})
 		.returning();
 	return m;

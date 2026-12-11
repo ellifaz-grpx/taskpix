@@ -87,6 +87,8 @@ export type CriativoParaRegra = {
 	status: StatusCriativo;
 	responsavelId: string | null;
 	statusCliente: StatusCliente;
+	/** Pauta de cliente Inadimplente fica "aguardando_direcao" até o ok; nada se move enquanto isso. */
+	statusPauta: "aguardando_direcao" | "ativa" | "concluida";
 	/** A pauta teve o ok da Direção (cliente Inadimplente). Ver docs/01-dominio.md → Liberação. */
 	pautaLiberada: boolean;
 };
@@ -99,6 +101,7 @@ export function motivoParaNaoPermitir(ator: Ator, c: CriativoParaRegra, acao: Ac
 	const area = areaDoRecebimento(c.status);
 
 	if (c.statusCliente === "arquivado") return "Cliente arquivado: projeto só para consulta.";
+	if (c.statusPauta === "aguardando_direcao") return "Esta pauta aguarda o ok da Direção para começar.";
 
 	if (acao.tipo === "puxar") {
 		if (!area) return "Este passo não é de bandeja.";

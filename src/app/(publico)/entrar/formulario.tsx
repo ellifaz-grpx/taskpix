@@ -1,14 +1,15 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { type EstadoEntrar, entrar } from "./acoes";
 
-export function FormularioEntrar({ voltar }: { voltar?: string }) {
-	const [estado, acao, enviando] = useActionState<EstadoEntrar, FormData>(entrar, {});
+export function FormularioEntrar({ voltar, erroInicial }: { voltar?: string; erroInicial?: string }) {
+	const [estado, acao, enviando] = useActionState<EstadoEntrar, FormData>(entrar, { erro: erroInicial });
 	const [senhaVisivel, setSenhaVisivel] = useState(false);
 	return (
 		<form action={acao} className="flex flex-col gap-4">
@@ -27,7 +28,12 @@ export function FormularioEntrar({ voltar }: { voltar?: string }) {
 				/>
 			</div>
 			<div className="flex flex-col gap-1.5">
-				<Label htmlFor="senha">Senha</Label>
+				<div className="flex items-baseline justify-between">
+					<Label htmlFor="senha">Senha</Label>
+					<Link href="/entrar/esqueci" className="font-medium text-[13px] text-destaque">
+						Esqueci minha senha
+					</Link>
+				</div>
 				<div className="relative">
 					<Input
 						id="senha"
@@ -61,6 +67,14 @@ export function FormularioEntrar({ voltar }: { voltar?: string }) {
 			)}
 			<Button type="submit" size="lg" className="mt-1" disabled={enviando}>
 				{enviando ? "Entrando…" : "Entrar"}
+			</Button>
+			<div className="flex items-center gap-3 text-suave text-xs">
+				<span className="h-px flex-1 bg-borda-forte" />
+				ou
+				<span className="h-px flex-1 bg-borda-forte" />
+			</div>
+			<Button asChild variant="outline" size="lg" className="font-medium">
+				<Link href="/entrar/link">Receber link de acesso por e-mail</Link>
 			</Button>
 		</form>
 	);

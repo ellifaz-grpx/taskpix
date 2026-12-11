@@ -110,28 +110,40 @@ export const membro = pgTable("membro", {
 	areas: areaEnum().array().notNull().default(sql`'{}'`),
 	horasSemana: integer().notNull().default(40),
 	ativo: boolean().notNull().default(true),
+	/** Atualizado a cada login (hook de sessão do better-auth). */
+	ultimoAcessoEm: quando(),
 	desativadoEm: quando(),
 	desativadoPor: uuid().references((): AnyPgColumn => membro.id),
 	criadoEm: criadoEm(),
 	atualizadoEm: atualizadoEm(),
 });
 
-export const convite = pgTable("convite", {
-	id: id(),
-	email: text().notNull(),
-	nome: text().notNull(),
-	perfil: perfilEnum().notNull(),
-	areas: areaEnum().array().notNull().default(sql`'{}'`),
-	horasSemana: integer().notNull().default(40),
-	projetoInicialId: uuid().references(() => projeto.id, { onDelete: "set null" }),
-	tokenHash: text().notNull().unique(),
-	expiraEm: quando().notNull(), // 7 dias
-	status: statusConviteEnum().notNull().default("pendente"),
-	convidadoPor: uuid()
-		.notNull()
-		.references(() => membro.id),
-	criadoEm: criadoEm(),
-});
+export const convite = pgTable(
+	"convite",
+	{
+		id: id(),
+		email: text().notNull(),
+		nome: text().notNull(),
+		perfil: perfilEnum().notNull(),
+		areas: areaEnum().array().notNull().default(sql`'{}'`),
+		horasSemana: integer().notNull().default(40),
+		projetoInicialId: uuid().references(() => projeto.id, { onDelete: "set null" }),
+		tokenHash: text().notNull().unique(),
+		/** Token cifrado (AES-GCM, ACESSOS_CHAVE) para "Copiar link do convite". A busca é sempre pelo hash. */
+		tokenCifrado: text().notNull(),
+		expiraEm: quando().notNull(), // 7 dias. "Convite expirado" é derivado daqui.
+		status: statusConviteEnum().notNull().default("pendente"),
+		convidadoPor: uuid()
+			.notNull()
+			.references(() => membro.id),
+		enviadoEm: quando().notNull().defaultNow(),
+		aceitoEm: quando(),
+		/** Quem nasceu deste convite. */
+		membroId: uuid().references(() => membro.id),
+		criadoEm: criadoEm(),
+	},
+	(t) => [index().on(t.email)],
+);
 
 // ── Clientes ───────────────────────────────────────────────────────────
 export const cliente = pgTable(
