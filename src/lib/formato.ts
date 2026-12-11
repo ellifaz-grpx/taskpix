@@ -71,3 +71,41 @@ export function expiraEm(d: Date, agora = new Date()) {
 /** "17 de dezembro" */
 export const diaEMes = (d: Date) =>
 	new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "long", timeZone: FUSO }).format(d);
+
+// ── Datas sem hora (colunas `date` do banco chegam como "AAAA-MM-DD") ──
+
+/** Dia de calendário em São Paulo, "AAAA-MM-DD". */
+export const isoDoDia = (d: Date) => diaIso.format(d);
+
+/** "2026-12-21" → Date ao meio-dia UTC (o mesmo dia em qualquer fuso do Brasil). */
+export const deIso = (iso: string) => new Date(`${iso}T12:00:00Z`);
+
+/** Dias de `de` até `ate` (positivo = `ate` depois). */
+export const diasEntre = (de: string, ate: string) =>
+	Math.round((Date.parse(`${ate}T00:00:00Z`) - Date.parse(`${de}T00:00:00Z`)) / 86_400_000);
+
+/** "31 dez 2026" */
+export const dataComAno = (iso: string) => `${dataCurta(deIso(iso))} ${iso.slice(0, 4)}`;
+
+/** "1 dia" · "3 dias" */
+export const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
+
+/** Soma meses a uma data "AAAA-MM-DD". */
+export function somarMeses(iso: string, meses: number) {
+	const [a, m, d] = iso.split("-").map(Number) as [number, number, number];
+	const x = new Date(Date.UTC(a, m - 1 + meses, d));
+	return x.toISOString().slice(0, 10);
+}
+
+/** Meses inteiros entre duas datas (arredondado). */
+export const mesesEntre = (de: string, ate: string) => Math.round(diasEntre(de, ate) / 30.44);
+
+export const iniciais = (nome: string) =>
+	nome
+		.trim()
+		.split(/\s+/)
+		.filter((p) => !/^(de|da|do|das|dos|e)$/i.test(p))
+		.map((p) => p[0])
+		.join("")
+		.slice(0, 2)
+		.toUpperCase();

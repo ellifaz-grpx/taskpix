@@ -14,6 +14,7 @@ if (process.env.NODE_ENV === "production") {
 const { db } = await import("@/db");
 const s = await import("@/db/schema");
 const { criarConta } = await import("@/lib/contas");
+const { cifrar } = await import("@/lib/cifra");
 const { HORAS_PADRAO, ORDEM_PASSOS, nomeDoCriativo, proximoStatus, estaNaBandeja } = await import("@/lib/fluxo");
 type StatusCriativo = import("@/lib/fluxo").StatusCriativo;
 type TipoCriativo = import("@/lib/fluxo").TipoCriativo;
@@ -65,7 +66,7 @@ const LISTAS = {
 		"Falta de timing",
 		"Informação errada no briefing",
 	],
-	nicho: ["Educação", "Varejo", "Saúde", "Alimentação", "Serviços"],
+	nicho: ["Educação", "Varejo", "Indústria", "Saúde", "Alimentação", "Serviços"],
 } as const;
 await db
 	.insert(s.lista)
@@ -137,9 +138,10 @@ const C = (dados: NovoCliente) =>
 		.then((r) => r[0]);
 const esb = await C({
 	nome: "Educação Sul Brasil",
+	responsavelId: marcos.id,
 	razaoSocial: "Educação Sul Brasil Ltda.",
 	tipoDocumento: "cnpj",
-	documento: "12345678000190",
+	documento: "12345678000195",
 	nicho: "Educação",
 	tamanho: "Média",
 	instagram: "@educacaosulbrasil",
@@ -147,9 +149,10 @@ const esb = await C({
 });
 const serra = await C({
 	nome: "Móveis Serra",
+	responsavelId: marcos.id,
 	razaoSocial: "Móveis Serra Comércio Ltda.",
 	tipoDocumento: "cnpj",
-	documento: "23456789000101",
+	documento: "23456789000195",
 	nicho: "Varejo",
 	tamanho: "Pequena",
 	status: "bloqueado",
@@ -157,9 +160,10 @@ const serra = await C({
 });
 const vitta = await C({
 	nome: "Clínica Vitta",
+	responsavelId: debora.id,
 	razaoSocial: "Clínica Vitta Saúde Integrada Ltda.",
 	tipoDocumento: "cnpj",
-	documento: "34567890000112",
+	documento: "34567890000130",
 	nicho: "Saúde",
 	tamanho: "Pequena",
 	status: "inadimplente",
@@ -168,29 +172,33 @@ const vitta = await C({
 });
 const cafe = await C({
 	nome: "Café Aroma",
+	responsavelId: debora.id,
 	tipoDocumento: "cnpj",
-	documento: "45678901000123",
+	documento: "45678901000175",
 	nicho: "Alimentação",
-	tamanho: "Micro",
+	tamanho: "Microempresa",
 });
 const otica = await C({
 	nome: "Ótica Visão",
+	responsavelId: ursula.id,
 	tipoDocumento: "cnpj",
-	documento: "56789012000134",
+	documento: "56789012000100",
 	nicho: "Varejo",
-	tamanho: "Micro",
+	tamanho: "Microempresa",
 });
 const pilates = await C({
 	nome: "Studio Pilates Leve",
+	responsavelId: ursula.id,
 	tipoDocumento: "cpf",
 	documento: "12345678909",
 	nicho: "Saúde",
-	tamanho: "Micro",
+	tamanho: "Microempresa",
 });
 await C({
 	nome: "Construtora Horizonte",
+	responsavelId: marcos.id,
 	tipoDocumento: "cnpj",
-	documento: "67890123000145",
+	documento: "67890123000116",
 	nicho: "Serviços",
 	tamanho: "Média",
 	status: "arquivado",
@@ -245,7 +253,18 @@ const P = async (dados: NovoProjeto, membros: string[]) => {
 	return p;
 };
 const volta = await P(
-	{ clienteId: esb.id, nome: "Campanha de Volta às Aulas", inicio: dia(-9), prazo: dia(11), gestorId: marcos.id },
+	{
+		clienteId: esb.id,
+		nome: "Campanha de Volta às Aulas",
+		inicio: dia(-9),
+		prazo: dia(11),
+		gestorId: marcos.id,
+		briefing: {
+			objetivo: "Captar matrículas para o 1º semestre.",
+			publico: "Pais de alunos do ensino fundamental e médio da região metropolitana.",
+			entregaveis: "Reels, posts de feed, stories e anúncios.",
+		},
+	},
 	[marcos.id, carla.id, ursula.id],
 );
 const esbDez = await P(
@@ -277,8 +296,22 @@ await P(
 );
 
 await db.insert(s.projetoAcesso).values([
-	{ projetoId: volta.id, servico: "Instagram", login: "@educacaosulbrasil", url: "https://instagram.com" },
-	{ projetoId: volta.id, servico: "Meta Business", login: "[usuário ou e-mail]", url: "https://business.facebook.com" },
+	{
+		projetoId: volta.id,
+		servico: "Instagram",
+		login: "@educacaosulbrasil",
+		url: "https://instagram.com",
+		senhaCifrada: cifrar("senha-de-exemplo-1"),
+		criadoPor: marcos.id,
+	},
+	{
+		projetoId: volta.id,
+		servico: "Meta Business",
+		login: "[usuário ou e-mail]",
+		url: "https://business.facebook.com",
+		senhaCifrada: cifrar("senha-de-exemplo-2"),
+		criadoPor: marcos.id,
+	},
 ]);
 
 type NovaPauta = typeof s.pauta.$inferInsert;

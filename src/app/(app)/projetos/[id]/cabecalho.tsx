@@ -1,0 +1,76 @@
+"use client";
+
+import { Ellipsis } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+import { avisarComDesfazer } from "@/components/estados";
+import { type ProjetoEditavel, ProjetoModal } from "@/components/projetos/projeto-modal";
+import { Button } from "@/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import * as acoes from "../acoes";
+
+export function AcoesDoProjeto({
+	projeto,
+	excluido,
+	pessoas,
+}: {
+	projeto: ProjetoEditavel;
+	excluido: boolean;
+	pessoas: { id: string; nome: string }[];
+}) {
+	const router = useRouter();
+	const [editar, setEditar] = useState(false);
+
+	async function restaurar() {
+		const r = await acoes.restaurarProjeto(projeto.id);
+		if (!r.ok) return void toast.error(r.erro);
+		toast("Projeto restaurado");
+		router.refresh();
+	}
+
+	if (excluido)
+		return (
+			<Button variant="outline" onClick={restaurar}>
+				Restaurar projeto
+			</Button>
+		);
+
+	return (
+		<>
+			<DropdownMenu>
+				<DropdownMenuTrigger asChild>
+					<Button variant="outline" size="icon" aria-label="Mais ações do projeto">
+						<Ellipsis className="size-5" />
+					</Button>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end">
+					<DropdownMenuItem
+						titulo="Editar projeto"
+						descricao="Nome, datas, gestor e situação"
+						onSelect={() => setEditar(true)}
+					/>
+					<DropdownMenuItem
+						titulo="Excluir projeto"
+						descricao="Vai para a lixeira por 30 dias"
+						perigo
+						onSelect={async () => {
+							const r = await acoes.excluirProjeto(projeto.id);
+							if (!r.ok) return void toast.error(r.erro);
+							avisarComDesfazer(`Projeto "${projeto.nome}" excluído.`, restaurar);
+							router.push("/projetos");
+						}}
+					/>
+				</DropdownMenuContent>
+			</DropdownMenu>
+			{editar && (
+				<ProjetoModal aberto fechar={() => setEditar(false)} clientes={[]} pessoas={pessoas} projeto={projeto} />
+			)}
+		</>
+	);
+}

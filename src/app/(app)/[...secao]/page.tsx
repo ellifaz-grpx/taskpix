@@ -8,8 +8,6 @@ import { Button } from "@/components/ui/button";
 const EM_BREVE: Record<string, { nome: string; etapa: number }> = {
 	pautas: { nome: "Pautas e criativos", etapa: 3 },
 	criativos: { nome: "Criativos", etapa: 3 },
-	clientes: { nome: "Clientes", etapa: 2 },
-	projetos: { nome: "Projetos", etapa: 2 },
 	notificacoes: { nome: "Notificações", etapa: 5 },
 	busca: { nome: "Busca", etapa: 5 },
 	calendario: { nome: "Calendário", etapa: 6 },

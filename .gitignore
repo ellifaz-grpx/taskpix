@@ -21,3 +21,4 @@ next-env.d.ts
 
 # Cópia original do handoff (o conteúdo já está na raiz)
 girapix-handoff/
+.armazenamento

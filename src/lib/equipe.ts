@@ -1,3 +1,4 @@
+import { ErroDeRegra } from "@/lib/erros";
 import "server-only";
 import { and, asc, eq, gt, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
@@ -19,7 +20,7 @@ import { garantir, ROTULO_PERFIL } from "@/lib/permissoes";
 
 export type AtorEquipe = { membroId: string; perfil: Perfil; nome: string };
 
-export class ErroDeEquipe extends Error {
+export class ErroDeEquipe extends ErroDeRegra {
 	constructor(message: string) {
 		super(message);
 		this.name = "ErroDeEquipe";

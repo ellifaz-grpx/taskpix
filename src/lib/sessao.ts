@@ -56,3 +56,10 @@ export async function exigir(regra: Permissao | readonly Perfil[]): Promise<Memb
 	if (!ok) throw new ErroDePermissao();
 	return m;
 }
+
+/** Para Server Actions que só pedem uma sessão válida (a regra fina fica na função de domínio). */
+export async function exigirSessaoAcao(): Promise<MembroAtual> {
+	const m = await membroAtual();
+	if (!m) throw new ErroDePermissao("Sua sessão expirou. Entre de novo.");
+	return m;
+}

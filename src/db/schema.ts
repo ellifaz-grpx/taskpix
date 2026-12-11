@@ -174,6 +174,8 @@ export const cliente = pgTable(
 		instagram: text(),
 		linkedin: text(),
 		status: statusClienteEnum().notNull().default("ativo"),
+		/** Quem atende o cliente na agência (coluna Responsável). */
+		responsavelId: uuid().references(() => membro.id),
 		/** Só Direção vê. Usado no aviso de liberação. */
 		valorEmAberto: numeric({ precision: 12, scale: 2 }),
 		inadimplenteDesde: date(),
@@ -199,6 +201,7 @@ export const clienteContato = pgTable(
 		email: text(),
 		telefone: text(),
 		principal: boolean().notNull().default(false),
+		excluidoEm: quando(),
 	},
 	(t) => [index().on(t.clienteId)],
 );
@@ -247,6 +250,8 @@ export const projeto = pgTable(
 		prazo: date(),
 		status: statusProjetoEnum().notNull().default("ativo"),
 		gestorId: uuid().references(() => membro.id),
+		/** Aba Briefing do projeto. */
+		briefing: jsonb().$type<{ objetivo?: string; publico?: string; entregaveis?: string; aprendizados?: string }>(),
 		driveFolderId: text(),
 		excluidoEm: quando(),
 		excluidoPor: uuid().references(() => membro.id),
@@ -282,6 +287,8 @@ export const projetoAcesso = pgTable(
 		senhaCifrada: text(),
 		url: text(),
 		nota: text(),
+		criadoPor: uuid().references(() => membro.id),
+		excluidoEm: quando(),
 		criadoEm: criadoEm(),
 	},
 	(t) => [index().on(t.projetoId)],
@@ -429,9 +436,13 @@ export const arquivo = pgTable(
 		url: text(), // origem = drive | link
 		ordem: integer().notNull().default(0), // telas do carrossel, grade de conteúdo
 		enviadoPor: uuid().references(() => membro.id),
+		excluidoEm: quando(),
 		criadoEm: criadoEm(),
 	},
 	(t) => [
+		index().on(t.clienteId),
+		index().on(t.contratoId),
+		index().on(t.projetoId),
 		index().on(t.pautaId),
 		index().on(t.criativoId),
 		index().on(t.versaoId),

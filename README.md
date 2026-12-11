@@ -41,3 +41,20 @@ pnpm criar-direcao --nome "Nome Sobrenome" --email pessoa@girapix.com.br
 ## Produção (Coolify)
 
 O `Dockerfile` gera a imagem: ao subir (`iniciar.sh`), aplica as migrations pendentes, sobe o worker do pg-boss e inicia o Next na porta 3000. Variáveis de ambiente em `.env.example`. A primeira pessoa da Direção é criada com `node dist/criar-direcao.mjs --nome ... --email ...` no terminal do container.
+
+## Arquivos (Cloudflare R2)
+
+Contratos, documentos e peças ficam no bucket do R2 (variáveis `S3_*`). O navegador envia direto para o R2, então o bucket precisa desta regra de CORS (R2 → bucket → Settings → CORS Policy), trocando o domínio de produção:
+
+```json
+[
+	{
+		"AllowedOrigins": ["http://localhost:3000", "https://SEU-DOMINIO"],
+		"AllowedMethods": ["PUT", "GET"],
+		"AllowedHeaders": ["content-type"],
+		"MaxAgeSeconds": 3600
+	}
+]
+```
+
+Sem as variáveis `S3_*`, em desenvolvimento os arquivos vão para `.armazenamento/`.
