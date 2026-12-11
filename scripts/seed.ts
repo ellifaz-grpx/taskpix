@@ -87,11 +87,12 @@ await db.insert(s.horasEstimadas).values(
 );
 
 // ── Pessoas ────────────────────────────────────────────────────────────
+// A pessoa da Direção pode vir do .env (SEED_DIRECAO_*), para entrar com o próprio login no ambiente local.
 const debora = await criarConta({
-	nome: "Débora Girardi",
-	apelido: "Débora",
-	email: "debora@girapix.com.br",
-	senha: SENHA,
+	nome: process.env.SEED_DIRECAO_NOME || "Débora Girardi",
+	apelido: process.env.SEED_DIRECAO_NOME?.split(" ")[0] || "Débora",
+	email: process.env.SEED_DIRECAO_EMAIL || "debora@girapix.com.br",
+	senha: process.env.SEED_DIRECAO_SENHA || SENHA,
 	perfil: "direcao",
 });
 const marcos = await criarConta({
@@ -466,6 +467,7 @@ await db.insert(s.liberacao).values({
 	pedidoEm: momento(-1),
 });
 
-console.log("Seed pronto. Pessoas (senha girapix2026):");
+console.log("Seed pronto. Pessoas (senha girapix2026, menos a Direção vinda do .env):");
 for (const p of [debora, marcos, ursula, carla, bruno]) console.log(`  ${p.perfil.padEnd(11)} ${p.nome}`);
+console.log(`  Direção entra com ${process.env.SEED_DIRECAO_EMAIL || "debora@girapix.com.br"}`);
 await db.$client.end();
