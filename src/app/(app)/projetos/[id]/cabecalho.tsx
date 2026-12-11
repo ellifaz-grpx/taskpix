@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis } from "lucide-react";
+import { Ellipsis, Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -43,6 +43,16 @@ export function AcoesDoProjeto({
 
 	return (
 		<span className="flex items-center gap-1">
+			<Button
+				variant="outline"
+				size="icon"
+				aria-label={`Editar o projeto ${projeto.nome}`}
+				title="Editar projeto"
+				className="hover:bg-destaque-bg hover:text-destaque"
+				onClick={() => setEditar(true)}
+			>
+				<Pencil className="size-4" />
+			</Button>
 			<BotaoLixeira
 				className="size-10 justify-center border border-input bg-cartao"
 				rotulo={`Excluir o projeto ${projeto.nome}`}

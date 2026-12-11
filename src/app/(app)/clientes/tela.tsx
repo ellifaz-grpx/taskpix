@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -87,14 +87,13 @@ export function TelaClientes({
 		router.refresh();
 	}
 
-	const lixeira = (l: LinhaCliente, className?: string) =>
+	const lixeira = (l: LinhaCliente) =>
 		!podeExcluir ? null : l.excluidoEm ? (
-			<Button size="sm" variant="outline" className={className} onClick={() => restaurar(l)}>
+			<Button size="sm" variant="outline" onClick={() => restaurar(l)}>
 				Restaurar
 			</Button>
 		) : (
 			<BotaoLixeira
-				className={className}
 				rotulo={`Excluir ${l.nome}`}
 				titulo={`Excluir ${l.nome}?`}
 				descricao={
@@ -106,6 +105,23 @@ export function TelaClientes({
 				excluir={() => acoes.excluirCliente(l.id)}
 				restaurar={() => acoes.restaurarCliente(l.id)}
 			/>
+		);
+	const temAcoes = podeCriar || podeExcluir;
+	const botoes = (l: LinhaCliente, className?: string) =>
+		temAcoes && (
+			<span className={cn("flex shrink-0 items-center gap-0.5", className)}>
+				{podeCriar && !l.excluidoEm && (
+					<Link
+						href={`/clientes/${l.id}`}
+						aria-label={`Editar ${l.nome}`}
+						title={`Editar ${l.nome}`}
+						className="inline-flex items-center rounded-lg p-2 text-suave hover:bg-destaque-bg hover:text-destaque"
+					>
+						<Pencil className="size-4" />
+					</Link>
+				)}
+				{lixeira(l)}
+			</span>
 		);
 	const titulo = `${plural(visiveis.length, "cliente", "clientes")}${NOME_FILTRO[filtro] ? ` ${NOME_FILTRO[filtro]}` : ""}`;
 
@@ -213,7 +229,7 @@ export function TelaClientes({
 						<div
 							className={cn(
 								"grid grid-cols-[minmax(0,1fr)_130px_110px_100px_150px_120px_170px] gap-3.5 px-3.5 py-2 text-suave text-xs",
-								podeExcluir && "pr-24",
+								temAcoes && "pr-24",
 							)}
 						>
 							<span>Cliente</span>
@@ -232,7 +248,7 @@ export function TelaClientes({
 										href={`/clientes/${l.id}`}
 										className={cn(
 											"grid grid-cols-[minmax(0,1fr)_130px_110px_100px_150px_120px_170px] items-center gap-3.5 rounded-xl border border-[#F0EFEC] px-3.5 py-3 text-sm hover:bg-fundo",
-											podeExcluir && "pr-24",
+											temAcoes && "pr-24",
 											(l.status === "arquivado" || l.excluidoEm) && "opacity-60",
 										)}
 									>
@@ -282,7 +298,7 @@ export function TelaClientes({
 											{l.contato?.cargo && <span className="truncate text-suave text-xs">{l.contato.cargo}</span>}
 										</span>
 									</Link>
-									{lixeira(l, "absolute top-1/2 right-3 -translate-y-1/2")}
+									{botoes(l, "absolute top-1/2 right-3 -translate-y-1/2")}
 								</div>
 							);
 						})}
@@ -316,7 +332,7 @@ export function TelaClientes({
 										)}
 									</span>
 								</Link>
-								{lixeira(l)}
+								{botoes(l, "pr-2")}
 							</li>
 						);
 					})}

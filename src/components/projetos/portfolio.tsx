@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +19,8 @@ import { ProjetoModal } from "./projeto-modal";
 export type LinhaPortfolio = {
 	id: string;
 	nome: string;
+	descricao: string | null;
+	gestorId: string | null;
 	cliente: { id: string; nome: string; status: StatusCliente };
 	status: "ativo" | "pausado" | "concluido";
 	inicio: string | null;
@@ -92,6 +95,7 @@ export function Portfolio({
 	const [mostrarConcluidos, setMostrarConcluidos] = useState(false);
 	const [vista, setVista] = useState<"tabela" | "linha">("tabela");
 	const [novo, setNovo] = useState(novoAberto);
+	const [editando, setEditando] = useState<LinhaPortfolio | null>(null);
 	const hoje = isoDoDia(new Date());
 
 	const ativos = linhas.filter((p) => !concluido(p));
@@ -123,21 +127,31 @@ export function Portfolio({
 		router.refresh();
 	}
 
-	const lixeira = (p: LinhaPortfolio, className?: string) =>
+	const botoes = (p: LinhaPortfolio, className?: string) =>
 		p.excluidoEm ? (
 			<Button size="sm" variant="outline" className={className} onClick={() => restaurar(p)}>
 				Restaurar
 			</Button>
 		) : (
-			<BotaoLixeira
-				className={className}
-				rotulo={`Excluir ${p.nome}`}
-				titulo={`Excluir o projeto ${p.nome}?`}
-				descricao="O projeto e as pautas dele vão para a lixeira. Dá para restaurar por 30 dias."
-				aviso={`Projeto "${p.nome}" foi para a lixeira.`}
-				excluir={() => acoes.excluirProjeto(p.id)}
-				restaurar={() => acoes.restaurarProjeto(p.id)}
-			/>
+			<span className={cn("flex shrink-0 items-center gap-0.5", className)}>
+				<button
+					type="button"
+					aria-label={`Editar ${p.nome}`}
+					title={`Editar ${p.nome}`}
+					onClick={() => setEditando(p)}
+					className="inline-flex items-center rounded-lg p-2 text-suave hover:bg-destaque-bg hover:text-destaque"
+				>
+					<Pencil className="size-4" />
+				</button>
+				<BotaoLixeira
+					rotulo={`Excluir ${p.nome}`}
+					titulo={`Excluir o projeto ${p.nome}?`}
+					descricao="O projeto e as pautas dele vão para a lixeira. Dá para restaurar por 30 dias."
+					aviso={`Projeto "${p.nome}" foi para a lixeira.`}
+					excluir={() => acoes.excluirProjeto(p.id)}
+					restaurar={() => acoes.restaurarProjeto(p.id)}
+				/>
+			</span>
 		);
 
 	return (
@@ -265,7 +279,7 @@ export function Portfolio({
 						linhas={visiveis}
 						hoje={hoje}
 						abrir={(id) => router.push(`/projetos/${id}`)}
-						acao={podeCriar ? lixeira : undefined}
+						acao={podeCriar ? botoes : undefined}
 					/>
 				) : (
 					<LinhaDoTempo linhas={visiveis} hoje={hoje} abrir={(id) => router.push(`/projetos/${id}`)} />
@@ -279,6 +293,24 @@ export function Portfolio({
 					clientes={clientes}
 					pessoas={pessoas}
 					clienteFixo={clienteFixo?.id}
+				/>
+			)}
+			{editando && (
+				<ProjetoModal
+					aberto
+					fechar={() => setEditando(null)}
+					clientes={clientes}
+					pessoas={pessoas}
+					projeto={{
+						id: editando.id,
+						clienteId: editando.cliente.id,
+						nome: editando.nome,
+						descricao: editando.descricao ?? "",
+						inicio: editando.inicio ?? "",
+						prazo: editando.prazo ?? "",
+						gestorId: editando.gestorId ?? "",
+						status: editando.status,
+					}}
 				/>
 			)}
 		</div>

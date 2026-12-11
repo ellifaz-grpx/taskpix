@@ -453,6 +453,8 @@ export async function historicoDeRevelacoes(ator: AtorRegra, projetoId: string) 
 export type LinhaProjeto = {
 	id: string;
 	nome: string;
+	descricao: string | null;
+	gestorId: string | null;
 	cliente: { id: string; nome: string; status: StatusCliente; logoUrl: string | null };
 	status: "ativo" | "pausado" | "concluido";
 	inicio: string | null;
@@ -469,6 +471,8 @@ export async function listarProjetos(
 		.select({
 			id: projeto.id,
 			nome: projeto.nome,
+			descricao: projeto.descricao,
+			gestorId: projeto.gestorId,
 			status: projeto.status,
 			inicio: projeto.inicio,
 			prazo: projeto.prazo,
@@ -510,6 +514,8 @@ export async function listarProjetos(
 	return ps.map((p) => ({
 		id: p.id,
 		nome: p.nome,
+		descricao: p.descricao,
+		gestorId: p.gestorId,
 		status: p.status,
 		inicio: p.inicio,
 		prazo: p.prazo,

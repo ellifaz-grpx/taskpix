@@ -38,6 +38,8 @@ export async function PaginaPortfolio({
 	const paraLinha = (p: (typeof projetos)[number]): LinhaPortfolio => ({
 		id: p.id,
 		nome: p.nome,
+		descricao: p.descricao,
+		gestorId: p.gestorId,
 		cliente: { id: p.cliente.id, nome: p.cliente.nome, status: p.cliente.status },
 		status: p.status,
 		inicio: p.inicio,
