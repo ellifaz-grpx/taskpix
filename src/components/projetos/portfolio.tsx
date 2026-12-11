@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
+import * as acoes from "@/app/(app)/projetos/acoes";
 import { COR_PONTO_SAUDE, EtiquetaStatus, Iniciais, SeloSaude } from "@/components/clientes/visual";
+import { BotaoLixeira } from "@/components/estados";
 import { Button } from "@/components/ui/button";
 import { SelectFiltro } from "@/components/ui/campos";
 import type { StatusCliente } from "@/lib/fluxo";
@@ -26,9 +29,10 @@ export type LinhaPortfolio = {
 	total: number;
 	entregues: number;
 	equipe: string[];
+	excluidoEm: string | null;
 };
 
-type Filtro = "ativos" | Saude;
+type Filtro = "ativos" | Saude | "excluidos";
 
 const BLOCOS: { id: Filtro; nome: string; cor: string }[] = [
 	{ id: "ativos", nome: "Projetos ativos", cor: "text-texto" },
@@ -43,6 +47,7 @@ const NOME_FILTRO: Record<Filtro, string> = {
 	atencao: "em atenção",
 	no_prazo: "no prazo",
 	concluido: "concluídos",
+	excluidos: "na lixeira",
 };
 
 const concluido = (p: LinhaPortfolio) => p.status === "concluido" || p.saude === "concluido";
@@ -59,6 +64,7 @@ function entrega(p: LinhaPortfolio, hoje: string) {
 
 export function Portfolio({
 	linhas,
+	excluidos,
 	cabecalho,
 	clienteFixo,
 	indicadores,
@@ -69,6 +75,7 @@ export function Portfolio({
 	pessoas,
 }: {
 	linhas: LinhaPortfolio[];
+	excluidos: LinhaPortfolio[];
 	cabecalho: React.ReactNode;
 	clienteFixo?: { id: string; status: StatusCliente };
 	indicadores: { pontualidade: number | null; refacao: number | null };
@@ -89,10 +96,12 @@ export function Portfolio({
 
 	const ativos = linhas.filter((p) => !concluido(p));
 	const q = busca.trim().toLowerCase();
-	const visiveis = linhas
+	const visiveis = (filtro === "excluidos" ? excluidos : linhas)
 		.filter((p) => {
 			const s = saudeDe(p);
-			if (filtro === "ativos") {
+			if (filtro === "excluidos") {
+				// tudo o que está na lixeira
+			} else if (filtro === "ativos") {
 				if (s === "concluido" && !mostrarConcluidos) return false;
 			} else if (filtro === "concluido") {
 				if (s !== "concluido") return false;
@@ -106,6 +115,30 @@ export function Portfolio({
 		a[1].localeCompare(b[1], "pt-BR"),
 	);
 	const podeNovo = podeCriar && clienteFixo?.status !== "arquivado";
+
+	async function restaurar(p: LinhaPortfolio) {
+		const r = await acoes.restaurarProjeto(p.id);
+		if (!r.ok) return void toast.error(r.erro);
+		toast(`Projeto "${p.nome}" restaurado`);
+		router.refresh();
+	}
+
+	const lixeira = (p: LinhaPortfolio, className?: string) =>
+		p.excluidoEm ? (
+			<Button size="sm" variant="outline" className={className} onClick={() => restaurar(p)}>
+				Restaurar
+			</Button>
+		) : (
+			<BotaoLixeira
+				className={className}
+				rotulo={`Excluir ${p.nome}`}
+				titulo={`Excluir o projeto ${p.nome}?`}
+				descricao="O projeto e as pautas dele vão para a lixeira. Dá para restaurar por 30 dias."
+				aviso={`Projeto "${p.nome}" foi para a lixeira.`}
+				excluir={() => acoes.excluirProjeto(p.id)}
+				restaurar={() => acoes.restaurarProjeto(p.id)}
+			/>
+		);
 
 	return (
 		<div className="mx-auto flex max-w-[1240px] flex-col gap-5">
@@ -178,6 +211,7 @@ export function Portfolio({
 						<option value="atencao">Em atenção</option>
 						<option value="no_prazo">No prazo</option>
 						<option value="concluido">Concluídos</option>
+						{podeCriar && <option value="excluidos">Na lixeira ({excluidos.length})</option>}
 					</SelectFiltro>
 					{!clienteFixo && (
 						<SelectFiltro rotulo="Cliente" value={cliente} onChange={(e) => setCliente(e.target.value)}>
@@ -227,7 +261,12 @@ export function Portfolio({
 						{linhas.length === 0 ? "Nenhum projeto ainda." : "Nenhum projeto com esses filtros."}
 					</p>
 				) : vista === "tabela" ? (
-					<Tabela linhas={visiveis} hoje={hoje} abrir={(id) => router.push(`/projetos/${id}`)} />
+					<Tabela
+						linhas={visiveis}
+						hoje={hoje}
+						abrir={(id) => router.push(`/projetos/${id}`)}
+						acao={podeCriar ? lixeira : undefined}
+					/>
 				) : (
 					<LinhaDoTempo linhas={visiveis} hoje={hoje} abrir={(id) => router.push(`/projetos/${id}`)} />
 				)}
@@ -284,13 +323,23 @@ function Indicador({
 
 const pct = (p: LinhaPortfolio) => (p.total ? Math.round((p.entregues / p.total) * 100) : 0);
 
-function Tabela({ linhas, hoje, abrir }: { linhas: LinhaPortfolio[]; hoje: string; abrir: (id: string) => void }) {
+function Tabela({
+	linhas,
+	hoje,
+	abrir,
+	acao,
+}: {
+	linhas: LinhaPortfolio[];
+	hoje: string;
+	abrir: (id: string) => void;
+	acao?: (p: LinhaPortfolio, className?: string) => React.ReactNode;
+}) {
 	const colunas = "grid-cols-[minmax(0,1fr)_110px_160px_100px_80px_130px_100px]";
 	return (
 		<>
 			<div className="hidden overflow-x-auto px-5 pt-3 pb-5 lg:block">
 				<div className="flex min-w-[1000px] flex-col gap-1">
-					<div className={cn("grid gap-3.5 px-3.5 py-2 text-suave text-xs", colunas)}>
+					<div className={cn("grid gap-3.5 px-3.5 py-2 text-suave text-xs", colunas, acao && "pr-24")}>
 						<span>Projeto · Cliente</span>
 						<span>Saúde ↓</span>
 						<span>Progresso</span>
@@ -302,53 +351,57 @@ function Tabela({ linhas, hoje, abrir }: { linhas: LinhaPortfolio[]; hoje: strin
 					{linhas.map((p) => {
 						const e = entrega(p, hoje);
 						return (
-							<Link
-								key={p.id}
-								href={`/projetos/${p.id}`}
-								onClick={(ev) => {
-									ev.preventDefault();
-									abrir(p.id);
-								}}
-								className={cn(
-									"grid items-center gap-3.5 rounded-xl border border-[#F0EFEC] px-3.5 py-3 text-left text-sm hover:bg-fundo",
-									colunas,
-								)}
-							>
-								<span className="flex min-w-0 flex-col gap-0.5">
-									<span className="truncate font-semibold">{p.nome}</span>
-									<span className="truncate text-suave text-xs">
-										{p.cliente.nome}
-										{p.cliente.status !== "ativo" && (
-											<EtiquetaStatus status={p.cliente.status} className="mx-1.5 px-2 py-0 text-[11px]" />
-										)}
-										{" · "}
-										{p.motivo}
+							<div key={p.id} className="relative">
+								<Link
+									href={`/projetos/${p.id}`}
+									onClick={(ev) => {
+										ev.preventDefault();
+										abrir(p.id);
+									}}
+									className={cn(
+										"grid items-center gap-3.5 rounded-xl border border-[#F0EFEC] px-3.5 py-3 text-left text-sm hover:bg-fundo",
+										colunas,
+										acao && "pr-24",
+										p.excluidoEm && "opacity-60",
+									)}
+								>
+									<span className="flex min-w-0 flex-col gap-0.5">
+										<span className="truncate font-semibold">{p.nome}</span>
+										<span className="truncate text-suave text-xs">
+											{p.cliente.nome}
+											{p.cliente.status !== "ativo" && (
+												<EtiquetaStatus status={p.cliente.status} className="mx-1.5 px-2 py-0 text-[11px]" />
+											)}
+											{" · "}
+											{p.motivo}
+										</span>
 									</span>
-								</span>
-								<span className="flex items-center gap-1.5 font-semibold text-xs">
-									<span className={cn("size-2 rounded-full", COR_PONTO_SAUDE[saudeDe(p)])} aria-hidden />
-									<SeloSaude saude={saudeDe(p)} className="bg-transparent px-0" />
-								</span>
-								<span className="flex flex-col gap-1">
-									<span className="h-1.5 overflow-hidden rounded-full bg-secondary">
-										<span className="block h-full rounded-full bg-destaque" style={{ width: `${pct(p)}%` }} />
+									<span className="flex items-center gap-1.5 font-semibold text-xs">
+										<span className={cn("size-2 rounded-full", COR_PONTO_SAUDE[saudeDe(p)])} aria-hidden />
+										<SeloSaude saude={saudeDe(p)} className="bg-transparent px-0" />
 									</span>
-									<span className="text-suave text-xs">
-										{p.entregues} de {plural(p.total, "pauta", "pautas")}
+									<span className="flex flex-col gap-1">
+										<span className="h-1.5 overflow-hidden rounded-full bg-secondary">
+											<span className="block h-full rounded-full bg-destaque" style={{ width: `${pct(p)}%` }} />
+										</span>
+										<span className="text-suave text-xs">
+											{p.entregues} de {plural(p.total, "pauta", "pautas")}
+										</span>
 									</span>
-								</span>
-								<span className="tabular-nums">{p.pontualidade === null ? "—" : `${p.pontualidade}%`}</span>
-								<span className="tabular-nums">{p.refacao === null ? "—" : `${p.refacao}%`}</span>
-								<span className="flex flex-col gap-0.5">
-									<span className="tabular-nums">{p.prazo ? dataCurta(deIso(p.prazo)) : "—"}</span>
-									{e && <span className={cn("text-xs", e.cor)}>{e.texto}</span>}
-								</span>
-								<span className="flex -space-x-1.5">
-									{p.equipe.slice(0, 4).map((n) => (
-										<Iniciais key={n} nome={n} className="ring-2 ring-cartao" />
-									))}
-								</span>
-							</Link>
+									<span className="tabular-nums">{p.pontualidade === null ? "—" : `${p.pontualidade}%`}</span>
+									<span className="tabular-nums">{p.refacao === null ? "—" : `${p.refacao}%`}</span>
+									<span className="flex flex-col gap-0.5">
+										<span className="tabular-nums">{p.prazo ? dataCurta(deIso(p.prazo)) : "—"}</span>
+										{e && <span className={cn("text-xs", e.cor)}>{e.texto}</span>}
+									</span>
+									<span className="flex -space-x-1.5">
+										{p.equipe.slice(0, 4).map((n) => (
+											<Iniciais key={n} nome={n} className="ring-2 ring-cartao" />
+										))}
+									</span>
+								</Link>
+								{acao?.(p, "absolute top-1/2 right-3 -translate-y-1/2")}
+							</div>
 						);
 					})}
 				</div>
@@ -357,8 +410,11 @@ function Tabela({ linhas, hoje, abrir }: { linhas: LinhaPortfolio[]; hoje: strin
 				{linhas.map((p) => {
 					const e = entrega(p, hoje);
 					return (
-						<li key={p.id}>
-							<Link href={`/projetos/${p.id}`} className="flex flex-col gap-1.5 px-4 py-3.5">
+						<li key={p.id} className="flex items-center pr-3">
+							<Link
+								href={`/projetos/${p.id}`}
+								className={cn("flex min-w-0 flex-1 flex-col gap-1.5 px-4 py-3.5", p.excluidoEm && "opacity-60")}
+							>
 								<span className="flex items-start justify-between gap-3">
 									<span className="flex min-w-0 flex-col">
 										<span className="truncate font-semibold text-[15px]">{p.nome}</span>
@@ -379,6 +435,7 @@ function Tabela({ linhas, hoje, abrir }: { linhas: LinhaPortfolio[]; hoje: strin
 									)}
 								</span>
 							</Link>
+							{acao?.(p)}
 						</li>
 					);
 				})}

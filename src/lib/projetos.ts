@@ -186,8 +186,12 @@ export async function salvarProjeto(ator: AtorRegra, projetoId: string | null, d
 	const r = Projeto.safeParse(dados);
 	if (!r.success) throw new ErroDeRegra(primeiraMensagem(r.error));
 	const { status, ...v } = r.data;
-	const [c] = await db.select({ status: cliente.status }).from(cliente).where(eq(cliente.id, v.clienteId));
+	const [c] = await db
+		.select({ status: cliente.status, excluidoEm: cliente.excluidoEm })
+		.from(cliente)
+		.where(eq(cliente.id, v.clienteId));
 	if (!c) throw new ErroDeRegra("Cliente não encontrado.");
+	if (c.excluidoEm) throw new ErroDeRegra("Este cliente está na lixeira. Restaure o cliente antes.");
 	if (projetoId) {
 		const atual = await projetoComCliente(projetoId);
 		exigirNaoArquivado(atual.statusCliente);
@@ -263,6 +267,14 @@ export async function excluirProjeto(ator: AtorRegra, projetoId: string) {
 
 export async function restaurarProjeto(ator: AtorRegra, projetoId: string) {
 	garantir(ator, "cadastro.criar", "Só Direção e Gestores restauram projetos.");
+	const [c] = await db
+		.select({ excluidoEm: cliente.excluidoEm })
+		.from(projeto)
+		.innerJoin(cliente, eq(cliente.id, projeto.clienteId))
+		.where(eq(projeto.id, projetoId));
+	if (!c) throw new ErroDeRegra("Projeto não encontrado.");
+	if (c.excluidoEm)
+		throw new ErroDeRegra("O cliente deste projeto está na lixeira. Restaure o cliente, e o projeto volta junto.");
 	await db.update(projeto).set({ excluidoEm: null, excluidoPor: null }).where(eq(projeto.id, projetoId));
 }
 
@@ -472,6 +484,8 @@ export async function listarProjetos(
 			and(
 				filtro.excluidos ? isNotNull(projeto.excluidoEm) : isNull(projeto.excluidoEm),
 				filtro.clienteId ? eq(projeto.clienteId, filtro.clienteId) : ne(cliente.status, "arquivado"),
+				// Projetos de cliente na lixeira voltam junto com o cliente: não aparecem soltos.
+				filtro.clienteId ? undefined : isNull(cliente.excluidoEm),
 			),
 		)
 		.orderBy(asc(projeto.prazo));
@@ -525,7 +539,13 @@ export async function projetoCompleto(ator: AtorRegra, projetoId: string) {
 	const [p] = await db
 		.select({
 			projeto,
-			cliente: { id: cliente.id, nome: cliente.nome, status: cliente.status, logoUrl: cliente.logoUrl },
+			cliente: {
+				id: cliente.id,
+				nome: cliente.nome,
+				status: cliente.status,
+				logoUrl: cliente.logoUrl,
+				excluidoEm: cliente.excluidoEm,
+			},
 		})
 		.from(projeto)
 		.innerJoin(cliente, eq(cliente.id, projeto.clienteId))

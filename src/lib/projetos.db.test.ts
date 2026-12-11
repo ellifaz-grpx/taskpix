@@ -183,6 +183,31 @@ describe("lixeira", () => {
 	});
 });
 
+describe("lixeira de clientes", () => {
+	it("só a Direção exclui; projetos vão junto e voltam junto, menos o que já estava na lixeira", async () => {
+		const c = await novoCliente();
+		const p1 = await novoProjeto(c);
+		const p2 = await novoProjeto(c);
+		await projetos.excluirProjeto(gestor, p2); // já estava na lixeira antes
+		await expect(clientes.excluirCliente(gestor, c)).rejects.toThrow("Só a Direção");
+		await clientes.excluirCliente(direcao, c);
+
+		const lista = await clientes.listarClientes(direcao);
+		expect(lista.find((x) => x.id === c)?.excluidoEm).not.toBeNull();
+		expect((await projetos.listarProjetos()).some((x) => x.id === p1)).toBe(false);
+		expect((await projetos.listarProjetos({ excluidos: true })).some((x) => x.id === p1)).toBe(false);
+		expect((await clientes.clientesParaSelecao()).some((x) => x.id === c)).toBe(false);
+		await expect(projetos.salvarProjeto(gestor, null, { clienteId: c, nome: "Outro" })).rejects.toThrow("lixeira");
+		await expect(projetos.restaurarProjeto(gestor, p1)).rejects.toThrow("Restaure o cliente");
+
+		await clientes.restaurarCliente(direcao, c);
+		const ativos = (await projetos.listarProjetos()).map((x) => x.id);
+		expect(ativos).toContain(p1);
+		expect(ativos).not.toContain(p2);
+		expect((await projetos.listarProjetos({ excluidos: true })).map((x) => x.id)).toContain(p2);
+	});
+});
+
 describe("senhas e acessos", () => {
 	it("cifra, revela com registro e só mostra para quem pode", async () => {
 		const p = await novoProjeto(await novoCliente());

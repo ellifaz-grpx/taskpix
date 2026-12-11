@@ -176,6 +176,50 @@ export async function salvarContrato(ator: AtorRegra, clienteId: string, dados: 
 	return novo;
 }
 
+// ── Lixeira ────────────────────────────────────────────────────────────
+
+/** Manda o cliente e os projetos dele para a lixeira (30 dias). Os projetos levam o mesmo horário, para voltarem juntos. */
+export async function excluirCliente(ator: AtorRegra, clienteId: string) {
+	garantir(ator, "cliente.excluir", "Só a Direção exclui clientes.");
+	const agora = new Date();
+	await db.transaction(async (tx) => {
+		const [c] = await tx
+			.update(cliente)
+			.set({ excluidoEm: agora, excluidoPor: ator.membroId })
+			.where(and(eq(cliente.id, clienteId), isNull(cliente.excluidoEm)))
+			.returning({ id: cliente.id });
+		if (!c) throw new ErroDeRegra("Cliente não encontrado ou já está na lixeira.");
+		await tx
+			.update(projeto)
+			.set({ excluidoEm: agora, excluidoPor: ator.membroId })
+			.where(and(eq(projeto.clienteId, clienteId), isNull(projeto.excluidoEm)));
+		await tx
+			.insert(auditoria)
+			.values({ membroId: ator.membroId, entidade: "cliente", entidadeId: clienteId, acao: "excluir" });
+	});
+}
+
+/** Tira da lixeira o cliente e os projetos que foram junto com ele. */
+export async function restaurarCliente(ator: AtorRegra, clienteId: string) {
+	garantir(ator, "cliente.excluir", "Só a Direção restaura clientes.");
+	await db.transaction(async (tx) => {
+		const [c] = await tx
+			.select({ excluidoEm: cliente.excluidoEm })
+			.from(cliente)
+			.where(eq(cliente.id, clienteId))
+			.for("update");
+		if (!c?.excluidoEm) throw new ErroDeRegra("Este cliente não está na lixeira.");
+		await tx
+			.update(projeto)
+			.set({ excluidoEm: null, excluidoPor: null })
+			.where(and(eq(projeto.clienteId, clienteId), eq(projeto.excluidoEm, c.excluidoEm)));
+		await tx.update(cliente).set({ excluidoEm: null, excluidoPor: null }).where(eq(cliente.id, clienteId));
+		await tx
+			.insert(auditoria)
+			.values({ membroId: ator.membroId, entidade: "cliente", entidadeId: clienteId, acao: "restaurar" });
+	});
+}
+
 // ── Leitura ────────────────────────────────────────────────────────────
 
 export type LinhaCliente = {
@@ -194,6 +238,8 @@ export type LinhaCliente = {
 	responsavel: string | null;
 	contato: { nome: string; cargo: string | null } | null;
 	busca: string;
+	/** Na lixeira desde (ISO). */
+	excluidoEm: string | null;
 };
 
 /** Contrato vigente = o de término mais distante. */
@@ -222,6 +268,7 @@ export async function listarClientes(ator: AtorRegra): Promise<LinhaCliente[]> {
 				status: cliente.status,
 				documento: cliente.documento,
 				razaoSocial: cliente.razaoSocial,
+				excluidoEm: cliente.excluidoEm,
 				responsavel: membro.nome,
 				apelido: membro.apelido,
 			})
@@ -265,10 +312,11 @@ export async function listarClientes(ator: AtorRegra): Promise<LinhaCliente[]> {
 						),
 				contratoFim: k?.fim ?? null,
 				diasParaVencer: dias,
-				vencendo: !arquivado && dias !== null && dias >= 0 && dias <= DIAS_AVISO_CONTRATO,
+				vencendo: !arquivado && !c.excluidoEm && dias !== null && dias >= 0 && dias <= DIAS_AVISO_CONTRATO,
 				responsavel: c.apelido || c.responsavel,
 				contato: ct[0] ? { nome: ct[0].nome, cargo: ct[0].cargo } : null,
 				busca: [c.nome, c.razaoSocial, c.documento, ...ct.map((x) => x.nome)].filter(Boolean).join(" ").toLowerCase(),
+				excluidoEm: c.excluidoEm?.toISOString() ?? null,
 			};
 		})
 		.sort((a, b) => ORDEM_STATUS[a.status] - ORDEM_STATUS[b.status] || a.nome.localeCompare(b.nome, "pt-BR"));
@@ -296,7 +344,7 @@ export async function clientesParaSelecao() {
 	return db
 		.select({ id: cliente.id, nome: cliente.nome, status: cliente.status })
 		.from(cliente)
-		.where(ne(cliente.status, "arquivado"))
+		.where(and(ne(cliente.status, "arquivado"), isNull(cliente.excluidoEm)))
 		.orderBy(asc(cliente.nome));
 }
 

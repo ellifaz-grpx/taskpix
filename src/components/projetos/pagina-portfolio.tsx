@@ -22,8 +22,11 @@ export async function PaginaPortfolio({
 	cliente?: { id: string; status: StatusCliente };
 	novoAberto: boolean;
 }) {
-	const [projetos, clientes, pessoas, config] = await Promise.all([
+	const [projetos, excluidos, clientes, pessoas, config] = await Promise.all([
 		listarProjetos({ clienteId: cliente?.id }),
+		pode(eu.perfil, "cadastro.criar")
+			? listarProjetos({ clienteId: cliente?.id, excluidos: true })
+			: Promise.resolve([]),
 		clientesParaSelecao(),
 		pessoasAtivas(),
 		db
@@ -32,7 +35,7 @@ export async function PaginaPortfolio({
 			.where(inArray(configuracao.chave, ["meta.pontualidade", "meta.refacao"])),
 	]);
 	const meta = (k: string, p: number) => Number(config.find((c) => c.chave === k)?.valor ?? p);
-	const linhas: LinhaPortfolio[] = projetos.map((p) => ({
+	const paraLinha = (p: (typeof projetos)[number]): LinhaPortfolio => ({
 		id: p.id,
 		nome: p.nome,
 		cliente: { id: p.cliente.id, nome: p.cliente.nome, status: p.cliente.status },
@@ -46,11 +49,14 @@ export async function PaginaPortfolio({
 		total: p.saude.pautasTotal,
 		entregues: p.saude.pautasEntregues,
 		equipe: p.equipe.map((e) => e.nome),
-	}));
+		excluidoEm: p.excluidoEm?.toISOString() ?? null,
+	});
+	const linhas = projetos.map(paraLinha);
 	const ind = somarIndicadores(projetos.map((p) => p.saude));
 	return (
 		<Portfolio
 			linhas={linhas}
+			excluidos={excluidos.map(paraLinha)}
 			cabecalho={cabecalho}
 			clienteFixo={cliente}
 			indicadores={{ pontualidade: ind.pontualidade, refacao: ind.refacao }}

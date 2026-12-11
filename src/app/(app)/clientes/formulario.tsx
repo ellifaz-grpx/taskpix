@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { enviarParaUrl, tamanhoLegivel } from "@/components/arquivos/enviar";
 import { reduzirImagem } from "@/components/arquivos/imagem";
 import { EtiquetaStatus, Iniciais, LogoCliente, TextoSaude } from "@/components/clientes/visual";
+import { BotaoLixeira } from "@/components/estados";
 import { Button } from "@/components/ui/button";
 import { Campo, Select, Textarea } from "@/components/ui/campos";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -59,6 +60,7 @@ export type ClienteInicial = {
 	logoUrl: string | null;
 	capaUrl: string | null;
 	status: StatusCliente;
+	excluidoEm: string | null;
 	contatos: Contato[];
 	contratos: { id: string; inicio: string; fim: string }[];
 	arquivosContrato: { id: string; nome: string; categoria: string; tamanhoBytes: number | null; criadoEm: string }[];
@@ -133,9 +135,11 @@ export function FormularioCliente({
 	pessoas,
 	ehDirecao,
 	podeEditar,
+	podeExcluir = false,
 	projetos,
 }: {
 	inicial: ClienteInicial | null;
+	podeExcluir?: boolean;
 	nichos: string[];
 	pessoas: { id: string; nome: string }[];
 	ehDirecao: boolean;
@@ -274,9 +278,26 @@ export function FormularioCliente({
 						</Link>{" "}
 						· {inicial ? inicial.nome : "Novo cliente"}
 					</nav>
-					<Link href="/clientes" aria-label="Fechar" className="rounded-lg p-1.5 text-suave hover:bg-secondary">
-						<X className="size-5" />
-					</Link>
+					<span className="flex items-center gap-1">
+						{inicial && podeExcluir && !inicial.excluidoEm && (
+							<BotaoLixeira
+								rotulo={`Excluir ${inicial.nome}`}
+								titulo={`Excluir ${inicial.nome}?`}
+								descricao={
+									projetos.length
+										? `O cliente e ${plural(projetos.length, "projeto", "projetos")} dele vão para a lixeira. Dá para restaurar por 30 dias.`
+										: "O cliente vai para a lixeira. Dá para restaurar por 30 dias."
+								}
+								aviso={`${inicial.nome} foi para a lixeira.`}
+								excluir={() => acoes.excluirCliente(inicial.id)}
+								restaurar={() => acoes.restaurarCliente(inicial.id)}
+								depois="/clientes"
+							/>
+						)}
+						<Link href="/clientes" aria-label="Fechar" className="rounded-lg p-1.5 text-suave hover:bg-secondary">
+							<X className="size-5" />
+						</Link>
+					</span>
 				</div>
 				<h1 className="font-bold text-2xl tracking-tight lg:text-[32px]">{titulo}</h1>
 				{!inicial && (
@@ -285,6 +306,33 @@ export function FormularioCliente({
 					</p>
 				)}
 			</div>
+
+			{inicial?.excluidoEm && (
+				<div
+					role="status"
+					className="flex flex-wrap items-center gap-3 rounded-[14px] border border-borda-forte bg-secondary px-4 py-3 text-sm text-texto-2"
+				>
+					<span className="flex-1">
+						<strong className="font-semibold">Cliente na lixeira.</strong> Os projetos dele foram junto. Depois de 30
+						dias, tudo é apagado de vez.
+					</span>
+					{podeExcluir && (
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={async () => {
+								const r = await acoes.restaurarCliente(inicial.id);
+								if (!r.ok) return void toast.error(r.erro);
+								toast("Cliente restaurado");
+								router.refresh();
+							}}
+						>
+							Restaurar
+						</Button>
+					)}
+				</div>
+			)}
 
 			{erro && (
 				<p role="alert" className="rounded-xl border border-erro-borda bg-erro-bg px-4 py-3 text-erro text-sm">

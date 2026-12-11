@@ -15,6 +15,7 @@ export default async function Clientes({ searchParams }: PageProps<"/clientes">)
 			linhas={linhas}
 			nichos={[...new Set([...listaNichos, ...linhas.flatMap((l) => (l.nicho ? [l.nicho] : []))])]}
 			podeCriar={pode(eu.perfil, "cadastro.criar")}
+			podeExcluir={pode(eu.perfil, "cliente.excluir")}
 			veContratos={pode(eu.perfil, "contrato.ver_editar")}
 			filtroInicial={typeof status === "string" ? status : "todos"}
 		/>

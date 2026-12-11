@@ -179,6 +179,9 @@ export const cliente = pgTable(
 		/** Só Direção vê. Usado no aviso de liberação. */
 		valorEmAberto: numeric({ precision: 12, scale: 2 }),
 		inadimplenteDesde: date(),
+		/** Lixeira (30 dias). Excluir o cliente leva junto os projetos dele, com o mesmo horário. */
+		excluidoEm: quando(),
+		excluidoPor: uuid().references((): AnyPgColumn => membro.id),
 		criadoEm: criadoEm(),
 		atualizadoEm: atualizadoEm(),
 	},

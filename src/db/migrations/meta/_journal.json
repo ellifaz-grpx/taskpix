@@ -22,6 +22,13 @@
       "when": 1796953900825,
       "tag": "0002_clientes_projetos",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797000522495,
+      "tag": "0003_lixeira_cliente",
+      "breakpoints": true
     }
   ]
 }

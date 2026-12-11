@@ -23,6 +23,7 @@ const POR_PERFIL = {
 	"configuracoes.editar": ["direcao"],
 	"pauta.liberar": ["direcao"],
 	"lixeira.apagar_antes": ["direcao"],
+	"cliente.excluir": ["direcao"],
 	"cadastro.criar": ["direcao", "gestor"],
 	"criativo.atribuir": ["direcao", "gestor"],
 	"criativo.produzir": ["direcao", "gestor", "colaborador"],

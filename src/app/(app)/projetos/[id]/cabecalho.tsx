@@ -4,7 +4,7 @@ import { Ellipsis } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { avisarComDesfazer } from "@/components/estados";
+import { avisarComDesfazer, BotaoLixeira } from "@/components/estados";
 import { type ProjetoEditavel, ProjetoModal } from "@/components/projetos/projeto-modal";
 import { Button } from "@/components/ui/button";
 import {
@@ -42,7 +42,17 @@ export function AcoesDoProjeto({
 		);
 
 	return (
-		<>
+		<span className="flex items-center gap-1">
+			<BotaoLixeira
+				className="size-10 justify-center border border-input bg-cartao"
+				rotulo={`Excluir o projeto ${projeto.nome}`}
+				titulo={`Excluir o projeto ${projeto.nome}?`}
+				descricao="O projeto e as pautas dele vão para a lixeira. Dá para restaurar por 30 dias."
+				aviso={`Projeto "${projeto.nome}" foi para a lixeira.`}
+				excluir={() => acoes.excluirProjeto(projeto.id)}
+				restaurar={() => acoes.restaurarProjeto(projeto.id)}
+				depois="/projetos"
+			/>
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button variant="outline" size="icon" aria-label="Mais ações do projeto">
@@ -71,6 +81,6 @@ export function AcoesDoProjeto({
 			{editar && (
 				<ProjetoModal aberto fechar={() => setEditar(false)} clientes={[]} pessoas={pessoas} projeto={projeto} />
 			)}
-		</>
+		</span>
 	);
 }

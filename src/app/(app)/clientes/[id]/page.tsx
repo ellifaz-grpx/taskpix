@@ -47,6 +47,7 @@ export default async function Cliente({ params }: PageProps<"/clientes/[id]">) {
 				logoUrl: c.logoUrl,
 				capaUrl: c.capaUrl,
 				status: c.status,
+				excluidoEm: c.excluidoEm?.toISOString() ?? null,
 				contatos: dados.contatos.map((x) => ({
 					id: x.id,
 					nome: x.nome,
@@ -68,7 +69,8 @@ export default async function Cliente({ params }: PageProps<"/clientes/[id]">) {
 			nichos={listaNichos}
 			pessoas={pessoas.map((p) => ({ id: p.id, nome: p.apelido || p.nome }))}
 			ehDirecao={pode(eu.perfil, "cliente.mudar_status")}
-			podeEditar={pode(eu.perfil, "cadastro.criar")}
+			podeEditar={pode(eu.perfil, "cadastro.criar") && !c.excluidoEm}
+			podeExcluir={pode(eu.perfil, "cliente.excluir")}
 			projetos={projetos.map((p) => ({
 				id: p.id,
 				nome: p.nome,

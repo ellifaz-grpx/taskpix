@@ -9,6 +9,7 @@ describe("tabela de permissões", () => {
 		"configuracoes.editar",
 		"pauta.liberar",
 		"lixeira.apagar_antes",
+		"cliente.excluir",
 	] as const;
 
 	it.each(soDirecao)("%s é só da Direção", (p) => {
@@ -28,7 +29,7 @@ describe("tabela de permissões", () => {
 	});
 
 	it("cobre todas as linhas sem contexto da tabela do domínio", () => {
-		expect(PERMISSOES).toHaveLength(9);
+		expect(PERMISSOES).toHaveLength(10);
 	});
 
 	it("atalho: colaborador só nos seus", () => {

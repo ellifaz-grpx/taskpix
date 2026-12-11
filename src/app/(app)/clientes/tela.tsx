@@ -2,16 +2,20 @@
 
 import { CalendarDays } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { EtiquetaStatus, Iniciais, LogoCliente, TextoSaude } from "@/components/clientes/visual";
+import { BotaoLixeira } from "@/components/estados";
 import { Button } from "@/components/ui/button";
 import { SelectFiltro } from "@/components/ui/campos";
 import type { LinhaCliente } from "@/lib/clientes";
 import type { StatusCliente } from "@/lib/fluxo";
 import { dataComAno, plural } from "@/lib/formato";
 import { cn } from "@/lib/utils";
+import * as acoes from "./acoes";
 
-type Filtro = "todos" | StatusCliente | "vencendo";
+type Filtro = "todos" | StatusCliente | "vencendo" | "excluidos";
 
 const BLOCOS: { id: Filtro; nome: string; cor: string }[] = [
 	{ id: "todos", nome: "Todos", cor: "text-texto" },
@@ -30,6 +34,7 @@ const NOME_FILTRO: Record<Filtro, string> = {
 	alerta: "em alerta",
 	arquivado: "arquivados",
 	vencendo: "com contrato vencendo em 60 dias",
+	excluidos: "na lixeira",
 };
 
 const FILTROS = new Set<string>(Object.keys(NOME_FILTRO));
@@ -46,12 +51,14 @@ export function TelaClientes({
 	linhas,
 	nichos,
 	podeCriar,
+	podeExcluir,
 	veContratos,
 	filtroInicial,
 }: {
 	linhas: LinhaCliente[];
 	nichos: string[];
 	podeCriar: boolean;
+	podeExcluir: boolean;
 	veContratos: boolean;
 	filtroInicial: string;
 }) {
@@ -61,14 +68,45 @@ export function TelaClientes({
 
 	const q = busca.trim().toLowerCase();
 	const q2 = q.replace(/\D/g, "");
-	const visiveis = linhas.filter(
+	const router = useRouter();
+	const naLixeira = linhas.filter((l) => l.excluidoEm);
+	const ativos = linhas.filter((l) => !l.excluidoEm);
+	const visiveis = (filtro === "excluidos" ? naLixeira : ativos).filter(
 		(l) =>
-			(filtro === "todos" || (filtro === "vencendo" ? l.vencendo : l.status === filtro)) &&
+			(filtro === "todos" || filtro === "excluidos" || (filtro === "vencendo" ? l.vencendo : l.status === filtro)) &&
 			(nicho === "todos" || l.nicho === nicho) &&
 			(!q || l.busca.includes(q) || (q2.length >= 3 && l.busca.includes(q2))),
 	);
-	const conta = (f: Filtro) => (f === "todos" ? linhas.length : linhas.filter((l) => l.status === f).length);
-	const vencendo = linhas.filter((l) => l.vencendo);
+	const conta = (f: Filtro) => (f === "todos" ? ativos.length : ativos.filter((l) => l.status === f).length);
+	const vencendo = ativos.filter((l) => l.vencendo);
+
+	async function restaurar(l: LinhaCliente) {
+		const r = await acoes.restaurarCliente(l.id);
+		if (!r.ok) return void toast.error(r.erro);
+		toast(`${l.nome} restaurado, com os projetos que foram junto`);
+		router.refresh();
+	}
+
+	const lixeira = (l: LinhaCliente, className?: string) =>
+		!podeExcluir ? null : l.excluidoEm ? (
+			<Button size="sm" variant="outline" className={className} onClick={() => restaurar(l)}>
+				Restaurar
+			</Button>
+		) : (
+			<BotaoLixeira
+				className={className}
+				rotulo={`Excluir ${l.nome}`}
+				titulo={`Excluir ${l.nome}?`}
+				descricao={
+					l.projetosAtivos
+						? `O cliente e ${plural(l.projetosAtivos, "projeto", "projetos")} dele vão para a lixeira. Dá para restaurar por 30 dias.`
+						: "O cliente vai para a lixeira. Dá para restaurar por 30 dias."
+				}
+				aviso={`${l.nome} foi para a lixeira.`}
+				excluir={() => acoes.excluirCliente(l.id)}
+				restaurar={() => acoes.restaurarCliente(l.id)}
+			/>
+		);
 	const titulo = `${plural(visiveis.length, "cliente", "clientes")}${NOME_FILTRO[filtro] ? ` ${NOME_FILTRO[filtro]}` : ""}`;
 
 	return (
@@ -159,6 +197,7 @@ export function TelaClientes({
 						<option value="alerta">Em alerta</option>
 						<option value="arquivado">Arquivados</option>
 						{veContratos && <option value="vencendo">Contrato vence em 60 dias</option>}
+						{podeExcluir && <option value="excluidos">Na lixeira ({naLixeira.length})</option>}
 					</SelectFiltro>
 					<SelectFiltro rotulo="Nicho" value={nicho} onChange={(e) => setNicho(e.target.value)}>
 						<option value="todos">Todos</option>
@@ -171,7 +210,12 @@ export function TelaClientes({
 				{/* Computador: tabela */}
 				<div className="hidden overflow-x-auto px-5 pt-3 pb-5 lg:block">
 					<div className="flex min-w-[1040px] flex-col gap-1">
-						<div className="grid grid-cols-[minmax(0,1fr)_130px_110px_100px_150px_120px_170px] gap-3.5 px-3.5 py-2 text-suave text-xs">
+						<div
+							className={cn(
+								"grid grid-cols-[minmax(0,1fr)_130px_110px_100px_150px_120px_170px] gap-3.5 px-3.5 py-2 text-suave text-xs",
+								podeExcluir && "pr-24",
+							)}
+						>
 							<span>Cliente</span>
 							<span>Status</span>
 							<span>Projetos ativos</span>
@@ -183,60 +227,63 @@ export function TelaClientes({
 						{visiveis.map((l) => {
 							const f = falta(l);
 							return (
-								<Link
-									key={l.id}
-									href={`/clientes/${l.id}`}
-									className={cn(
-										"grid grid-cols-[minmax(0,1fr)_130px_110px_100px_150px_120px_170px] items-center gap-3.5 rounded-xl border border-[#F0EFEC] px-3.5 py-3 text-sm hover:bg-fundo",
-										l.status === "arquivado" && "opacity-60",
-									)}
-								>
-									<span className="flex min-w-0 items-center gap-3">
-										<LogoCliente nome={l.nome} logoUrl={l.logoUrl} />
-										<span className="flex min-w-0 flex-col gap-0.5">
-											<span className="truncate font-semibold">{l.nome}</span>
-											<span className="truncate text-suave text-xs">
-												{[l.nicho, l.tamanho].filter(Boolean).join(" · ") || "—"}
+								<div key={l.id} className="relative">
+									<Link
+										href={`/clientes/${l.id}`}
+										className={cn(
+											"grid grid-cols-[minmax(0,1fr)_130px_110px_100px_150px_120px_170px] items-center gap-3.5 rounded-xl border border-[#F0EFEC] px-3.5 py-3 text-sm hover:bg-fundo",
+											podeExcluir && "pr-24",
+											(l.status === "arquivado" || l.excluidoEm) && "opacity-60",
+										)}
+									>
+										<span className="flex min-w-0 items-center gap-3">
+											<LogoCliente nome={l.nome} logoUrl={l.logoUrl} />
+											<span className="flex min-w-0 flex-col gap-0.5">
+												<span className="truncate font-semibold">{l.nome}</span>
+												<span className="truncate text-suave text-xs">
+													{[l.nicho, l.tamanho].filter(Boolean).join(" · ") || "—"}
+												</span>
 											</span>
 										</span>
-									</span>
-									<EtiquetaStatus status={l.status} className="justify-self-start" />
-									<span className="text-texto-2">
-										<strong className="font-semibold text-texto">{l.projetosAtivos}</strong>{" "}
-										{l.projetosAtivos === 1 ? "projeto" : "projetos"}
-									</span>
-									<span className="justify-self-start">
-										<TextoSaude saude={l.saude} />
-									</span>
-									<span className="flex flex-col gap-0.5">
-										{veContratos && l.contratoFim ? (
-											<>
-												<span className="tabular-nums">{dataComAno(l.contratoFim)}</span>
-												{f && (
-													<span className={cn("text-xs", f.forte ? "font-semibold text-erro" : "text-suave")}>
-														{f.texto}
-													</span>
-												)}
-											</>
-										) : (
-											<span className="text-suave">{veContratos ? "Sem contrato" : ""}</span>
-										)}
-									</span>
-									<span className="flex min-w-0 items-center gap-2 text-texto-2">
-										{l.responsavel ? (
-											<>
-												<Iniciais nome={l.responsavel} />
-												<span className="truncate">{l.responsavel}</span>
-											</>
-										) : (
-											<span className="text-suave">—</span>
-										)}
-									</span>
-									<span className="flex min-w-0 flex-col gap-0.5">
-										<span className="truncate">{l.contato?.nome ?? "—"}</span>
-										{l.contato?.cargo && <span className="truncate text-suave text-xs">{l.contato.cargo}</span>}
-									</span>
-								</Link>
+										<EtiquetaStatus status={l.status} className="justify-self-start" />
+										<span className="text-texto-2">
+											<strong className="font-semibold text-texto">{l.projetosAtivos}</strong>{" "}
+											{l.projetosAtivos === 1 ? "projeto" : "projetos"}
+										</span>
+										<span className="justify-self-start">
+											<TextoSaude saude={l.saude} />
+										</span>
+										<span className="flex flex-col gap-0.5">
+											{veContratos && l.contratoFim ? (
+												<>
+													<span className="tabular-nums">{dataComAno(l.contratoFim)}</span>
+													{f && (
+														<span className={cn("text-xs", f.forte ? "font-semibold text-erro" : "text-suave")}>
+															{f.texto}
+														</span>
+													)}
+												</>
+											) : (
+												<span className="text-suave">{veContratos ? "Sem contrato" : ""}</span>
+											)}
+										</span>
+										<span className="flex min-w-0 items-center gap-2 text-texto-2">
+											{l.responsavel ? (
+												<>
+													<Iniciais nome={l.responsavel} />
+													<span className="truncate">{l.responsavel}</span>
+												</>
+											) : (
+												<span className="text-suave">—</span>
+											)}
+										</span>
+										<span className="flex min-w-0 flex-col gap-0.5">
+											<span className="truncate">{l.contato?.nome ?? "—"}</span>
+											{l.contato?.cargo && <span className="truncate text-suave text-xs">{l.contato.cargo}</span>}
+										</span>
+									</Link>
+									{lixeira(l, "absolute top-1/2 right-3 -translate-y-1/2")}
+								</div>
 							);
 						})}
 					</div>
@@ -247,8 +294,14 @@ export function TelaClientes({
 					{visiveis.map((l) => {
 						const f = falta(l);
 						return (
-							<li key={l.id} className={cn(l.status === "arquivado" && "opacity-60")}>
-								<Link href={`/clientes/${l.id}`} className="flex items-center gap-3 px-4 py-3.5">
+							<li key={l.id} className="flex items-center pr-3">
+								<Link
+									href={`/clientes/${l.id}`}
+									className={cn(
+										"flex min-w-0 flex-1 items-center gap-3 px-4 py-3.5",
+										(l.status === "arquivado" || l.excluidoEm) && "opacity-60",
+									)}
+								>
 									<LogoCliente nome={l.nome} logoUrl={l.logoUrl} />
 									<span className="flex min-w-0 flex-1 flex-col gap-1">
 										<span className="truncate font-semibold text-[15px]">{l.nome}</span>
@@ -263,6 +316,7 @@ export function TelaClientes({
 										)}
 									</span>
 								</Link>
+								{lixeira(l)}
 							</li>
 						);
 					})}

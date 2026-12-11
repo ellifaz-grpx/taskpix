@@ -97,3 +97,17 @@ export async function excluirArquivo(arquivoId: string) {
 		revalidatePath("/", "layout");
 	});
 }
+
+export async function excluirCliente(clienteId: string) {
+	return executar(async () => {
+		await clientes.excluirCliente(await exigir("cliente.excluir"), Id.parse(clienteId));
+		revalidatePath("/", "layout");
+	});
+}
+
+export async function restaurarCliente(clienteId: string) {
+	return executar(async () => {
+		await clientes.restaurarCliente(await exigir("cliente.excluir"), Id.parse(clienteId));
+		revalidatePath("/", "layout");
+	});
+}
