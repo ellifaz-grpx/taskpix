@@ -16,10 +16,11 @@ import { ErroDeRegra } from "@/lib/erros";
 import { Cliente, Contrato, type DadosCliente, type DadosContrato, primeiraMensagem } from "@/lib/esquemas";
 import type { Perfil, StatusCliente } from "@/lib/fluxo";
 import { diasEntre, isoDoDia } from "@/lib/formato";
+import { notificar, pessoasDosPerfis } from "@/lib/notificacoes";
 import { garantir, pode } from "@/lib/permissoes";
 import { saudesDosProjetos } from "@/lib/projetos";
 import { type Saude, saudeDoCliente } from "@/lib/saude";
-import { DIAS_AVISO_CONTRATO } from "@/lib/status-cliente";
+import { DIAS_AVISO_CONTRATO, ROTULO_STATUS_CLIENTE } from "@/lib/status-cliente";
 
 export type AtorRegra = { membroId: string; perfil: Perfil };
 
@@ -33,7 +34,7 @@ const ORDEM_STATUS: Record<StatusCliente, number> = {
 
 /**
  * Só a Direção muda o status do cliente. Toda mudança vai para o histórico.
- * (A notificação a Direção e gestores entra na Etapa 5, pelo notificacao.fanout.)
+ * Avisa a Direção e os gestores (evento cliente_status).
  */
 export async function mudarStatusCliente(
 	ator: AtorRegra,
@@ -42,14 +43,14 @@ export async function mudarStatusCliente(
 	motivo?: string | null,
 ) {
 	garantir(ator, "cliente.mudar_status", "Só a Direção muda o status do cliente.");
-	return db.transaction(async (tx) => {
+	const r = await db.transaction(async (tx) => {
 		const [atual] = await tx
-			.select({ status: cliente.status })
+			.select({ status: cliente.status, nome: cliente.nome })
 			.from(cliente)
 			.where(eq(cliente.id, clienteId))
 			.for("update");
 		if (!atual) throw new ErroDeRegra("Cliente não encontrado.");
-		if (atual.status === para) return { mudou: false };
+		if (atual.status === para) return { mudou: false, nome: atual.nome };
 		await tx
 			.update(cliente)
 			.set({ status: para, inadimplenteDesde: para === "inadimplente" ? isoDoDia(new Date()) : null })
@@ -57,8 +58,22 @@ export async function mudarStatusCliente(
 		await tx
 			.insert(clienteStatusHistorico)
 			.values({ clienteId, de: atual.status, para, motivo: motivo || null, por: ator.membroId });
-		return { mudou: true };
+		return { mudou: true, nome: atual.nome };
 	});
+	// Evento "Cliente mudou de status": Direção e gestores.
+	if (r.mudou) {
+		await notificar(
+			await pessoasDosPerfis(["direcao", "gestor"]),
+			{
+				evento: "cliente_status",
+				titulo: `${r.nome} agora está ${ROTULO_STATUS_CLIENTE[para]}`,
+				href: `/clientes/${clienteId}`,
+				onde: motivo ? `Motivo: ${motivo}` : "Clientes",
+			},
+			ator.membroId,
+		);
+	}
+	return { mudou: r.mudou };
 }
 
 // ── Cadastro ───────────────────────────────────────────────────────────

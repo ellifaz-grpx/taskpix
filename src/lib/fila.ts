@@ -9,6 +9,10 @@ export const FILAS = {
 	email: "email.enviar",
 	conviteExpirar: "convite.expirar",
 	portalLembrete: "portal.lembrete",
+	atrasos: "criativo.atrasos",
+	contratos: "contrato.vencendo",
+	resumo: "resumo.dia",
+	lixeira: "lixeira.purgar",
 } as const;
 
 const g = globalThis as unknown as { boss?: Promise<PgBoss> };

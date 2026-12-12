@@ -6,7 +6,6 @@ import { executar } from "@/lib/acoes";
 import * as criativos from "@/lib/criativos";
 import type { DadosComentario, DadosConteudoPauta, DadosNovoCriativo } from "@/lib/esquemas";
 import { FASES } from "@/lib/fluxo";
-import { marcarComoLida } from "@/lib/notificacoes";
 import * as pautas from "@/lib/pautas";
 import * as portal from "@/lib/portal";
 import { exigirSessaoAcao } from "@/lib/sessao";
@@ -68,14 +67,6 @@ export async function criarCriativo(pautaId: string, dados: DadosNovoCriativo) {
 		const r = await criativos.criarCriativo(await exigirSessaoAcao(), Id.parse(pautaId), dados);
 		atualizar();
 		return r;
-	});
-}
-
-export async function marcarNotificacao(id: string | "todas") {
-	return executar(async () => {
-		const eu = await exigirSessaoAcao();
-		await marcarComoLida(eu.membroId, id === "todas" ? "todas" : Id.parse(id));
-		revalidatePath("/", "layout");
 	});
 }
 

@@ -1,58 +1,121 @@
 import "server-only";
 import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
+import { user } from "@/db/auth-schema";
 import { membro, notificacao, preferenciaNotificacao } from "@/db/schema";
+import { emailNotificacao } from "@/lib/email/modelos";
+import { EVENTOS, type Evento } from "@/lib/eventos";
+import { enfileirarEmail } from "@/lib/fila";
 import type { Area } from "@/lib/fluxo";
 
-/**
- * Eventos de docs/01-dominio.md → Notificações.
- * Nesta etapa a notificação vai para o sininho. E-mail, preferências e resumo do dia chegam na Etapa 5.
- */
-export type Evento =
-	| "mencao"
-	| "bandeja"
-	| "ajuste_cliente"
-	| "aprovado_cliente"
-	| "liberacao_pedido"
-	| "liberacao_decidida"
-	| "criativo_atribuido"
-	| "novo_link_portal";
+export type { Evento } from "@/lib/eventos";
 
-type Aviso = { evento: Evento; titulo: string; href: string; dados?: Record<string, unknown> };
+/** `onde`: segunda linha (cliente, pauta, motivo…). Vai em dados.onde. */
+type Aviso = { evento: Evento; titulo: string; href: string; onde?: string | null; dados?: Record<string, unknown> };
 
 type Executor = Pick<typeof db, "select" | "insert">;
 
-/** Grava a notificação para cada pessoa (sem repetir e sem avisar quem fez a ação). */
+const urlBase = () => process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
+
+/** Preferências gravadas; o que não está gravado segue o padrão do evento. */
+async function preferencias(ex: Executor, ids: string[], evento: Evento) {
+	const gravadas = await ex
+		.select({
+			membroId: preferenciaNotificacao.membroId,
+			sistema: preferenciaNotificacao.sistema,
+			email: preferenciaNotificacao.email,
+		})
+		.from(preferenciaNotificacao)
+		.where(and(inArray(preferenciaNotificacao.membroId, ids), eq(preferenciaNotificacao.evento, evento)));
+	const m = new Map(gravadas.map((g) => [g.membroId, g]));
+	const padrao = EVENTOS[evento];
+	return ids.map((id) => ({
+		id,
+		sistema: m.get(id)?.sistema ?? padrao.sistema,
+		email: m.get(id)?.email ?? padrao.email,
+	}));
+}
+
+/**
+ * Notifica cada pessoa (sem repetir e sem avisar quem fez a ação) pelo sininho e/ou por e-mail,
+ * conforme a preferência de cada uma. A regra de "quem recebe" fica em quem chama.
+ */
 export async function notificar(
 	para: (string | null | undefined)[],
 	aviso: Aviso,
-	quemFez?: string,
+	quemFez?: string | null,
 	ex: Executor = db,
 ) {
 	const ids = [...new Set(para.filter((x): x is string => !!x && x !== quemFez))];
 	if (!ids.length) return;
-	// Quem desligou o evento no sininho não recebe. Sem preferência gravada = recebe.
-	const desligados = await ex
-		.select({ membroId: preferenciaNotificacao.membroId })
-		.from(preferenciaNotificacao)
-		.where(
-			and(
-				inArray(preferenciaNotificacao.membroId, ids),
-				eq(preferenciaNotificacao.evento, aviso.evento),
-				eq(preferenciaNotificacao.sistema, false),
-			),
-		);
-	const fora = new Set(desligados.map((d) => d.membroId));
-	const linhas = ids
-		.filter((id) => !fora.has(id))
-		.map((membroId) => ({
-			membroId,
+	// Só pessoas ativas.
+	const ativos = await ex
+		.select({ id: membro.id, nome: membro.nome, apelido: membro.apelido, email: user.email })
+		.from(membro)
+		.innerJoin(user, eq(user.id, membro.userId))
+		.where(and(inArray(membro.id, ids), eq(membro.ativo, true)));
+	if (!ativos.length) return;
+	const prefs = await preferencias(
+		ex,
+		ativos.map((a) => a.id),
+		aviso.evento,
+	);
+	const dados = { ...(aviso.dados ?? {}), ...(aviso.onde ? { onde: aviso.onde } : {}) };
+	const linhas = prefs
+		.filter((p) => p.sistema)
+		.map((p) => ({
+			membroId: p.id,
 			evento: aviso.evento,
 			titulo: aviso.titulo,
 			href: aviso.href,
-			dados: aviso.dados ?? null,
+			dados: Object.keys(dados).length ? dados : null,
 		}));
 	if (linhas.length) await ex.insert(notificacao).values(linhas);
+	for (const p of prefs.filter((x) => x.email)) {
+		const a = ativos.find((x) => x.id === p.id);
+		if (!a?.email) continue;
+		await enfileirarEmail(
+			emailNotificacao({
+				para: a.email,
+				nome: a.apelido || a.nome,
+				titulo: aviso.titulo,
+				onde: aviso.onde,
+				url: `${urlBase()}${aviso.href}`,
+			}),
+		);
+	}
+}
+
+/** Liga ou desliga um canal de um evento para a pessoa. */
+export async function salvarPreferencia(membroId: string, evento: Evento, canal: "sistema" | "email", valor: boolean) {
+	const atual = (await preferencias(db, [membroId], evento))[0] as { sistema: boolean; email: boolean };
+	const novo = { ...atual, [canal]: valor };
+	await db
+		.insert(preferenciaNotificacao)
+		.values({ membroId, evento, sistema: novo.sistema, email: novo.email })
+		.onConflictDoUpdate({
+			target: [preferenciaNotificacao.membroId, preferenciaNotificacao.evento],
+			set: { sistema: novo.sistema, email: novo.email },
+		});
+}
+
+export async function minhasPreferencias(membroId: string) {
+	const gravadas = await db.select().from(preferenciaNotificacao).where(eq(preferenciaNotificacao.membroId, membroId));
+	const m = new Map(gravadas.map((g) => [g.evento, g]));
+	return (Object.keys(EVENTOS) as Evento[]).map((evento) => ({
+		evento,
+		sistema: m.get(evento)?.sistema ?? EVENTOS[evento].sistema,
+		email: m.get(evento)?.email ?? EVENTOS[evento].email,
+	}));
+}
+
+/** Pessoas ativas com o perfil (Direção, gestores). */
+export async function pessoasDosPerfis(perfis: ("direcao" | "gestor" | "colaborador")[], ex: Executor = db) {
+	const r = await ex
+		.select({ id: membro.id })
+		.from(membro)
+		.where(and(eq(membro.ativo, true), inArray(membro.perfil, perfis)));
+	return r.map((x) => x.id);
 }
 
 /** Pessoas ativas de uma área (bandeja) ou de um perfil (Direção). */
@@ -80,20 +143,21 @@ export async function naoLidas(membroId: string) {
 	return r?.n ?? 0;
 }
 
-export async function minhasNotificacoes(membroId: string) {
+export async function minhasNotificacoes(membroId: string, limite = 100) {
 	return db
 		.select({
 			id: notificacao.id,
 			evento: notificacao.evento,
 			titulo: notificacao.titulo,
 			href: notificacao.href,
+			dados: notificacao.dados,
 			lidaEm: notificacao.lidaEm,
 			criadoEm: notificacao.criadoEm,
 		})
 		.from(notificacao)
 		.where(eq(notificacao.membroId, membroId))
 		.orderBy(desc(notificacao.criadoEm))
-		.limit(100);
+		.limit(limite);
 }
 
 export async function marcarComoLida(membroId: string, id: string | "todas") {

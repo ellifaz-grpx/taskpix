@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 
 /** Telas que ainda não foram construídas, com a etapa em que chegam (docs/04-etapas.md). */
 const EM_BREVE: Record<string, { nome: string; etapa: number }> = {
-	busca: { nome: "Busca", etapa: 5 },
 	calendario: { nome: "Calendário", etapa: 6 },
 	indicadores: { nome: "Indicadores", etapa: 6 },
 	modelos: { nome: "Modelos de pauta", etapa: 6 },

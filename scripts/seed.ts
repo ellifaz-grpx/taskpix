@@ -534,6 +534,58 @@ for (const pautaId of [conteudoVolta.id, dezVitta.id]) {
 	linksDoPortal.push(`${process.env.BETTER_AUTH_URL ?? "http://localhost:3000"}/p/${token}`);
 }
 
+// Notificações de exemplo para o sininho e o Início.
+const algunsCriativos = await db
+	.select({ id: s.criativo.id, nome: s.criativo.nome })
+	.from(s.criativo)
+	.where(sql`${s.criativo.responsavelId} = ${ursula.id}`)
+	.limit(3);
+const [c1, c2, c3] = algunsCriativos;
+const avisosExemplo = [
+	c1 && {
+		membroId: ursula.id,
+		evento: "mencao" as const,
+		titulo: `Marcos mencionou você em ${c1.nome}`,
+		href: `/criativos/${c1.id}`,
+		criadoEm: momento(0, 9),
+		dados: { onde: "“@Ursula, dá para trocar a trilha?”" },
+	},
+	c2 && {
+		membroId: ursula.id,
+		evento: "ajuste_cliente" as const,
+		titulo: `Mariana pediu ajuste em ${c2.nome}`,
+		href: `/criativos/${c2.id}`,
+		criadoEm: momento(-1, 16),
+		dados: { onde: "Educação Sul Brasil · pelo portal" },
+	},
+	c3 && {
+		membroId: ursula.id,
+		evento: "criativo_atribuido" as const,
+		titulo: `Você é responsável por ${c3.nome}`,
+		href: `/criativos/${c3.id}`,
+		criadoEm: momento(-2, 11),
+		lidaEm: momento(-2, 12),
+	},
+	c2 && {
+		membroId: marcos.id,
+		evento: "aprovado_cliente" as const,
+		titulo: `Mariana aprovou ${c2.nome}`,
+		href: `/criativos/${c2.id}`,
+		criadoEm: momento(0, 8),
+	},
+	{
+		membroId: debora.id,
+		evento: "contrato_vencendo" as const,
+		titulo: "Contrato de Educação Sul Brasil vence em 21 dias",
+		href: `/clientes/${esb.id}`,
+		criadoEm: momento(0, 8),
+	},
+].filter((x) => !!x);
+if (avisosExemplo.length) await db.insert(s.notificacao).values(avisosExemplo);
+await db
+	.insert(s.preferenciaNotificacao)
+	.values({ membroId: ursula.id, evento: "resumo_dia", sistema: false, email: true });
+
 console.log("Seed pronto. Pessoas (senha girapix2026, menos a Direção vinda do .env):");
 for (const p of [debora, marcos, ursula, carla, bruno]) console.log(`  ${p.perfil.padEnd(11)} ${p.nome}`);
 console.log(`  Direção entra com ${process.env.SEED_DIRECAO_EMAIL || "debora@girapix.com.br"}`);

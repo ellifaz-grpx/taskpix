@@ -62,3 +62,11 @@ Registre aqui cada decisão pequena tomada sem perguntar: data, o que foi decidi
 | 12/12/2026 | Criativo que a equipe tirou de Aprovação pelo atalho (ex.: cliente aprovou por WhatsApp) some do portal e aparece no painel como "Resolvido pela equipe". | Evita o cliente decidir algo que já andou. |
 | 12/12/2026 | Lembrete do portal (job `portal.lembrete`, 9h): e-mail ao contato principal quando há criativo esperando há 2 dias desde o envio ou o último lembrete (`portal.lembrete_dias`). | docs/05. |
 | 12/12/2026 | Cliente arquivado também fecha o link do portal (além do bloqueado). | Arquivado é só consulta. |
+| 12/12/2026 | Notificação por e-mail sai direto de `notificar` (enfileira um e-mail por pessoa), sem job `notificacao.fanout`. Cada evento tem um padrão (sininho ligado; e-mail ligado em ajuste do cliente, atraso, pedido/decisão de liberação, contrato vencendo e novo link do portal) e cada pessoa muda em Notificações › Preferências. | Menos peças móveis; a fila já reenvia e-mail que falhar. |
+| 12/12/2026 | Só pessoas ativas recebem notificação; quem fez a ação nunca é avisado. | Evita aviso para si mesmo e para quem saiu. |
+| 12/12/2026 | Rotinas das 8h (atraso, contrato vencendo, resumo do dia) não repetem aviso: cada aviso fica na auditoria (`aviso_atraso_<dia>`, `aviso_vencimento_<marco>`, `resumo_<dia>`). Contrato avisa uma vez em cada marco: 60, 30 e 7 dias. Criativo atrasado sem responsável avisa o gestor do projeto. | Job pode rodar de novo sem duplicar. |
+| 12/12/2026 | Resumo do dia é só por e-mail e começa desligado; quem quiser liga em Preferências. | Tabela de eventos: "quem ativou". |
+| 12/12/2026 | Sininho e página de notificações têm abas "Para mim" (menções, ajustes, atribuições, liberação) e "Tudo". | Design Notificacoes. |
+| 12/12/2026 | No Início, "Continuar de onde parou" é o último criativo em que a pessoa registrou horas; "Publicações hoje e amanhã" mostra as da equipe toda. | Não há outro sinal confiável de "onde parei". |
+| 12/12/2026 | Busca ignora acento e maiúscula e acha CNPJ/CPF só pelos números; não mostra o que está na lixeira. | — |
+| 12/12/2026 | Lixeira: job diário às 4h apaga de vez o que está lá há mais de 30 dias, com os arquivos do storage, e deixa registro na auditoria. | Decisão da lixeira de 30 dias. |

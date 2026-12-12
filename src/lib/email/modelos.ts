@@ -133,3 +133,45 @@ export function emailLembretePortal(d: {
 		}),
 	};
 }
+
+export function emailNotificacao(d: {
+	para: string;
+	nome: string;
+	titulo: string;
+	onde?: string | null;
+	url: string;
+}): Email {
+	return {
+		para: d.para,
+		assunto: d.titulo,
+		...modelo({
+			titulo: d.titulo,
+			paragrafos: [`Olá, ${d.nome.split(" ")[0]}.`, ...(d.onde ? [d.onde] : [])],
+			botao: "Abrir no sistema",
+			url: d.url,
+			rodape:
+				"Você recebe este e-mail pelas suas preferências de notificação. Dá para mudar em Notificações → Preferências.",
+		}),
+	};
+}
+
+export function emailResumoDoDia(d: {
+	para: string;
+	nome: string;
+	data: string;
+	linhas: string[];
+	itens: string[];
+	url: string;
+}): Email {
+	return {
+		para: d.para,
+		assunto: `Seu dia na Girapix · ${d.data}`,
+		...modelo({
+			titulo: `Bom dia, ${d.nome.split(" ")[0]}`,
+			paragrafos: [...d.linhas, ...d.itens.map((i) => `• ${i}`)],
+			botao: "Abrir o Início",
+			url: d.url,
+			rodape: "Resumo enviado às 8h porque você ativou em Notificações → Preferências.",
+		}),
+	};
+}

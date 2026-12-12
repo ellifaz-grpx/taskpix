@@ -11,6 +11,7 @@ const { convite, verification } = await import("@/db/tudo");
 const { enviarAgora } = await import("@/lib/email/enviar");
 const { FILAS } = await import("@/lib/fila");
 const { enviarLembretesDoPortal } = await import("@/lib/portal");
+const rotinas = await import("@/lib/rotinas");
 type Email = import("@/lib/email/modelos").Email;
 
 const boss = new PgBoss(process.env.DATABASE_URL ?? "");
@@ -38,6 +39,16 @@ await boss.work(FILAS.portalLembrete, async () => {
 	const r = await enviarLembretesDoPortal();
 	console.log(`portal.lembrete: ${r.resumo} (${r.verificados} link(s) verificados, ${r.dias} dias).`);
 });
+
+// Rotinas da Etapa 5. Todas podem rodar de novo no mesmo dia sem repetir aviso.
+const rotina = async (fila: string, quando: string, fn: () => Promise<unknown>) => {
+	await boss.schedule(fila, quando, null, { tz: "America/Sao_Paulo" });
+	await boss.work(fila, async () => console.log(`${fila}:`, JSON.stringify(await fn())));
+};
+await rotina(FILAS.atrasos, "0 8 * * *", () => rotinas.avisarAtrasos());
+await rotina(FILAS.contratos, "0 8 * * *", () => rotinas.avisarContratos());
+await rotina(FILAS.resumo, "0 8 * * *", () => rotinas.enviarResumosDoDia());
+await rotina(FILAS.lixeira, "0 4 * * *", () => rotinas.purgarLixeira());
 
 console.log("Worker da Girapix rodando.");
 const parar = async () => {
