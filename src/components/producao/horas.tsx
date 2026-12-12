@@ -1,10 +1,11 @@
 "use client";
 
-import { Pause, Play, Trash2 } from "lucide-react";
+import { Pause, Pencil, Play, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import * as acoes from "@/app/(app)/criativos/acoes";
+import { avisarComDesfazer } from "@/components/estados/confirmar-exclusao";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/campos";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,15 @@ export const duracao = (min: number) => {
 	const m = min % 60;
 	return h ? `${h}h${m ? String(m).padStart(2, "0") : ""}` : `${m} min`;
 };
+
+/** "1:30", "1,5" ou "2" → minutos. */
+function lerHoras(texto: string) {
+	const [h, m] = texto.includes(":") ? texto.split(":") : [texto.replace(",", "."), "0"];
+	const minutos = Math.round(Number(h) * 60 + Number(m || 0));
+	return Number.isFinite(minutos) && minutos >= 1 ? minutos : null;
+}
+
+const paraTexto = (min: number) => `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}`;
 
 const relogio = (s: number) =>
 	`${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -100,11 +110,14 @@ export function AbaHoras({
 	criativos,
 	euId,
 	podeModerar,
+	mexer = true,
 }: {
 	registros: RegistroTela[];
 	criativos: { id: string; nome: string; status: StatusCriativo }[];
 	euId: string;
 	podeModerar: boolean;
+	/** Lápis e lixeira nos registros (fora da lixeira e de cliente arquivado). */
+	mexer?: boolean;
 }) {
 	const uid = useId();
 	const router = useRouter();
@@ -112,13 +125,13 @@ export function AbaHoras({
 	const [horas, setHoras] = useState("");
 	const [dia, setDia] = useState(isoDoDia(new Date()));
 	const [salvando, iniciar] = useTransition();
+	const [editando, setEditando] = useState<{ id: string; horas: string; dia: string } | null>(null);
 	const total = registros.reduce((s, r) => s + r.minutos, 0);
 
 	function registrar(e: React.FormEvent) {
 		e.preventDefault();
-		const [h, m] = horas.includes(":") ? horas.split(":") : [horas.replace(",", "."), "0"];
-		const minutos = Math.round(Number(h) * 60 + Number(m || 0));
-		if (!Number.isFinite(minutos) || minutos < 1) return void toast.error("Escreva as horas, ex.: 1:30 ou 1,5");
+		const minutos = lerHoras(horas);
+		if (!minutos) return void toast.error("Escreva as horas, ex.: 1:30 ou 1,5");
 		iniciar(async () => {
 			const r = await acoes.registrarHoras(criativoId, { minutos, dia });
 			if (!r.ok) return void toast.error(r.erro);
@@ -128,11 +141,30 @@ export function AbaHoras({
 		});
 	}
 
-	function apagar(id: string) {
+	function salvarEdicao(e: React.FormEvent) {
+		e.preventDefault();
+		if (!editando) return;
+		const minutos = lerHoras(editando.horas);
+		if (!minutos) return void toast.error("Escreva as horas, ex.: 1:30 ou 1,5");
 		iniciar(async () => {
-			const r = await acoes.excluirHoras(id);
+			const r = await acoes.editarHoras(editando.id, { minutos, dia: editando.dia });
 			if (!r.ok) return void toast.error(r.erro);
+			setEditando(null);
+			toast("Registro corrigido");
 			router.refresh();
+		});
+	}
+
+	function apagar(r: RegistroTela) {
+		iniciar(async () => {
+			const x = await acoes.excluirHoras(r.id);
+			if (!x.ok) return void toast.error(x.erro);
+			router.refresh();
+			avisarComDesfazer(`${duracao(r.minutos)} de ${r.pessoa} excluídas`, async () => {
+				const d = await acoes.restaurarHoras(r.id);
+				if (!d.ok) return void toast.error(d.erro);
+				router.refresh();
+			});
 		});
 	}
 
@@ -190,27 +222,74 @@ export function AbaHoras({
 				<p className="text-sm text-suave">Nenhuma hora registrada ainda. Use “Iniciar” no criativo ou registre aqui.</p>
 			) : (
 				<ul className="flex flex-col">
-					{registros.map((r) => (
-						<li key={r.id} className="flex items-center gap-3 border-borda border-b py-2.5 text-sm last:border-0">
-							<span className="w-16 shrink-0 text-suave text-xs tabular-nums">{dataCurta(deIso(r.dia))}</span>
-							<span className="min-w-0 flex-1 truncate text-texto-2">
-								<strong className="font-semibold text-texto">{r.pessoa}</strong> ·{" "}
-								{rotuloDoStatus(r.passo as StatusCriativo)}
-								{r.criativo && <span className="text-suave"> · {r.criativo}</span>}
-							</span>
-							<span className="font-semibold tabular-nums">{duracao(r.minutos)}</span>
-							{(r.membroId === euId || podeModerar) && (
-								<button
-									type="button"
-									onClick={() => apagar(r.id)}
-									aria-label="Apagar registro"
-									className="rounded-md p-1 text-suave hover:bg-erro-bg hover:text-erro"
-								>
-									<Trash2 className="size-3.5" />
-								</button>
-							)}
-						</li>
-					))}
+					{registros.map((r) =>
+						editando?.id === r.id ? (
+							<li key={r.id} className="border-borda border-b py-2.5 last:border-0">
+								<form onSubmit={salvarEdicao} className="flex flex-wrap items-end gap-2 text-sm">
+									<label htmlFor={`${uid}-eh`} className="flex w-24 flex-col gap-1 font-medium text-texto-2 text-xs">
+										Horas
+										<Input
+											id={`${uid}-eh`}
+											value={editando.horas}
+											onChange={(e) => setEditando({ ...editando, horas: e.target.value })}
+											autoFocus
+											className="h-9"
+										/>
+									</label>
+									<label htmlFor={`${uid}-ed`} className="flex w-40 flex-col gap-1 font-medium text-texto-2 text-xs">
+										Dia
+										<Input
+											id={`${uid}-ed`}
+											type="date"
+											value={editando.dia}
+											onChange={(e) => setEditando({ ...editando, dia: e.target.value })}
+											className="h-9"
+										/>
+									</label>
+									<span className="flex-1" />
+									<Button type="button" variant="ghost" size="sm" onClick={() => setEditando(null)}>
+										Cancelar
+									</Button>
+									<Button type="submit" size="sm" disabled={salvando}>
+										Salvar
+									</Button>
+								</form>
+							</li>
+						) : (
+							<li key={r.id} className="flex items-center gap-3 border-borda border-b py-2.5 text-sm last:border-0">
+								<span className="w-16 shrink-0 text-suave text-xs tabular-nums">{dataCurta(deIso(r.dia))}</span>
+								<span className="min-w-0 flex-1 truncate text-texto-2">
+									<strong className="font-semibold text-texto">{r.pessoa}</strong> ·{" "}
+									{rotuloDoStatus(r.passo as StatusCriativo)}
+									{r.criativo && <span className="text-suave"> · {r.criativo}</span>}
+								</span>
+								<span className="font-semibold tabular-nums">{duracao(r.minutos)}</span>
+								{mexer && (r.membroId === euId || podeModerar) && (
+									<span className="flex items-center gap-0.5">
+										<button
+											type="button"
+											onClick={() => setEditando({ id: r.id, horas: paraTexto(r.minutos), dia: r.dia })}
+											aria-label="Editar registro"
+											title="Editar registro"
+											className="rounded-md p-1 text-suave hover:bg-destaque-bg hover:text-destaque"
+										>
+											<Pencil className="size-3.5" />
+										</button>
+										<button
+											type="button"
+											onClick={() => apagar(r)}
+											aria-label="Excluir registro"
+											title="Excluir registro"
+											disabled={salvando}
+											className="rounded-md p-1 text-suave hover:bg-erro-bg hover:text-erro"
+										>
+											<Trash2 className="size-3.5" />
+										</button>
+									</span>
+								)}
+							</li>
+						),
+					)}
 				</ul>
 			)}
 		</div>

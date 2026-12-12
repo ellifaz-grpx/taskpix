@@ -9,6 +9,7 @@ import * as acoes from "@/app/(app)/criativos/acoes";
 import { Iniciais } from "@/components/clientes/visual";
 import { ListaDeArquivos } from "@/components/producao/arquivos";
 import { CaixaDeComentario, ListaDeComentarios } from "@/components/producao/comentarios";
+import { AcoesDoCriativo } from "@/components/producao/editar-criativo";
 import { Historico, textoDaTransicao } from "@/components/producao/historico";
 import { Cronometro, duracao, type RegistroTela } from "@/components/producao/horas";
 import { AvisoCliente, BarraDeFases, IconeBandeja } from "@/components/producao/visual";
@@ -62,6 +63,7 @@ type Comentario = {
 	versaoId: string | null;
 	resolvido: boolean;
 	criadoEm: string;
+	editadoEm: string | null;
 	autorId: string | null;
 	autor: string;
 };
@@ -94,6 +96,7 @@ export function TelaCriativo({
 	podeAtribuir,
 	editavel,
 	lixeira,
+	criativoExcluido,
 }: {
 	eu: Ator;
 	criativo: Criativo;
@@ -114,6 +117,8 @@ export function TelaCriativo({
 	podeAtribuir: boolean;
 	editavel: boolean;
 	lixeira: boolean;
+	/** O próprio criativo foi excluído (e não a pauta, o projeto ou o cliente): dá para restaurar aqui. */
+	criativoExcluido: boolean;
 }) {
 	const router = useRouter();
 	const [movendo, iniciar] = useTransition();
@@ -195,13 +200,50 @@ export function TelaCriativo({
 								{pauta.titulo}
 							</Link>
 						</nav>
-						<Link
-							href={`/pautas/${pauta.id}`}
-							aria-label="Fechar"
-							className="flex size-8 shrink-0 items-center justify-center rounded-lg text-texto-3 hover:bg-secondary"
-						>
-							<X className="size-[18px]" />
-						</Link>
+						<span className="flex shrink-0 items-center gap-1">
+							{podeGerir && editavel && (
+								<AcoesDoCriativo
+									criativo={{
+										id: c.id,
+										nome: c.nome,
+										tipo: c.tipo,
+										tema: c.tema,
+										responsavelId: c.responsavel?.id ?? null,
+										prazo: c.prazo,
+										editoria: c.editoria || null,
+										objetivo: c.objetivo || null,
+										publicoAlvo: c.publicoAlvo || null,
+									}}
+									pessoas={pessoas}
+									editorias={editorias}
+									depois={`/pautas/${pauta.id}`}
+								/>
+							)}
+							{podeGerir && criativoExcluido && (
+								<Button
+									size="sm"
+									variant="outline"
+									disabled={movendo}
+									onClick={() =>
+										iniciar(async () => {
+											const r = await acoes.restaurarCriativo(c.id);
+											if (!r.ok) return void toast.error(r.erro);
+											toast(`${c.nome} restaurado`);
+											router.refresh();
+										})
+									}
+								>
+									Restaurar
+								</Button>
+							)}
+							<Link
+								href={`/pautas/${pauta.id}`}
+								aria-label="Fechar"
+								className="flex size-8 shrink-0 items-center justify-center rounded-lg text-texto-3 hover:bg-secondary"
+							>
+								<X className="size-[18px]" />
+							</Link>
+						</span>
 					</div>
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<h1 className="font-bold text-2xl tracking-tight lg:text-[32px]">{c.nome}</h1>
@@ -368,9 +410,15 @@ export function TelaCriativo({
 					)}
 				</div>
 
-				<Responsavel c={c} pessoas={pessoas} podeAtribuir={podeAtribuir && editavel} />
+				<Responsavel key={c.prazo ?? ""} c={c} pessoas={pessoas} podeAtribuir={podeAtribuir && editavel} />
 				<Publicacao c={c} editavel={editavel} />
-				<Estrategia c={c} editorias={editorias} objetivos={objetivos} editavel={editavel} />
+				<Estrategia
+					key={`${c.editoria}|${c.objetivo}|${c.publicoAlvo}`}
+					c={c}
+					editorias={editorias}
+					objetivos={objetivos}
+					editavel={editavel}
+				/>
 
 				<div className="flex flex-col gap-2.5 rounded-2xl border border-borda bg-cartao p-5">
 					<h2 className="mb-1 font-semibold text-suave text-xs uppercase tracking-[0.06em]">Material de apoio</h2>
@@ -417,11 +465,7 @@ export function TelaCriativo({
 									}
 								: undefined
 						}
-						excluir={async (id) => {
-							const r = await acoes.excluirComentario(id);
-							if (!r.ok) return void toast.error(r.erro);
-							router.refresh();
-						}}
+						mexer={editavel}
 						vazio={versao ? "Nenhum ajuste nesta versão." : "Nenhum comentário ainda."}
 					/>
 					<CaixaDeComentario

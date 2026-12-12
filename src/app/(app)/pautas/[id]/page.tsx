@@ -66,8 +66,14 @@ export default async function PaginaPauta({ params, searchParams }: PageProps<"/
 			cliente={p.cliente}
 			fase={p.fase}
 			criativos={p.criativos}
+			criativosNaLixeira={p.criativosNaLixeira}
+			pautaExcluida={!!p.pauta.excluidoEm}
 			arquivos={arquivos}
-			comentarios={p.comentarios.map((c) => ({ ...c, criadoEm: c.criadoEm.toISOString() }))}
+			comentarios={p.comentarios.map((c) => ({
+				...c,
+				criadoEm: c.criadoEm.toISOString(),
+				editadoEm: c.editadoEm?.toISOString() ?? null,
+			}))}
 			historico={p.historico.map((h) => ({ ...h, em: h.em.toISOString() }))}
 			horas={p.horas}
 			liberacao={

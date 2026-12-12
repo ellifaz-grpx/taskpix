@@ -308,3 +308,88 @@ describe("cliente Inadimplente e Bloqueado", () => {
 		expect(completa?.fase).toBe("criacao");
 	});
 });
+
+describe("editar e excluir", () => {
+	it("o lápis do criativo muda tema, nome, responsável e estratégia; colaborador não edita", async () => {
+		const { pautaId, projetoId } = await cenario();
+		const c = await criativos.criarCriativo(gestor, pautaId, { tipo: "post", tema: "Natal" });
+		await expect(criativos.editarCriativo(ursula, c.id, { tema: "Ano Novo" })).rejects.toThrow("Só Direção e Gestores");
+		await criativos.editarCriativo(gestor, c.id, {
+			tema: "Ano Novo",
+			responsavelId: ursula.membroId,
+			prazo: "2030-12-01",
+			editoria: "Datas",
+			objetivo: "Relacionamento",
+		});
+		const [x] = await db.select().from(criativo).where(eq(criativo.id, c.id));
+		expect(x).toMatchObject({
+			nome: "Post de Ano Novo",
+			tema: "Ano Novo",
+			tipo: "post",
+			responsavelId: ursula.membroId,
+			prazo: "2030-12-01",
+			editoria: "Datas",
+			objetivo: "Relacionamento",
+			publicoAlvo: null,
+		});
+		// Quem passa a cuidar entra na equipe do projeto.
+		const equipe = await db.select().from(projetoMembro).where(eq(projetoMembro.projetoId, projetoId));
+		expect(equipe.map((m) => m.membroId)).toContain(ursula.membroId);
+	});
+
+	it("criativo excluído sai da lista e da pauta e volta ao restaurar", async () => {
+		const { pautaId } = await cenario();
+		const c = await criativos.criarCriativo(gestor, pautaId, { tipo: "reels", tema: "Natal" });
+		await expect(criativos.excluirCriativo(ursula, c.id)).rejects.toThrow("Só Direção e Gestores");
+		await criativos.excluirCriativo(gestor, c.id);
+		expect((await criativos.listarCriativos()).map((x) => x.id)).not.toContain(c.id);
+		const p = await pautas.pautaCompleta(pautaId);
+		expect(p?.criativosNaLixeira.map((x) => x.id)).toEqual([c.id]);
+		await expect(criativos.editarCriativo(gestor, c.id, { tema: "Outro" })).rejects.toThrow("lixeira");
+		await criativos.restaurarCriativo(gestor, c.id);
+		expect((await criativos.listarCriativos()).map((x) => x.id)).toContain(c.id);
+	});
+
+	it("comentário: só quem escreveu edita; excluir esconde e Desfazer traz de volta", async () => {
+		const { pautaId } = await cenario();
+		const c = await criativos.criarCriativo(gestor, pautaId, { tipo: "post", tema: "Natal" });
+		await criativos.comentar(ursula, { tipo: "criativo", id: c.id }, { texto: "Trocar a fonte" });
+		const [k] = await db.select().from(comentario).where(eq(comentario.criativoId, c.id));
+		const id = (k as typeof comentario.$inferSelect).id;
+
+		await expect(criativos.editarComentario(gestor, id, "Outro texto")).rejects.toThrow("Só quem escreveu");
+		await criativos.editarComentario(ursula, id, "Trocar a fonte do título");
+		let tela = await criativos.criativoCompleto(c.id);
+		expect(tela?.comentarios[0]).toMatchObject({ texto: "Trocar a fonte do título" });
+		expect(tela?.comentarios[0]?.editadoEm).toBeInstanceOf(Date);
+
+		await expect(criativos.excluirComentario(carla, id)).rejects.toThrow("Só quem escreveu");
+		await criativos.excluirComentario(gestor, id);
+		tela = await criativos.criativoCompleto(c.id);
+		expect(tela?.comentarios).toHaveLength(0);
+		// Nada é apagado de verdade.
+		expect(await db.select().from(comentario).where(eq(comentario.id, id))).toHaveLength(1);
+		await criativos.restaurarComentario(gestor, id);
+		tela = await criativos.criativoCompleto(c.id);
+		expect(tela?.comentarios).toHaveLength(1);
+	});
+
+	it("horas: quem registrou corrige e exclui com Desfazer; outro colaborador não", async () => {
+		const { pautaId } = await cenario();
+		const c = await criativos.criarCriativo(gestor, pautaId, { tipo: "post", tema: "Natal" });
+		await criativos.registrarHoras(ursula, c.id, { minutos: 30, dia: "2030-01-10" });
+		let tela = await criativos.criativoCompleto(c.id);
+		const id = tela?.horas[0]?.id as string;
+
+		await expect(criativos.editarHoras(carla, id, { minutos: 60 })).rejects.toThrow("Só quem registrou");
+		await criativos.editarHoras(ursula, id, { minutos: 90, dia: "2030-01-11" });
+		tela = await criativos.criativoCompleto(c.id);
+		expect(tela?.horas[0]).toMatchObject({ minutos: 90, dia: "2030-01-11" });
+
+		await criativos.excluirHoras(ursula, id);
+		expect((await criativos.criativoCompleto(c.id))?.horas).toHaveLength(0);
+		expect((await pautas.pautaCompleta(pautaId))?.horas).toHaveLength(0);
+		await criativos.restaurarHoras(ursula, id);
+		expect((await criativos.criativoCompleto(c.id))?.horas).toHaveLength(1);
+	});
+});

@@ -1,9 +1,10 @@
 "use client";
 
-import { ExternalLink, Link2, Trash2, Upload } from "lucide-react";
+import { ExternalLink, Link2, Pencil, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
+import { DialogoArquivo, useExcluirArquivo } from "@/components/arquivos/editar";
 import { enviarArquivo, tamanhoLegivel } from "@/components/arquivos/enviar";
 import { Button } from "@/components/ui/button";
 import { Campo } from "@/components/ui/campos";
@@ -77,12 +78,8 @@ export function AbaArquivos({
 		window.open(r.dados, "_blank", "noopener");
 	}
 
-	async function excluir(a: Arquivo) {
-		const r = await acoes.excluirArquivo(projetoId, a.id);
-		if (!r.ok) return void toast.error(r.erro);
-		toast(`"${a.nome}" removido`);
-		router.refresh();
-	}
+	const [editando, setEditando] = useState<Arquivo | null>(null);
+	const excluir = useExcluirArquivo();
 
 	return (
 		<section className="flex flex-col gap-3 rounded-2xl border border-borda bg-cartao p-4 md:p-5">
@@ -115,14 +112,26 @@ export function AbaArquivos({
 							{a.origem !== "sistema" && <ExternalLink className="size-4 flex-none text-suave" />}
 						</button>
 						{podeEnviar && (
-							<button
-								type="button"
-								aria-label={`Remover ${a.nome}`}
-								onClick={() => excluir(a)}
-								className="rounded-lg p-1.5 text-suave hover:bg-erro-bg hover:text-erro"
-							>
-								<Trash2 className="size-4" />
-							</button>
+							<span className="flex flex-none items-center gap-0.5">
+								<button
+									type="button"
+									aria-label={`Editar ${a.nome}`}
+									title="Editar"
+									onClick={() => setEditando(a)}
+									className="rounded-lg p-1.5 text-suave hover:bg-destaque-bg hover:text-destaque"
+								>
+									<Pencil className="size-4" />
+								</button>
+								<button
+									type="button"
+									aria-label={`Excluir ${a.nome}`}
+									title="Excluir"
+									onClick={() => excluir(a)}
+									className="rounded-lg p-1.5 text-suave hover:bg-erro-bg hover:text-erro"
+								>
+									<Trash2 className="size-4" />
+								</button>
+							</span>
 						)}
 					</li>
 				))}
@@ -164,6 +173,7 @@ export function AbaArquivos({
 				<p className="text-suave text-xs">Até 2 GB por arquivo. Acima disso, use a pasta do projeto no Drive.</p>
 			)}
 			{link && <DialogoLink projetoId={projetoId} fechar={() => setLink(false)} />}
+			{editando && <DialogoArquivo arquivo={editando} fechar={() => setEditando(null)} />}
 		</section>
 	);
 }

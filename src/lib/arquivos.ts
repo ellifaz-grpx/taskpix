@@ -207,11 +207,11 @@ export async function adicionarLink(ator: AtorRegra, donoOuProjeto: string | Don
 	return r as { id: string };
 }
 
-async function arquivoComDono(ator: AtorRegra, arquivoId: string) {
+async function arquivoComDono(ator: AtorRegra, arquivoId: string, comExcluido = false) {
 	const [a] = await db
 		.select()
 		.from(arquivo)
-		.where(and(eq(arquivo.id, arquivoId), isNull(arquivo.excluidoEm)));
+		.where(and(eq(arquivo.id, arquivoId), comExcluido ? undefined : isNull(arquivo.excluidoEm)));
 	if (!a) throw new ErroDeRegra("Arquivo não encontrado.");
 	if (a.contratoId) await pastaDoDono(ator, { tipo: "contrato", id: a.contratoId, categoria: "contrato" });
 	else if (!a.projetoId && !a.pautaId && !a.criativoId && !a.versaoId) throw new ErroDeRegra("Arquivo não encontrado.");
@@ -232,15 +232,57 @@ export async function linkDoArquivo(ator: AtorRegra, arquivoId: string) {
 	return urlDeDownload(a.storageKey as string, a.nome);
 }
 
-/** Tira da lista. O arquivo some do storage pelo job da lixeira (Etapa 5). */
-export async function excluirArquivo(ator: AtorRegra, arquivoId: string) {
-	const a = await arquivoComDono(ator, arquivoId);
+/** Quem pode enviar para o mesmo lugar pode renomear, excluir e restaurar. */
+async function arquivoParaMexer(ator: AtorRegra, arquivoId: string, comExcluido = false) {
+	const a = await arquivoComDono(ator, arquivoId, comExcluido);
 	if (a.projetoId) await pastaDoDono(ator, { tipo: "projeto", id: a.projetoId, categoria: "documento" });
 	if (a.pautaId) await pastaDoDono(ator, { tipo: "pauta", id: a.pautaId, categoria: "documento" });
 	if (a.criativoId) await pastaDoDono(ator, { tipo: "criativo", id: a.criativoId, categoria: "conteudo" });
 	if (a.versaoId) await pastaDoDono(ator, { tipo: "versao", id: a.versaoId, categoria: "peca_final" });
+	return a;
+}
+
+const onde = (a: typeof arquivo.$inferSelect) => ({
+	projetoId: a.projetoId,
+	contratoId: a.contratoId,
+	pautaId: a.pautaId,
+	criativoId: a.criativoId,
+});
+
+/** Lápis do arquivo: troca o nome (e o endereço, se for link). */
+export async function editarArquivo(ator: AtorRegra, arquivoId: string, dados: { nome: string; url?: string }) {
+	const a = await arquivoParaMexer(ator, arquivoId);
+	const nome = dados.nome.trim();
+	if (!nome) throw new ErroDeRegra("Escreva o nome.");
+	if (nome.length > 200) throw new ErroDeRegra("Use até 200 caracteres no nome.");
+	const mudar: Partial<typeof arquivo.$inferInsert> = { nome };
+	if (dados.url !== undefined && a.origem !== "sistema") {
+		let url: URL;
+		try {
+			url = new URL(dados.url.trim());
+		} catch {
+			throw new ErroDeRegra("Cole um link completo, começando com https://");
+		}
+		if (url.protocol !== "https:" && url.protocol !== "http:") throw new ErroDeRegra("Cole um link da web.");
+		mudar.url = url.toString();
+		mudar.origem = /(^|\.)google\.com$/.test(url.hostname) ? "drive" : "link";
+	}
+	await db.update(arquivo).set(mudar).where(eq(arquivo.id, arquivoId));
+	return onde(a);
+}
+
+/** Tira da lista. O arquivo some do storage pelo job da lixeira (Etapa 5). */
+export async function excluirArquivo(ator: AtorRegra, arquivoId: string) {
+	const a = await arquivoParaMexer(ator, arquivoId);
 	await db.update(arquivo).set({ excluidoEm: new Date() }).where(eq(arquivo.id, arquivoId));
-	return { projetoId: a.projetoId, contratoId: a.contratoId, pautaId: a.pautaId };
+	return onde(a);
+}
+
+/** "Desfazer" depois de excluir. */
+export async function restaurarArquivo(ator: AtorRegra, arquivoId: string) {
+	const a = await arquivoParaMexer(ator, arquivoId, true);
+	await db.update(arquivo).set({ excluidoEm: null }).where(eq(arquivo.id, arquivoId));
+	return onde(a);
 }
 
 export async function arquivosDoProjeto(projetoId: string) {

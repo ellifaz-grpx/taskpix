@@ -1,11 +1,12 @@
 "use client";
 
-import { ExternalLink, FileText, Link2, Play, Plus, Trash2 } from "lucide-react";
+import { ExternalLink, FileText, Link2, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import type { DonoProducao } from "@/app/(app)/arquivos/acoes";
 import * as acoes from "@/app/(app)/arquivos/acoes";
+import { DialogoArquivo, useExcluirArquivo } from "@/components/arquivos/editar";
 import { tamanhoLegivel } from "@/components/arquivos/enviar";
 import { useEnvios } from "@/components/arquivos/envios";
 import { Button } from "@/components/ui/button";
@@ -93,6 +94,7 @@ export function GradeDeConteudo({
 	colunas?: string;
 }) {
 	const env = useEnviarPara(dono, onde);
+	const excluir = useExcluirArquivo();
 	return (
 		<div
 			{...(podeEnviar ? env.zona : {})}
@@ -102,8 +104,19 @@ export function GradeDeConteudo({
 			{arquivos.length > 0 && (
 				<ul className={cn("grid gap-2", colunas)}>
 					{arquivos.map((a) => (
-						<li key={a.id}>
+						<li key={a.id} className="group relative">
 							<Miniatura a={a} className={proporcao} />
+							{podeEnviar && (
+								<button
+									type="button"
+									onClick={() => excluir(a)}
+									aria-label={`Excluir ${a.nome}`}
+									title="Excluir"
+									className="absolute top-1 right-1 rounded-md bg-white/90 p-1 text-texto-3 opacity-100 hover:text-erro sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+								>
+									<Trash2 className="size-3.5" />
+								</button>
+							)}
 						</li>
 					))}
 				</ul>
@@ -187,14 +200,8 @@ export function ListaDeArquivos({
 		});
 	}
 
-	function apagar(a: ArquivoTela) {
-		iniciar(async () => {
-			const r = await acoes.excluirArquivo(a.id);
-			if (!r.ok) return void toast.error(r.erro);
-			toast(`"${a.nome}" removido`);
-			router.refresh();
-		});
-	}
+	const [editando, setEditando] = useState<ArquivoTela | null>(null);
+	const excluir = useExcluirArquivo();
 
 	return (
 		<div
@@ -231,14 +238,26 @@ export function ListaDeArquivos({
 							</span>
 							<ExternalLink className="size-3.5 shrink-0 text-suave" aria-hidden />
 							{podeEnviar && (
-								<button
-									type="button"
-									onClick={() => apagar(a)}
-									aria-label={`Remover ${a.nome}`}
-									className="rounded-md p-1 text-suave hover:bg-erro-bg hover:text-erro"
-								>
-									<Trash2 className="size-3.5" />
-								</button>
+								<span className="flex shrink-0 items-center gap-0.5">
+									<button
+										type="button"
+										onClick={() => setEditando(a)}
+										aria-label={`Editar ${a.nome}`}
+										title="Editar"
+										className="rounded-md p-1 text-suave hover:bg-destaque-bg hover:text-destaque"
+									>
+										<Pencil className="size-3.5" />
+									</button>
+									<button
+										type="button"
+										onClick={() => excluir(a)}
+										aria-label={`Excluir ${a.nome}`}
+										title="Excluir"
+										className="rounded-md p-1 text-suave hover:bg-erro-bg hover:text-erro"
+									>
+										<Trash2 className="size-3.5" />
+									</button>
+								</span>
 							)}
 						</li>
 					))}
@@ -296,6 +315,7 @@ export function ListaDeArquivos({
 						)}
 					</div>
 				))}
+			{editando && <DialogoArquivo arquivo={editando} fechar={() => setEditando(null)} />}
 		</div>
 	);
 }

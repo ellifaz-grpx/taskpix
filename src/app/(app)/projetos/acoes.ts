@@ -161,10 +161,3 @@ export async function adicionarLink(projetoId: string, a: { nome: string; url: s
 export async function linkDoArquivo(arquivoId: string) {
 	return executar(async () => arquivos.linkDoArquivo(await exigirSessaoAcao(), Id.parse(arquivoId)));
 }
-
-export async function excluirArquivo(projetoId: string, arquivoId: string) {
-	return executar(async () => {
-		await arquivos.excluirArquivo(await exigirSessaoAcao(), Id.parse(arquivoId));
-		atualizar(projetoId);
-	});
-}

@@ -72,7 +72,11 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 			versoes={c.versoes.map((v) => ({ ...v, enviadaEm: v.enviadaEm.toISOString() }))}
 			pecas={arquivos.filter((a) => a.versaoId)}
 			material={arquivos.filter((a) => !a.versaoId)}
-			comentarios={c.comentarios.map((x) => ({ ...x, criadoEm: x.criadoEm.toISOString() }))}
+			comentarios={c.comentarios.map((x) => ({
+				...x,
+				criadoEm: x.criadoEm.toISOString(),
+				editadoEm: x.editadoEm?.toISOString() ?? null,
+			}))}
 			historico={c.historico.map((h) => ({ ...h, em: h.em.toISOString() }))}
 			horas={c.horas}
 			pessoas={pessoas.map((p) => ({ id: p.id, nome: p.apelido || p.nome }))}
@@ -82,6 +86,7 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 			podeAtribuir={pode(eu.perfil, "criativo.atribuir")}
 			editavel={!c.lixeira && c.cliente.status !== "arquivado"}
 			lixeira={c.lixeira}
+			criativoExcluido={!!c.c.excluidoEm && !c.pauta.excluidoEm && !c.projeto.excluidoEm && !c.cliente.excluidoEm}
 		/>
 	);
 }

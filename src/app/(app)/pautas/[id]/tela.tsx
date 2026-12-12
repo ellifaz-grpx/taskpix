@@ -1,12 +1,16 @@
 "use client";
 
-import { Copy, Link2, Plus, X } from "lucide-react";
+import { Copy, Link2, Pencil, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import * as acoesCriativo from "@/app/(app)/criativos/acoes";
 import * as acoes from "@/app/(app)/pautas/acoes";
+import { DialogoPauta } from "@/app/(app)/projetos/[id]/pautas";
+import * as acoesProjeto from "@/app/(app)/projetos/acoes";
 import { Iniciais } from "@/components/clientes/visual";
+import { BotaoLixeira } from "@/components/estados";
 import {
 	type ArquivoTela,
 	GradeDeConteudo,
@@ -15,6 +19,7 @@ import {
 	useEnviarPara,
 } from "@/components/producao/arquivos";
 import { CaixaDeComentario, ListaDeComentarios } from "@/components/producao/comentarios";
+import { AcoesDoCriativo, paraEdicao } from "@/components/producao/editar-criativo";
 import { Historico, textoDaTransicao } from "@/components/producao/historico";
 import { AbaHoras, type RegistroTela } from "@/components/producao/horas";
 import { NovoCriativoModal } from "@/components/producao/novo-criativo";
@@ -23,8 +28,16 @@ import { Button } from "@/components/ui/button";
 import { Select, Textarea } from "@/components/ui/campos";
 import { Input } from "@/components/ui/input";
 import type { LinhaCriativo } from "@/lib/criativos";
-import { type Ator, FASES, type Fase, ROTULO_FASE, type StatusCliente } from "@/lib/fluxo";
-import { dataCurta, deIso, isoDoDia, plural } from "@/lib/formato";
+import {
+	type Ator,
+	FASES,
+	type Fase,
+	ROTULO_FASE,
+	ROTULO_TIPO,
+	type StatusCliente,
+	type TipoCriativo,
+} from "@/lib/fluxo";
+import { dataCurta, deIso, diasEntre, isoDoDia, plural } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { type DadosLiberacao, PainelLiberacao } from "./liberacao";
 
@@ -55,6 +68,8 @@ export function TelaPauta({
 	cliente,
 	fase,
 	criativos,
+	criativosNaLixeira,
+	pautaExcluida,
 	arquivos,
 	comentarios,
 	historico,
@@ -75,8 +90,17 @@ export function TelaPauta({
 	cliente: { id: string; nome: string; status: StatusCliente };
 	fase: Fase;
 	criativos: LinhaCriativo[];
+	criativosNaLixeira: { id: string; nome: string; tipo: TipoCriativo; excluidoEm: string }[];
+	pautaExcluida: boolean;
 	arquivos: Arquivo[];
-	comentarios: { id: string; texto: string; criadoEm: string; autorId: string | null; autor: string }[];
+	comentarios: {
+		id: string;
+		texto: string;
+		criadoEm: string;
+		editadoEm: string | null;
+		autorId: string | null;
+		autor: string;
+	}[];
 	historico: { id: string; criativo: string; de: string | null; para: string; tipo: string; em: string; por: string }[];
 	horas: RegistroTela[];
 	liberacao: DadosLiberacao | null;
@@ -90,7 +114,10 @@ export function TelaPauta({
 }) {
 	const router = useRouter();
 	const [novo, setNovo] = useState(false);
+	const [editarPauta, setEditarPauta] = useState(false);
+	const [verLixeira, setVerLixeira] = useState(false);
 	const [movendo, iniciar] = useTransition();
+	const gerir = podeGerir && editavel;
 	const conteudo = arquivos.filter((a) => a.categoria === "conteudo");
 	const referencias = arquivos.filter((a) => a.categoria === "referencia");
 	const documentos = arquivos.filter((a) => a.categoria === "documento" && a.origem === "sistema");
@@ -150,13 +177,52 @@ export function TelaPauta({
 								{projeto.nome}
 							</Link>
 						</p>
-						<Link
-							href={`/projetos/${projeto.id}`}
-							aria-label="Fechar"
-							className="flex size-8 items-center justify-center rounded-lg text-texto-3 hover:bg-secondary"
-						>
-							<X className="size-[18px]" />
-						</Link>
+						<span className="flex items-center gap-1">
+							{gerir && (
+								<>
+									<button
+										type="button"
+										aria-label={`Editar a pauta ${pauta.titulo}`}
+										title="Editar pauta"
+										onClick={() => setEditarPauta(true)}
+										className="flex size-8 items-center justify-center rounded-lg text-suave hover:bg-destaque-bg hover:text-destaque"
+									>
+										<Pencil className="size-4" />
+									</button>
+									<BotaoLixeira
+										className="size-8 justify-center"
+										rotulo={`Excluir a pauta ${pauta.titulo}`}
+										titulo={`Excluir a pauta ${pauta.titulo}?`}
+										descricao="A pauta e os criativos dela vão para a lixeira do projeto. Dá para restaurar por 30 dias."
+										aviso={`Pauta "${pauta.titulo}" foi para a lixeira.`}
+										excluir={() => acoesProjeto.excluirPauta(pauta.id)}
+										restaurar={() => acoesProjeto.restaurarPauta(pauta.id)}
+										depois={`/projetos/${projeto.id}`}
+									/>
+								</>
+							)}
+							{podeGerir && pautaExcluida && (
+								<Button
+									size="sm"
+									variant="outline"
+									onClick={async () => {
+										const r = await acoesProjeto.restaurarPauta(pauta.id);
+										if (!r.ok) return void toast.error(r.erro);
+										toast(`Pauta "${pauta.titulo}" restaurada`);
+										router.refresh();
+									}}
+								>
+									Restaurar
+								</Button>
+							)}
+							<Link
+								href={`/projetos/${projeto.id}`}
+								aria-label="Fechar"
+								className="flex size-8 items-center justify-center rounded-lg text-texto-3 hover:bg-secondary"
+							>
+								<X className="size-[18px]" />
+							</Link>
+						</span>
 					</div>
 					<div className="flex flex-wrap items-center gap-2.5">
 						<h1 className="font-bold text-2xl tracking-tight lg:text-[32px]">{pauta.titulo}</h1>
@@ -219,7 +285,7 @@ export function TelaPauta({
 					)}
 					{aba === "geral" && (
 						<>
-							<Briefing pauta={pauta} referencias={referencias} editavel={editavel} />
+							<Briefing key={pauta.briefing} pauta={pauta} referencias={referencias} editavel={editavel} />
 							<section className="flex flex-col gap-1">
 								<div className="mb-2 flex items-center justify-between">
 									<h2 className="font-semibold text-suave text-xs uppercase tracking-[0.06em]">
@@ -238,12 +304,20 @@ export function TelaPauta({
 									</p>
 								) : (
 									<>
-										<div className="hidden grid-cols-[minmax(0,1fr)_80px_110px_64px_150px] gap-3 px-3 pb-2 text-suave text-xs md:grid">
+										<div
+											className={cn(
+												"hidden gap-3 px-3 pb-2 text-suave text-xs md:grid",
+												gerir
+													? "grid-cols-[minmax(0,1fr)_80px_110px_64px_150px_64px]"
+													: "grid-cols-[minmax(0,1fr)_80px_110px_64px_150px]",
+											)}
+										>
 											<span>Criativo</span>
 											<span>Tipo</span>
 											<span>Responsável</span>
 											<span>Prazo</span>
 											<span>Status</span>
+											{gerir && <span className="sr-only">Ações</span>}
 										</div>
 										<ul className="flex flex-col gap-1.5">
 											{criativos.map((c) => {
@@ -251,7 +325,12 @@ export function TelaPauta({
 												return (
 													<li
 														key={c.id}
-														className="relative flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[10px] border border-[#F0EFEC] p-3 text-sm hover:bg-fundo md:grid md:grid-cols-[minmax(0,1fr)_80px_110px_64px_150px]"
+														className={cn(
+															"relative flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[10px] border border-[#F0EFEC] p-3 text-sm hover:bg-fundo md:grid",
+															gerir
+																? "md:grid-cols-[minmax(0,1fr)_80px_110px_64px_150px_64px]"
+																: "md:grid-cols-[minmax(0,1fr)_80px_110px_64px_150px]",
+														)}
 													>
 														<Link
 															href={`/criativos/${c.id}`}
@@ -274,12 +353,68 @@ export function TelaPauta({
 															{c.prazo ? dataCurta(deIso(c.prazo)) : "—"}
 														</span>
 														<EtiquetaPasso status={c.status} className="justify-self-start" />
+														{gerir && (
+															<AcoesDoCriativo
+																criativo={paraEdicao(c)}
+																pessoas={pessoas}
+																editorias={editorias}
+																className="ml-auto md:justify-self-end"
+															/>
+														)}
 													</li>
 												);
 											})}
 										</ul>
 										<LegendaFases className="px-3 pt-2" />
 									</>
+								)}
+								{podeGerir && criativosNaLixeira.length > 0 && (
+									<div className="mt-2 flex flex-col gap-1.5">
+										<button
+											type="button"
+											aria-expanded={verLixeira}
+											onClick={() => setVerLixeira((v) => !v)}
+											className="self-start px-3 text-[13px] text-texto-3 hover:text-texto"
+										>
+											{verLixeira ? "Esconder" : "Ver"} a lixeira · {criativosNaLixeira.length}
+										</button>
+										{verLixeira && (
+											<ul className="flex flex-col gap-1.5">
+												{criativosNaLixeira.map((c) => (
+													<li
+														key={c.id}
+														className="flex items-center gap-3 rounded-[10px] border border-borda border-dashed p-3 text-sm"
+													>
+														<span className="min-w-0 flex-1 truncate text-texto-3">
+															{c.nome}{" "}
+															<span className="text-suave text-xs">
+																· {ROTULO_TIPO[c.tipo]} · apagado de vez em{" "}
+																{plural(
+																	Math.max(0, 30 - diasEntre(isoDoDia(new Date(c.excluidoEm)), hoje)),
+																	"dia",
+																	"dias",
+																)}
+															</span>
+														</span>
+														{!pautaExcluida && editavel && (
+															<Button
+																size="sm"
+																variant="outline"
+																onClick={async () => {
+																	const r = await acoesCriativo.restaurarCriativo(c.id);
+																	if (!r.ok) return void toast.error(r.erro);
+																	toast(`${c.nome} restaurado`);
+																	router.refresh();
+																}}
+															>
+																Restaurar
+															</Button>
+														)}
+													</li>
+												))}
+											</ul>
+										)}
+									</div>
 								)}
 							</section>
 							<RoteiroLegenda pauta={pauta} editavel={editavel} />
@@ -292,6 +427,7 @@ export function TelaPauta({
 								pessoas={pessoas}
 								euId={eu.membroId}
 								podeModerar={podeGerir}
+								mexer={editavel}
 								vazio="Nenhum comentário nesta pauta ainda."
 							/>
 							{caixa}
@@ -323,6 +459,7 @@ export function TelaPauta({
 							criativos={editavel ? criativos : []}
 							euId={eu.membroId}
 							podeModerar={podeGerir}
+							mexer={editavel}
 						/>
 					)}
 					{aba === "historico" && (
@@ -407,12 +544,21 @@ export function TelaPauta({
 						pessoas={pessoas}
 						euId={eu.membroId}
 						podeModerar={podeGerir}
+						mexer={editavel}
 						limite={2}
 					/>
 					{caixa}
 				</div>
 			</aside>
 
+			{editarPauta && (
+				<DialogoPauta
+					projetoId={projeto.id}
+					pauta={{ id: pauta.id, titulo: pauta.titulo, prazo: pauta.prazo, briefing: pauta.briefing }}
+					pedeLiberacao={false}
+					fechar={() => setEditarPauta(false)}
+				/>
+			)}
 			{novo && (
 				<NovoCriativoModal
 					aberto

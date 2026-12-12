@@ -91,13 +91,6 @@ export async function linkDoArquivo(arquivoId: string) {
 	return executar(async () => arquivos.linkDoArquivo(await exigirSessaoAcao(), Id.parse(arquivoId)));
 }
 
-export async function excluirArquivo(arquivoId: string) {
-	return executar(async () => {
-		await arquivos.excluirArquivo(await exigirSessaoAcao(), Id.parse(arquivoId));
-		revalidatePath("/", "layout");
-	});
-}
-
 export async function excluirCliente(clienteId: string) {
 	return executar(async () => {
 		await clientes.excluirCliente(await exigir("cliente.excluir"), Id.parse(clienteId));
@@ -108,6 +101,20 @@ export async function excluirCliente(clienteId: string) {
 export async function restaurarCliente(clienteId: string) {
 	return executar(async () => {
 		await clientes.restaurarCliente(await exigir("cliente.excluir"), Id.parse(clienteId));
+		revalidatePath("/", "layout");
+	});
+}
+
+export async function excluirContrato(contratoId: string) {
+	return executar(async () => {
+		await clientes.excluirContrato(await exigir("contrato.ver_editar"), Id.parse(contratoId));
+		revalidatePath("/", "layout");
+	});
+}
+
+export async function restaurarContrato(contratoId: string) {
+	return executar(async () => {
+		await clientes.excluirContrato(await exigir("contrato.ver_editar"), Id.parse(contratoId), false);
 		revalidatePath("/", "layout");
 	});
 }

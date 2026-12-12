@@ -311,14 +311,14 @@ export function AbaPautas({
 	);
 }
 
-function DialogoPauta({
+export function DialogoPauta({
 	projetoId,
 	pauta,
 	pedeLiberacao,
 	fechar,
 }: {
 	projetoId: string;
-	pauta: Pauta | null;
+	pauta: Pick<Pauta, "id" | "titulo" | "prazo" | "briefing"> | null;
 	pedeLiberacao: boolean;
 	fechar: () => void;
 }) {
