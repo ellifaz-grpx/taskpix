@@ -40,6 +40,7 @@ import {
 import { dataCurta, deIso, diasEntre, isoDoDia, plural } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import { type DadosLiberacao, PainelLiberacao } from "./liberacao";
+import { type DadosPortal, PainelPortal } from "./portal";
 
 export type Aba = "geral" | "comentarios" | "documentos" | "links" | "horas" | "historico";
 
@@ -78,6 +79,7 @@ export function TelaPauta({
 	pessoas,
 	editorias,
 	podeGerir,
+	portal,
 	podeLiberar,
 	editavel,
 	lixeira,
@@ -107,6 +109,7 @@ export function TelaPauta({
 	pessoas: { id: string; nome: string }[];
 	editorias: string[];
 	podeGerir: boolean;
+	portal: DadosPortal | null;
 	podeLiberar: boolean;
 	editavel: boolean;
 	lixeira: boolean;
@@ -478,6 +481,7 @@ export function TelaPauta({
 			</main>
 
 			<aside className="flex w-full flex-[1_1_340px] flex-col gap-4">
+				{portal && (portal.link || portal.prontos.length > 0) && <PainelPortal pautaId={pauta.id} dados={portal} />}
 				{podeGerir && editavel && criativos.length > 0 && (
 					<div className="flex flex-col gap-2 rounded-2xl border border-borda bg-cartao p-5">
 						<label htmlFor="etapa-pauta" className="flex flex-col gap-1.5 font-medium text-texto-3 text-xs">

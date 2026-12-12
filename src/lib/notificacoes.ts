@@ -15,7 +15,8 @@ export type Evento =
 	| "aprovado_cliente"
 	| "liberacao_pedido"
 	| "liberacao_decidida"
-	| "criativo_atribuido";
+	| "criativo_atribuido"
+	| "novo_link_portal";
 
 type Aviso = { evento: Evento; titulo: string; href: string; dados?: Record<string, unknown> };
 

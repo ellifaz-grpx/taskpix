@@ -83,3 +83,53 @@ export function emailLinkDeAcesso(d: { para: string; url: string }): Email {
 		}),
 	};
 }
+
+export function emailPortal(d: {
+	para: string;
+	contato: string;
+	cliente: string;
+	pauta: string;
+	quantos: number;
+	url: string;
+	validoAte: string;
+}): Email {
+	const itens = d.quantos === 1 ? "1 criativo" : `${d.quantos} criativos`;
+	return {
+		para: d.para,
+		assunto: `${d.pauta}: conteúdo para aprovar`,
+		...modelo({
+			titulo: "Conteúdo pronto para você aprovar",
+			paragrafos: [
+				`Olá, ${d.contato.split(" ")[0]}. A Girapix preparou ${itens} da pauta "${d.pauta}" (${d.cliente}).`,
+				"Abra o link para ver cada peça com a legenda. Aprove ou peça um ajuste dizendo o que mudar. Não precisa de senha.",
+			],
+			botao: "Ver e aprovar",
+			url: d.url,
+			rodape: `O link vale até ${d.validoAte}. Ele é só seu: cada aprovação fica registrada com nome, data e horário.`,
+		}),
+	};
+}
+
+export function emailLembretePortal(d: {
+	para: string;
+	contato: string;
+	pauta: string;
+	pendentes: number;
+	url: string;
+}): Email {
+	const itens = d.pendentes === 1 ? "1 criativo esperando" : `${d.pendentes} criativos esperando`;
+	return {
+		para: d.para,
+		assunto: `Lembrete: ${d.pauta} aguarda sua aprovação`,
+		...modelo({
+			titulo: "Ainda falta a sua aprovação",
+			paragrafos: [
+				`Olá, ${d.contato.split(" ")[0]}. A pauta "${d.pauta}" tem ${itens} por você.`,
+				"Leva poucos minutos: veja cada peça e aprove ou peça ajuste.",
+			],
+			botao: "Ver e aprovar",
+			url: d.url,
+			rodape: "Se você já respondeu por outro canal, pode ignorar este e-mail.",
+		}),
+	};
+}

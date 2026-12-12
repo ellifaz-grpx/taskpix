@@ -43,6 +43,13 @@
       "when": 1797079127016,
       "tag": "0005_editar_excluir",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797088557267,
+      "tag": "0006_portal",
+      "breakpoints": true
     }
   ]
 }

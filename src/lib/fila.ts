@@ -5,7 +5,11 @@
 import { PgBoss } from "pg-boss";
 import type { Email } from "./email/modelos";
 
-export const FILAS = { email: "email.enviar", conviteExpirar: "convite.expirar" } as const;
+export const FILAS = {
+	email: "email.enviar",
+	conviteExpirar: "convite.expirar",
+	portalLembrete: "portal.lembrete",
+} as const;
 
 const g = globalThis as unknown as { boss?: Promise<PgBoss> };
 

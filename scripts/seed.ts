@@ -14,7 +14,7 @@ if (process.env.NODE_ENV === "production") {
 const { db } = await import("@/db");
 const s = await import("@/db/schema");
 const { criarConta } = await import("@/lib/contas");
-const { cifrar } = await import("@/lib/cifra");
+const { cifrar, gerarToken, hashDoToken } = await import("@/lib/cifra");
 const { CHECKLIST_PADRAO, HORAS_PADRAO, ORDEM_PASSOS, nomeDoCriativo, proximoStatus, estaNaBandeja } = await import(
 	"@/lib/fluxo"
 );
@@ -498,7 +498,44 @@ await db.insert(s.liberacao).values({
 	pedidoEm: momento(-1),
 });
 
+// Portal: as pautas com criativo em Aprovação já têm link (v1 enviada), para abrir o portal no ambiente local.
+const linksDoPortal: string[] = [];
+for (const pautaId of [conteudoVolta.id, dezVitta.id]) {
+	const emAprovacao = await db
+		.select({ id: s.criativo.id })
+		.from(s.criativo)
+		.where(sql`${s.criativo.pautaId} = ${pautaId} and ${s.criativo.status} = 'aprovacao'`);
+	if (!emAprovacao.length) continue;
+	const token = gerarToken();
+	const [link] = await db
+		.insert(s.portalLink)
+		.values({
+			pautaId,
+			tokenHash: hashDoToken(token),
+			tokenCifrado: cifrar(token),
+			enviadoEm: momento(-1),
+			expiraEm: momento(29),
+			criadoPor: marcos.id,
+		})
+		.returning();
+	for (const c of emAprovacao) {
+		const [v] = await db
+			.insert(s.versao)
+			.values({
+				criativoId: c.id,
+				numero: 1,
+				oQueMudou: "Primeira versão",
+				enviadaPor: ursula.id,
+				enviadaEm: momento(-1),
+			})
+			.returning();
+		if (link && v) await db.insert(s.portalLinkVersao).values({ portalLinkId: link.id, versaoId: v.id });
+	}
+	linksDoPortal.push(`${process.env.BETTER_AUTH_URL ?? "http://localhost:3000"}/p/${token}`);
+}
+
 console.log("Seed pronto. Pessoas (senha girapix2026, menos a Direção vinda do .env):");
 for (const p of [debora, marcos, ursula, carla, bruno]) console.log(`  ${p.perfil.padEnd(11)} ${p.nome}`);
 console.log(`  Direção entra com ${process.env.SEED_DIRECAO_EMAIL || "debora@girapix.com.br"}`);
+for (const l of linksDoPortal) console.log(`  Portal: ${l}`);
 await db.$client.end();

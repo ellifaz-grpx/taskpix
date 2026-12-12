@@ -4,6 +4,7 @@ import { urlDeVisualizacao } from "@/lib/armazenamento";
 import { pessoasAtivas } from "@/lib/clientes";
 import { dadosDaLiberacao, opcoesDeLista, pautaCompleta } from "@/lib/pautas";
 import { pode } from "@/lib/permissoes";
+import { painelDoPortal } from "@/lib/portal";
 import { exigirSessao } from "@/lib/sessao";
 import { type Aba, TelaPauta } from "./tela";
 
@@ -23,7 +24,7 @@ export default async function PaginaPauta({ params, searchParams }: PageProps<"/
 	if (!p) notFound();
 	const podeGerir = pode(eu.perfil, "cadastro.criar");
 	const precisaOk = p.cliente.status === "inadimplente" && !p.pauta.liberadaEm;
-	const [pessoas, editorias, liberacao, arquivos] = await Promise.all([
+	const [pessoas, editorias, liberacao, arquivos, portal] = await Promise.all([
 		pessoasAtivas(),
 		podeGerir ? opcoesDeLista("editoria") : Promise.resolve([]),
 		precisaOk || p.pauta.status === "aguardando_direcao" ? dadosDaLiberacao(eu, id) : Promise.resolve(null),
@@ -41,6 +42,7 @@ export default async function PaginaPauta({ params, searchParams }: PageProps<"/
 				ver: a.origem === "sistema" && a.storageKey && midia(a) ? await urlDeVisualizacao(a.storageKey) : null,
 			})),
 		),
+		pode(eu.perfil, "criativo.atribuir") && !p.lixeira ? painelDoPortal(id) : Promise.resolve(null),
 	]);
 	const aba = ABAS.includes(sp.aba as Aba) ? (sp.aba as Aba) : "geral";
 	const arquivado = p.cliente.status === "arquivado";
@@ -94,6 +96,7 @@ export default async function PaginaPauta({ params, searchParams }: PageProps<"/
 			editavel={!p.lixeira && !arquivado}
 			lixeira={p.lixeira}
 			abrirLiberacao={sp.liberacao === "1"}
+			portal={portal}
 		/>
 	);
 }

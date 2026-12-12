@@ -16,8 +16,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-	// Tudo, menos: login, convite, portal público, API do auth, arquivos do Next e estáticos.
+	// Tudo, menos: login, convite, portal público, API do auth, arquivos locais (assinados), arquivos do Next e estáticos.
 	matcher: [
-		"/((?!entrar|convite|redefinir-senha|p/|api/auth|_next/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
+		"/((?!entrar|convite|redefinir-senha|p/|api/auth|api/arquivos/local|_next/|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|webp|ico)$).*)",
 	],
 };

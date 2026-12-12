@@ -519,6 +519,10 @@ export const portalLink = pgTable(
 			.notNull()
 			.references(() => pauta.id, { onDelete: "cascade" }),
 		tokenHash: text().notNull().unique(),
+		/** Token cifrado (AES-GCM, ACESSOS_CHAVE) para "Copiar link" e para o lembrete. A busca é sempre pelo hash. */
+		tokenCifrado: text().notNull(),
+		/** Último envio (criação ou reenvio com criativos novos). O link vale 30 dias a partir daqui. */
+		enviadoEm: quando().notNull().defaultNow(),
 		expiraEm: quando().notNull(), // 30 dias
 		criadoPor: uuid()
 			.notNull()

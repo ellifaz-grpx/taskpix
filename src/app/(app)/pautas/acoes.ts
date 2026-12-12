@@ -8,6 +8,7 @@ import type { DadosComentario, DadosConteudoPauta, DadosNovoCriativo } from "@/l
 import { FASES } from "@/lib/fluxo";
 import { marcarComoLida } from "@/lib/notificacoes";
 import * as pautas from "@/lib/pautas";
+import * as portal from "@/lib/portal";
 import { exigirSessaoAcao } from "@/lib/sessao";
 
 const Id = z.uuid();
@@ -75,5 +76,13 @@ export async function marcarNotificacao(id: string | "todas") {
 		const eu = await exigirSessaoAcao();
 		await marcarComoLida(eu.membroId, id === "todas" ? "todas" : Id.parse(id));
 		revalidatePath("/", "layout");
+	});
+}
+
+export async function enviarAoPortal(pautaId: string, email: boolean) {
+	return executar(async () => {
+		const r = await portal.enviarAoPortal(await exigirSessaoAcao(), Id.parse(pautaId), { email: email === true });
+		atualizar();
+		return r;
 	});
 }
