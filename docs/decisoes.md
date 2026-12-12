@@ -70,3 +70,6 @@ Registre aqui cada decisão pequena tomada sem perguntar: data, o que foi decidi
 | 12/12/2026 | No Início, "Continuar de onde parou" é o último criativo em que a pessoa registrou horas; "Publicações hoje e amanhã" mostra as da equipe toda. | Não há outro sinal confiável de "onde parei". |
 | 12/12/2026 | Busca ignora acento e maiúscula e acha CNPJ/CPF só pelos números; não mostra o que está na lixeira. | — |
 | 12/12/2026 | Lixeira: job diário às 4h apaga de vez o que está lá há mais de 30 dias, com os arquivos do storage, e deixa registro na auditoria. | Decisão da lixeira de 30 dias. |
+| 12/12/2026 | Calendário: a cor de cada publicação vem do passo do criativo. Concluído = Publicado, Agendamento = Agendado, Entrega = Aprovado (pelo cliente), Aprovação = Aguardando aprovação, voltou do portal com ajuste = Ajuste pedido, o resto = Em produção. | Mesmas 6 situações do design, sem campo novo. |
+| 12/12/2026 | Qualquer pessoa da equipe agenda e reagenda (botão, diálogo ou arrastar no calendário; arrastar mantém o horário). Não muda: o que já foi publicado e criativo de cliente bloqueado. | "Bloqueado não pode agendar" (01-dominio). |
+| 12/12/2026 | No celular o calendário abre na semana (M-Calendario); no computador, no mês. | Designs. |

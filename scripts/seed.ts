@@ -333,6 +333,8 @@ const quemFaz = (status: StatusCriativo) =>
 			? carla.id
 			: ursula.id;
 
+const HORA_PUBLICACAO: Record<TipoCriativo, number> = { reels: 18, post: 12, carrossel: 10, stories: 9, anuncio: 8 };
+
 const Cr = async (
 	pautaId: string,
 	tipo: TipoCriativo,
@@ -351,6 +353,8 @@ const Cr = async (
 			status,
 			responsavelId: estaNaBandeja(status) ? null : quemFaz(status === "concluido" ? "agendamento" : status),
 			prazo: dia(prazo),
+			// Publicação 2 dias depois do prazo de produção, no horário típico do formato.
+			publicacaoEm: momento(prazo + 2, HORA_PUBLICACAO[tipo]),
 			editoria: "Institucional",
 			objetivo: "Engajamento",
 			publicoAlvo: "Seguidores da marca",
