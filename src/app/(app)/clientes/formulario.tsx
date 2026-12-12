@@ -3,8 +3,9 @@
 import { ChevronRight, FileText, Paperclip, Pencil, Trash2, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useId, useRef, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { DialogoArquivo, useExcluirArquivo } from "@/components/arquivos/editar";
 import { type Enviado, enviarArquivo, tamanhoLegivel } from "@/components/arquivos/enviar";
 import { reduzirImagem } from "@/components/arquivos/imagem";
 import { EtiquetaStatus, Iniciais, LogoCliente, TextoSaude } from "@/components/clientes/visual";
@@ -177,6 +178,10 @@ export function FormularioCliente({
 		inicio: atual?.inicio ?? "",
 		fim: atual?.fim ?? "",
 	});
+	// Contrato excluído ou restaurado: o cartão passa a mostrar o vigente de novo.
+	useEffect(() => {
+		setContrato({ id: atual?.id, inicio: atual?.inicio ?? "", fim: atual?.fim ?? "" });
+	}, [atual?.id, atual?.inicio, atual?.fim]);
 	const [erro, setErro] = useState<string | null>(null);
 
 	const muda = <K extends keyof typeof c>(k: K, v: (typeof c)[K]) => setC((x) => ({ ...x, [k]: v }));
@@ -918,6 +923,8 @@ function CartaoContrato({
 	const router = useRouter();
 	const ref = useRef<HTMLInputElement>(null);
 	const [progresso, setProgresso] = useState<number | null>(null);
+	const [editando, setEditando] = useState<ClienteInicial["arquivosContrato"][number] | null>(null);
+	const excluirArquivo = useExcluirArquivo();
 	const hoje = isoDoDia(new Date());
 	const validas = contrato.inicio && contrato.fim && contrato.fim > contrato.inicio;
 	const faltam = contrato.fim ? diasEntre(hoje, contrato.fim) : null;
@@ -965,7 +972,19 @@ function CartaoContrato({
 
 	return (
 		<div className="flex flex-col gap-3 rounded-2xl border border-borda bg-cartao p-5">
-			<h2 className="font-semibold text-base">Contrato</h2>
+			<div className="flex items-center justify-between gap-2">
+				<h2 className="font-semibold text-base">Contrato</h2>
+				{salvo && (
+					<BotaoLixeira
+						rotulo="Excluir este contrato"
+						titulo="Excluir este contrato?"
+						descricao={`O contrato de ${dataComAno(salvo.inicio)} a ${dataComAno(salvo.fim)} e os arquivos dele saem do cadastro. Se houver um contrato anterior, ele volta a valer.`}
+						aviso="Contrato excluído."
+						excluir={() => acoes.excluirContrato(salvo.id)}
+						restaurar={() => acoes.restaurarContrato(salvo.id)}
+					/>
+				)}
+			</div>
 			<div className="grid grid-cols-2 gap-3">
 				<Campo rotulo="Início" htmlFor={`${uid}i`}>
 					<Input
@@ -1025,24 +1044,49 @@ function CartaoContrato({
 			<div className="flex flex-col gap-2">
 				<span className="font-medium text-[13px] text-texto-2">Contratos e aditivos · {arquivos.length}</span>
 				{arquivos.map((a) => (
-					<button
-						key={a.id}
-						type="button"
-						onClick={() => abrir(a.id)}
-						className="flex items-center gap-3 rounded-xl border border-[#F0EFEC] px-3 py-2.5 text-left hover:bg-fundo"
-					>
-						<span className="flex size-9 flex-none items-center justify-center rounded-lg bg-erro-bg font-bold text-[10px] text-erro">
-							{a.nome.split(".").pop()?.toUpperCase().slice(0, 4) || <FileText className="size-4" />}
-						</span>
-						<span className="flex min-w-0 flex-1 flex-col">
-							<span className="truncate font-medium text-sm">{a.nome}</span>
-							<span className="text-suave text-xs">
-								{a.categoria === "aditivo" ? "Aditivo" : "Contrato"} · {dataCurta(new Date(a.criadoEm))}
-								{a.tamanhoBytes ? ` · ${tamanhoLegivel(a.tamanhoBytes)}` : ""}
+					<div key={a.id} className="flex items-center gap-1 rounded-xl border border-[#F0EFEC] pr-1.5 hover:bg-fundo">
+						<button
+							type="button"
+							onClick={() => abrir(a.id)}
+							className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left"
+						>
+							<span className="flex size-9 flex-none items-center justify-center rounded-lg bg-erro-bg font-bold text-[10px] text-erro">
+								{a.nome.split(".").pop()?.toUpperCase().slice(0, 4) || <FileText className="size-4" />}
 							</span>
-						</span>
-					</button>
+							<span className="flex min-w-0 flex-1 flex-col">
+								<span className="truncate font-medium text-sm">{a.nome}</span>
+								<span className="text-suave text-xs">
+									{a.categoria === "aditivo" ? "Aditivo" : "Contrato"} · {dataCurta(new Date(a.criadoEm))}
+									{a.tamanhoBytes ? ` · ${tamanhoLegivel(a.tamanhoBytes)}` : ""}
+								</span>
+							</span>
+						</button>
+						<button
+							type="button"
+							onClick={() => setEditando(a)}
+							aria-label={`Renomear ${a.nome}`}
+							title="Renomear"
+							className="rounded-lg p-1.5 text-suave hover:bg-destaque-bg hover:text-destaque"
+						>
+							<Pencil className="size-4" />
+						</button>
+						<button
+							type="button"
+							onClick={() => excluirArquivo(a)}
+							aria-label={`Excluir ${a.nome}`}
+							title="Excluir"
+							className="rounded-lg p-1.5 text-suave hover:bg-erro-bg hover:text-erro"
+						>
+							<Trash2 className="size-4" />
+						</button>
+					</div>
 				))}
+				{editando && (
+					<DialogoArquivo
+						arquivo={{ id: editando.id, nome: editando.nome, origem: "sistema", url: null }}
+						fechar={() => setEditando(null)}
+					/>
+				)}
 				{salvo ? (
 					<>
 						<button

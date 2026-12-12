@@ -249,6 +249,17 @@ export const GestaoCriativo = z.object({
 });
 export type DadosGestaoCriativo = z.input<typeof GestaoCriativo>;
 
+/** Lápis do criativo: o cadastro inteiro, menos o formato. */
+export const EditarCriativo = z.object({
+	tema: z.string().trim().min(2, "Escreva o tema (ex.: Natal).").max(120),
+	responsavelId: z.uuid().nullish(),
+	prazo: diaOpcional,
+	editoria: texto(80),
+	objetivo: texto(300),
+	publicoAlvo: texto(300),
+});
+export type DadosEditarCriativo = z.input<typeof EditarCriativo>;
+
 export const AcaoFluxo = z.discriminatedUnion("tipo", [
 	z.object({ tipo: z.literal("puxar") }),
 	z.object({ tipo: z.literal("avancar") }),

@@ -21,9 +21,11 @@ import {
 	ConteudoCriativo,
 	type DadosComentario,
 	type DadosConteudoCriativo,
+	type DadosEditarCriativo,
 	type DadosGestaoCriativo,
 	type DadosHoras,
 	type DadosNovoCriativo,
+	EditarCriativo,
 	GestaoCriativo,
 	Horas,
 	NovoCriativo,
@@ -295,6 +297,19 @@ export async function salvarGestaoCriativo(ator: Ator, criativoId: string, dados
 	return { pautaId: res.x.pauta.id };
 }
 
+/**
+ * Lápis do criativo (listas, kanban e topo da tela): tema, responsável, prazo e estratégia de uma vez.
+ * O formato não muda depois de criado (docs/decisoes.md).
+ */
+export async function editarCriativo(ator: Ator, criativoId: string, dados: DadosEditarCriativo) {
+	garantir(ator, "cadastro.criar", "Só Direção e Gestores editam o cadastro do criativo.");
+	const r = EditarCriativo.safeParse(dados);
+	if (!r.success) throw new ErroDeRegra(primeiraMensagem(r.error));
+	const { responsavelId, prazo, ...conteudo } = r.data;
+	await salvarConteudoCriativo(ator, criativoId, conteudo);
+	return salvarGestaoCriativo(ator, criativoId, { responsavelId: responsavelId ?? null, prazo: prazo ?? "" });
+}
+
 export async function excluirCriativo(ator: Ator, criativoId: string) {
 	garantir(ator, "cadastro.criar", "Só Direção e Gestores excluem criativos.");
 	return db.transaction(async (tx) => {
@@ -415,19 +430,44 @@ export async function resolverComentario(ator: Ator, comentarioId: string, resol
 	return c;
 }
 
-export async function excluirComentario(ator: Ator, comentarioId: string) {
+async function comentarioDoAtor(ator: Ator, comentarioId: string, so: "autor" | "autor_ou_gestor") {
 	const [c] = await db.select().from(comentario).where(eq(comentario.id, comentarioId));
 	if (!c) throw new ErroDeRegra("Comentário não encontrado.");
-	if (c.autorId !== ator.membroId && !pode(ator.perfil, "cadastro.criar")) {
-		throw new ErroDeRegra("Só quem escreveu, gestores ou a Direção apagam um comentário.");
+	const ehAutor = !!c.autorId && c.autorId === ator.membroId;
+	if (so === "autor" && !ehAutor) throw new ErroDeRegra("Só quem escreveu edita o comentário.");
+	if (so === "autor_ou_gestor" && !ehAutor && !pode(ator.perfil, "cadastro.criar")) {
+		throw new ErroDeRegra("Só quem escreveu, gestores ou a Direção excluem um comentário.");
 	}
-	await db.delete(comentario).where(eq(comentario.id, comentarioId));
+	return c;
+}
+
+/** Editar o texto: só quem escreveu. Fica marcado como editado. */
+export async function editarComentario(ator: Ator, comentarioId: string, texto: string) {
+	const r = Comentario.shape.texto.safeParse(texto);
+	if (!r.success) throw new ErroDeRegra(primeiraMensagem(r.error));
+	const c = await comentarioDoAtor(ator, comentarioId, "autor");
+	if (c.excluidoEm) throw new ErroDeRegra("Este comentário foi excluído.");
+	if (c.texto === r.data) return { criativoId: c.criativoId, pautaId: c.pautaId };
+	await db.update(comentario).set({ texto: r.data, editadoEm: new Date() }).where(eq(comentario.id, comentarioId));
 	return { criativoId: c.criativoId, pautaId: c.pautaId };
 }
 
-// ── Horas ──────────────────────────────────────────────────────────────
+/** Some da tela, sem apagar de verdade (dá para desfazer). */
+export async function excluirComentario(ator: Ator, comentarioId: string) {
+	const c = await comentarioDoAtor(ator, comentarioId, "autor_ou_gestor");
+	await db
+		.update(comentario)
+		.set({ excluidoEm: new Date() })
+		.where(and(eq(comentario.id, comentarioId), isNull(comentario.excluidoEm)));
+	return { criativoId: c.criativoId, pautaId: c.pautaId };
+}
 
-/** Registra horas no passo atual do criativo (ou no último, se já publicado). */
+export async function restaurarComentario(ator: Ator, comentarioId: string) {
+	const c = await comentarioDoAtor(ator, comentarioId, "autor_ou_gestor");
+	await db.update(comentario).set({ excluidoEm: null }).where(eq(comentario.id, comentarioId));
+	return { criativoId: c.criativoId, pautaId: c.pautaId };
+}
+
 export async function registrarHoras(ator: Ator, criativoId: string, dados: DadosHoras) {
 	garantir(ator, "criativo.produzir");
 	const r = Horas.safeParse(dados);
@@ -445,21 +485,51 @@ export async function registrarHoras(ator: Ator, criativoId: string, dados: Dado
 	return { pautaId: x.pauta.id };
 }
 
-export async function excluirHoras(ator: Ator, registroId: string) {
+async function horasDoAtor(ator: Ator, registroId: string) {
 	const [h] = await db.select().from(registroHoras).where(eq(registroHoras.id, registroId));
 	if (!h) throw new ErroDeRegra("Registro não encontrado.");
 	if (h.membroId !== ator.membroId && !pode(ator.perfil, "cadastro.criar")) {
-		throw new ErroDeRegra("Só quem registrou, gestores ou a Direção apagam horas.");
+		throw new ErroDeRegra("Só quem registrou, gestores ou a Direção mexem nestas horas.");
 	}
-	await db.delete(registroHoras).where(eq(registroHoras.id, registroId));
+	return h;
+}
+
+/** Corrigir tempo ou dia de um registro de horas. */
+export async function editarHoras(ator: Ator, registroId: string, dados: DadosHoras) {
+	const r = Horas.safeParse(dados);
+	if (!r.success) throw new ErroDeRegra(primeiraMensagem(r.error));
+	const h = await horasDoAtor(ator, registroId);
+	if (h.excluidoEm) throw new ErroDeRegra("Este registro foi excluído.");
+	exigirEditavel(await contexto(db, h.criativoId));
+	await db
+		.update(registroHoras)
+		.set({ minutos: r.data.minutos, ...(r.data.dia ? { dia: r.data.dia } : {}) })
+		.where(eq(registroHoras.id, registroId));
 	return { criativoId: h.criativoId };
 }
 
-// ── Listas ─────────────────────────────────────────────────────────────
+export async function excluirHoras(ator: Ator, registroId: string) {
+	const h = await horasDoAtor(ator, registroId);
+	await db
+		.update(registroHoras)
+		.set({ excluidoEm: new Date() })
+		.where(and(eq(registroHoras.id, registroId), isNull(registroHoras.excluidoEm)));
+	return { criativoId: h.criativoId };
+}
+
+export async function restaurarHoras(ator: Ator, registroId: string) {
+	const h = await horasDoAtor(ator, registroId);
+	await db.update(registroHoras).set({ excluidoEm: null }).where(eq(registroHoras.id, registroId));
+	return { criativoId: h.criativoId };
+}
 
 export type LinhaCriativo = {
 	id: string;
 	nome: string;
+	tema: string;
+	editoria: string | null;
+	objetivo: string | null;
+	publicoAlvo: string | null;
 	tipo: (typeof criativo.$inferSelect)["tipo"];
 	status: StatusCriativo;
 	prazo: string | null;
@@ -477,6 +547,10 @@ export async function listarCriativos(
 		.select({
 			id: criativo.id,
 			nome: criativo.nome,
+			tema: criativo.tema,
+			editoria: criativo.editoria,
+			objetivo: criativo.objetivo,
+			publicoAlvo: criativo.publicoAlvo,
 			tipo: criativo.tipo,
 			status: criativo.status,
 			prazo: criativo.prazo,
@@ -511,6 +585,10 @@ export async function listarCriativos(
 	return linhas.map((l) => ({
 		id: l.id,
 		nome: l.nome,
+		tema: l.tema,
+		editoria: l.editoria,
+		objetivo: l.objetivo,
+		publicoAlvo: l.publicoAlvo,
 		tipo: l.tipo,
 		status: l.status as StatusCriativo,
 		prazo: l.prazo,
@@ -592,6 +670,7 @@ export async function criativoCompleto(criativoId: string) {
 				versaoId: comentario.versaoId,
 				resolvido: comentario.resolvido,
 				criadoEm: comentario.criadoEm,
+				editadoEm: comentario.editadoEm,
 				autorId: comentario.autorId,
 				autorCliente: comentario.autorCliente,
 				autor: membro.apelido,
@@ -599,7 +678,7 @@ export async function criativoCompleto(criativoId: string) {
 			})
 			.from(comentario)
 			.leftJoin(membro, eq(membro.id, comentario.autorId))
-			.where(eq(comentario.criativoId, criativoId))
+			.where(and(eq(comentario.criativoId, criativoId), isNull(comentario.excluidoEm)))
 			.orderBy(asc(comentario.criadoEm)),
 		historicoDosCriativos([criativoId]),
 		db
@@ -614,7 +693,7 @@ export async function criativoCompleto(criativoId: string) {
 			})
 			.from(registroHoras)
 			.innerJoin(membro, eq(membro.id, registroHoras.membroId))
-			.where(eq(registroHoras.criativoId, criativoId))
+			.where(and(eq(registroHoras.criativoId, criativoId), isNull(registroHoras.excluidoEm)))
 			.orderBy(desc(registroHoras.dia), desc(registroHoras.criadoEm)),
 	]);
 	const r = resp[0];

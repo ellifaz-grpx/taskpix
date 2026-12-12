@@ -30,6 +30,8 @@ const Enviado = z.object({
 const atualizar = () => {
 	revalidatePath("/pautas", "layout");
 	revalidatePath("/criativos", "layout");
+	revalidatePath("/projetos", "layout");
+	revalidatePath("/clientes", "layout");
 };
 
 export async function prepararEnvio(dono: DonoProducao, a: z.input<typeof Arquivo>) {
@@ -75,6 +77,22 @@ export async function verArquivo(arquivoId: string) {
 export async function excluirArquivo(arquivoId: string) {
 	return executar(async () => {
 		await arquivos.excluirArquivo(await exigirSessaoAcao(), z.uuid().parse(arquivoId));
+		atualizar();
+	});
+}
+
+const Edicao = z.object({ nome: z.string().max(200), url: z.string().max(2000).optional() });
+
+export async function editarArquivo(arquivoId: string, dados: z.input<typeof Edicao>) {
+	return executar(async () => {
+		await arquivos.editarArquivo(await exigirSessaoAcao(), z.uuid().parse(arquivoId), Edicao.parse(dados));
+		atualizar();
+	});
+}
+
+export async function restaurarArquivo(arquivoId: string) {
+	return executar(async () => {
+		await arquivos.restaurarArquivo(await exigirSessaoAcao(), z.uuid().parse(arquivoId));
 		atualizar();
 	});
 }

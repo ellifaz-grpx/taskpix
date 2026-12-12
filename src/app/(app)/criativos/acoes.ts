@@ -4,7 +4,13 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { executar } from "@/lib/acoes";
 import * as criativos from "@/lib/criativos";
-import type { DadosComentario, DadosConteudoCriativo, DadosGestaoCriativo, DadosHoras } from "@/lib/esquemas";
+import type {
+	DadosComentario,
+	DadosConteudoCriativo,
+	DadosEditarCriativo,
+	DadosGestaoCriativo,
+	DadosHoras,
+} from "@/lib/esquemas";
 import type { Acao } from "@/lib/fluxo";
 import { exigirSessaoAcao } from "@/lib/sessao";
 
@@ -102,6 +108,41 @@ export async function registrarHoras(criativoId: string, dados: DadosHoras) {
 export async function excluirHoras(registroId: string) {
 	return executar(async () => {
 		await criativos.excluirHoras(await exigirSessaoAcao(), Id.parse(registroId));
+		atualizar();
+	});
+}
+
+export async function editarCriativo(criativoId: string, dados: DadosEditarCriativo) {
+	return executar(async () => {
+		await criativos.editarCriativo(await exigirSessaoAcao(), Id.parse(criativoId), dados);
+		atualizar();
+	});
+}
+
+export async function editarComentario(comentarioId: string, texto: string) {
+	return executar(async () => {
+		await criativos.editarComentario(await exigirSessaoAcao(), Id.parse(comentarioId), z.string().parse(texto));
+		atualizar();
+	});
+}
+
+export async function restaurarComentario(comentarioId: string) {
+	return executar(async () => {
+		await criativos.restaurarComentario(await exigirSessaoAcao(), Id.parse(comentarioId));
+		atualizar();
+	});
+}
+
+export async function editarHoras(registroId: string, dados: DadosHoras) {
+	return executar(async () => {
+		await criativos.editarHoras(await exigirSessaoAcao(), Id.parse(registroId), dados);
+		atualizar();
+	});
+}
+
+export async function restaurarHoras(registroId: string) {
+	return executar(async () => {
+		await criativos.restaurarHoras(await exigirSessaoAcao(), Id.parse(registroId));
 		atualizar();
 	});
 }

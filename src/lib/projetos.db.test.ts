@@ -109,6 +109,24 @@ describe("clientes", () => {
 			"depois do início",
 		);
 	});
+
+	it("contrato excluído sai do aviso e o anterior volta a valer; Desfazer traz de volta", async () => {
+		const id = await novoCliente();
+		const fim = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+		await clientes.salvarContrato(direcao, id, { inicio: "2025-01-01", fim: "2025-12-31" });
+		const novo = await clientes.salvarContrato(direcao, id, { inicio: "2026-01-01", fim });
+		await expect(clientes.excluirContrato(gestor, novo.id)).rejects.toThrow("Só a Direção");
+		await clientes.excluirContrato(direcao, novo.id);
+		let linha = (await clientes.listarClientes(direcao)).find((x) => x.id === id);
+		expect(linha?.contratoFim).toBe("2025-12-31");
+		expect(linha?.vencendo).toBe(false);
+		await expect(clientes.salvarContrato(direcao, id, { id: novo.id, inicio: "2026-01-01", fim })).rejects.toThrow(
+			"não encontrado",
+		);
+		await clientes.excluirContrato(direcao, novo.id, false);
+		linha = (await clientes.listarClientes(direcao)).find((x) => x.id === id);
+		expect(linha?.contratoFim).toBe(fim);
+	});
 });
 
 describe("pautas e status do cliente", () => {

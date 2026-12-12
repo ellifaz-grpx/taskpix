@@ -1,9 +1,13 @@
 "use client";
 
-import { ArrowUp, Check, Trash2 } from "lucide-react";
+import { ArrowUp, Check, Pencil, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
+import * as acoes from "@/app/(app)/criativos/acoes";
 import { Iniciais } from "@/components/clientes/visual";
+import { avisarComDesfazer } from "@/components/estados/confirmar-exclusao";
+import { Button } from "@/components/ui/button";
 import { quandoPassado } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +19,7 @@ export type ComentarioTela = {
 	autor: string;
 	autorId: string | null;
 	criadoEm: string;
+	editadoEm?: string | null;
 	resolvido?: boolean;
 	ancora?: string | null;
 	irPara?: () => void;
@@ -37,13 +42,17 @@ function comMencoes(texto: string, pessoas: Pessoa[]) {
 	);
 }
 
+/**
+ * Lista de comentários. Quem escreveu edita (lápis); quem escreveu, gestores e Direção excluem (lixeira),
+ * sempre com "Desfazer".
+ */
 export function ListaDeComentarios({
 	comentarios,
 	pessoas,
 	euId,
 	podeModerar,
 	resolver,
-	excluir,
+	mexer = false,
 	vazio = "Nenhum comentário ainda.",
 	limite,
 }: {
@@ -52,61 +61,139 @@ export function ListaDeComentarios({
 	euId: string;
 	podeModerar: boolean;
 	resolver?: (id: string, resolvido: boolean) => void;
-	excluir?: (id: string) => void;
+	/** Mostra lápis e lixeira (fora da lixeira e de cliente arquivado). */
+	mexer?: boolean;
 	vazio?: string;
 	limite?: number;
 }) {
+	const router = useRouter();
+	const [editando, setEditando] = useState<{ id: string; texto: string } | null>(null);
+	const [salvando, iniciar] = useTransition();
 	const lista = limite ? comentarios.slice(-limite) : comentarios;
 	if (!lista.length) return <p className="text-[13px] text-suave">{vazio}</p>;
+
+	function salvar() {
+		if (!editando) return;
+		iniciar(async () => {
+			const r = await acoes.editarComentario(editando.id, editando.texto);
+			if (!r.ok) return void toast.error(r.erro);
+			setEditando(null);
+			toast("Comentário editado");
+			router.refresh();
+		});
+	}
+
+	async function excluir(id: string) {
+		const r = await acoes.excluirComentario(id);
+		if (!r.ok) return void toast.error(r.erro);
+		router.refresh();
+		avisarComDesfazer("Comentário excluído", async () => {
+			const d = await acoes.restaurarComentario(id);
+			if (!d.ok) return void toast.error(d.erro);
+			router.refresh();
+		});
+	}
+
 	return (
 		<ul className="flex flex-col gap-3.5">
-			{lista.map((c) => (
-				<li key={c.id} className={cn("group flex gap-2.5 text-[13px]", c.resolvido && "opacity-60")}>
-					{c.ancora ? (
-						<button
-							type="button"
-							onClick={c.irPara}
-							title="Ir para este ponto"
-							className="h-6 shrink-0 rounded-md bg-aviso-bg px-2 font-semibold text-aviso text-xs tabular-nums"
-						>
-							{c.ancora}
-						</button>
-					) : (
-						<Iniciais nome={c.autor} className="size-[26px] shrink-0 text-[11px]" />
-					)}
-					<p className="min-w-0 flex-1 text-texto-2 leading-normal">
-						<strong className="font-semibold text-texto">{c.autor}</strong>{" "}
-						<span className="text-suave">· {quandoPassado(new Date(c.criadoEm))}</span>
-						{c.resolvido && <span className="text-suave"> · resolvido</span>}
-						<br />
-						<span className="whitespace-pre-wrap break-words">{comMencoes(c.texto, pessoas)}</span>
-					</p>
-					<span className="flex shrink-0 items-start gap-0.5 opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-						{resolver && (
+			{lista.map((c) => {
+				const meu = !!c.autorId && c.autorId === euId;
+				const aberto = editando?.id === c.id;
+				return (
+					<li key={c.id} className={cn("group flex gap-2.5 text-[13px]", c.resolvido && "opacity-60")}>
+						{c.ancora ? (
 							<button
 								type="button"
-								onClick={() => resolver(c.id, !c.resolvido)}
-								aria-label={c.resolvido ? "Reabrir" : "Marcar como resolvido"}
-								title={c.resolvido ? "Reabrir" : "Marcar como resolvido"}
-								className="rounded-md p-1 text-suave hover:bg-destaque-bg hover:text-destaque"
+								onClick={c.irPara}
+								title="Ir para este ponto"
+								className="h-6 shrink-0 rounded-md bg-aviso-bg px-2 font-semibold text-aviso text-xs tabular-nums"
 							>
-								<Check className="size-3.5" />
+								{c.ancora}
 							</button>
+						) : (
+							<Iniciais nome={c.autor} className="size-[26px] shrink-0 text-[11px]" />
 						)}
-						{excluir && (c.autorId === euId || podeModerar) && (
-							<button
-								type="button"
-								onClick={() => excluir(c.id)}
-								aria-label="Apagar comentário"
-								title="Apagar comentário"
-								className="rounded-md p-1 text-suave hover:bg-erro-bg hover:text-erro"
-							>
-								<Trash2 className="size-3.5" />
-							</button>
+						<div className="min-w-0 flex-1 text-texto-2 leading-normal">
+							<strong className="font-semibold text-texto">{c.autor}</strong>{" "}
+							<span className="text-suave">
+								· {quandoPassado(new Date(c.criadoEm))}
+								{c.editadoEm && " · editado"}
+							</span>
+							{c.resolvido && <span className="text-suave"> · resolvido</span>}
+							{aberto ? (
+								<form
+									className="mt-1.5 flex flex-col gap-2"
+									onSubmit={(e) => {
+										e.preventDefault();
+										salvar();
+									}}
+								>
+									<textarea
+										aria-label="Editar comentário"
+										value={editando.texto}
+										onChange={(e) => setEditando({ id: c.id, texto: e.target.value })}
+										onKeyDown={(e) => {
+											if (e.key === "Escape") setEditando(null);
+											if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) salvar();
+										}}
+										// biome-ignore lint/a11y/noAutofocus: abre para editar logo depois do clique no lápis
+										autoFocus
+										rows={3}
+										className="w-full resize-y rounded-lg border border-input bg-cartao px-2.5 py-2 text-[13px] text-texto outline-none focus:border-destaque"
+									/>
+									<span className="flex justify-end gap-2">
+										<Button type="button" variant="ghost" size="sm" onClick={() => setEditando(null)}>
+											Cancelar
+										</Button>
+										<Button type="submit" size="sm" disabled={salvando || !editando.texto.trim()}>
+											{salvando ? "Salvando…" : "Salvar"}
+										</Button>
+									</span>
+								</form>
+							) : (
+								<p className="whitespace-pre-wrap break-words">{comMencoes(c.texto, pessoas)}</p>
+							)}
+						</div>
+						{!aberto && (
+							<span className="flex shrink-0 items-start gap-0.5 opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+								{resolver && (
+									<button
+										type="button"
+										onClick={() => resolver(c.id, !c.resolvido)}
+										aria-label={c.resolvido ? "Reabrir" : "Marcar como resolvido"}
+										title={c.resolvido ? "Reabrir" : "Marcar como resolvido"}
+										className="rounded-md p-1 text-suave hover:bg-destaque-bg hover:text-destaque"
+									>
+										<Check className="size-3.5" />
+									</button>
+								)}
+								{mexer && meu && (
+									<button
+										type="button"
+										onClick={() => setEditando({ id: c.id, texto: c.texto })}
+										aria-label="Editar comentário"
+										title="Editar comentário"
+										className="rounded-md p-1 text-suave hover:bg-destaque-bg hover:text-destaque"
+									>
+										<Pencil className="size-3.5" />
+									</button>
+								)}
+								{mexer && (meu || podeModerar) && (
+									<button
+										type="button"
+										onClick={() => excluir(c.id)}
+										aria-label="Excluir comentário"
+										title="Excluir comentário"
+										className="rounded-md p-1 text-suave hover:bg-erro-bg hover:text-erro"
+									>
+										<Trash2 className="size-3.5" />
+									</button>
+								)}
+							</span>
 						)}
-					</span>
-				</li>
-			))}
+					</li>
+				);
+			})}
 		</ul>
 	);
 }

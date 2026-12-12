@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, count, desc, eq, gte, isNull, ne, notInArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, isNotNull, isNull, ne, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
 	arquivo,
@@ -230,7 +230,7 @@ export async function pautaCompleta(pautaId: string) {
 	if (!x) return null;
 	const criativos = await listarCriativos({ pautaId });
 	const ids = criativos.map((c) => c.id);
-	const [arquivos, comentarios, historico, horas, criador] = await Promise.all([
+	const [arquivos, comentarios, historico, horas, criador, naLixeira] = await Promise.all([
 		db
 			.select({
 				id: arquivo.id,
@@ -254,13 +254,14 @@ export async function pautaCompleta(pautaId: string) {
 				id: comentario.id,
 				texto: comentario.texto,
 				criadoEm: comentario.criadoEm,
+				editadoEm: comentario.editadoEm,
 				autorId: comentario.autorId,
 				autor: membro.apelido,
 				autorNome: membro.nome,
 			})
 			.from(comentario)
 			.leftJoin(membro, eq(membro.id, comentario.autorId))
-			.where(eq(comentario.pautaId, pautaId))
+			.where(and(eq(comentario.pautaId, pautaId), isNull(comentario.excluidoEm)))
 			.orderBy(asc(comentario.criadoEm)),
 		historicoDosCriativos(ids),
 		ids.length
@@ -279,10 +280,16 @@ export async function pautaCompleta(pautaId: string) {
 					.from(registroHoras)
 					.innerJoin(membro, eq(membro.id, registroHoras.membroId))
 					.innerJoin(criativo, eq(criativo.id, registroHoras.criativoId))
-					.where(and(eq(criativo.pautaId, pautaId), isNull(criativo.excluidoEm)))
+					.where(and(eq(criativo.pautaId, pautaId), isNull(criativo.excluidoEm), isNull(registroHoras.excluidoEm)))
 					.orderBy(desc(registroHoras.dia), desc(registroHoras.criadoEm))
 			: Promise.resolve([]),
 		db.select({ nome: membro.nome, apelido: membro.apelido }).from(membro).where(eq(membro.id, x.pauta.criadoPor)),
+		// Criativos excluídos desta pauta (Restaurar por 30 dias).
+		db
+			.select({ id: criativo.id, nome: criativo.nome, tipo: criativo.tipo, excluidoEm: criativo.excluidoEm })
+			.from(criativo)
+			.where(and(eq(criativo.pautaId, pautaId), isNotNull(criativo.excluidoEm)))
+			.orderBy(desc(criativo.excluidoEm)),
 	]);
 	const lixeira = !!(x.pauta.excluidoEm || x.projeto.excluidoEm || x.cliente.excluidoEm);
 	return {
@@ -290,6 +297,7 @@ export async function pautaCompleta(pautaId: string) {
 		lixeira,
 		criadoPor: criador[0] ? criador[0].apelido || criador[0].nome : "—",
 		criativos,
+		criativosNaLixeira: naLixeira.map((c) => ({ ...c, excluidoEm: (c.excluidoEm as Date).toISOString() })),
 		fase: criativos.length ? faseDaPauta(criativos.map((c) => c.status)) : ("planejamento" as Fase),
 		arquivos: arquivos.map((a) => ({ ...a, enviadoPor: a.enviadoPor || a.enviadoPorNome || "—" })),
 		comentarios: comentarios.map((c) => ({ ...c, autor: c.autor || c.autorNome || "—" })),

@@ -154,7 +154,7 @@ export async function salvarContrato(ator: AtorRegra, clienteId: string, dados: 
 		const [c] = await db
 			.update(contrato)
 			.set(valores)
-			.where(and(eq(contrato.id, id), eq(contrato.clienteId, clienteId)))
+			.where(and(eq(contrato.id, id), eq(contrato.clienteId, clienteId), isNull(contrato.excluidoEm)))
 			.returning({ id: contrato.id });
 		if (!c) throw new ErroDeRegra("Contrato não encontrado.");
 		return c;
@@ -174,6 +174,25 @@ export async function salvarContrato(ator: AtorRegra, clienteId: string, dados: 
 		dados: { clienteId, ...v },
 	});
 	return novo;
+}
+
+/** Contrato cadastrado por engano: sai da tela (e do aviso de vencimento) sem apagar de verdade. */
+export async function excluirContrato(ator: AtorRegra, contratoId: string, excluir = true) {
+	garantir(ator, "contrato.ver_editar", "Só a Direção vê e edita contratos.");
+	const [c] = await db
+		.update(contrato)
+		.set({ excluidoEm: excluir ? new Date() : null })
+		.where(eq(contrato.id, contratoId))
+		.returning({ id: contrato.id, clienteId: contrato.clienteId });
+	if (!c) throw new ErroDeRegra("Contrato não encontrado.");
+	await db.insert(auditoria).values({
+		membroId: ator.membroId,
+		entidade: "contrato",
+		entidadeId: c.id,
+		acao: excluir ? "excluir" : "restaurar",
+		dados: { clienteId: c.clienteId },
+	});
+	return c;
 }
 
 // ── Lixeira ────────────────────────────────────────────────────────────
@@ -247,7 +266,7 @@ async function contratosAtuais(clienteIds?: string[]) {
 	const linhas = await db
 		.select({ clienteId: contrato.clienteId, id: contrato.id, inicio: contrato.inicio, fim: contrato.fim })
 		.from(contrato)
-		.where(clienteIds ? inArray(contrato.clienteId, clienteIds) : undefined)
+		.where(and(isNull(contrato.excluidoEm), clienteIds ? inArray(contrato.clienteId, clienteIds) : undefined))
 		.orderBy(desc(contrato.fim));
 	const m = new Map<string, (typeof linhas)[number]>();
 	for (const l of linhas) if (!m.has(l.clienteId)) m.set(l.clienteId, l);
@@ -372,7 +391,11 @@ export async function clienteCompleto(ator: AtorRegra, id: string) {
 			.where(eq(clienteStatusHistorico.clienteId, id))
 			.orderBy(desc(clienteStatusHistorico.em)),
 		veContratos
-			? db.select().from(contrato).where(eq(contrato.clienteId, id)).orderBy(desc(contrato.fim))
+			? db
+					.select()
+					.from(contrato)
+					.where(and(eq(contrato.clienteId, id), isNull(contrato.excluidoEm)))
+					.orderBy(desc(contrato.fim))
 			: Promise.resolve([]),
 		veContratos
 			? db
@@ -386,7 +409,7 @@ export async function clienteCompleto(ator: AtorRegra, id: string) {
 					})
 					.from(arquivo)
 					.innerJoin(contrato, eq(contrato.id, arquivo.contratoId))
-					.where(and(eq(contrato.clienteId, id), isNull(arquivo.excluidoEm)))
+					.where(and(eq(contrato.clienteId, id), isNull(contrato.excluidoEm), isNull(arquivo.excluidoEm)))
 					.orderBy(desc(arquivo.criadoEm))
 			: Promise.resolve([]),
 	]);

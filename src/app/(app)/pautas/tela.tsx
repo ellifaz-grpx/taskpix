@@ -20,6 +20,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import * as acoesCriativo from "@/app/(app)/criativos/acoes";
 import { Iniciais } from "@/components/clientes/visual";
+import { AcoesDoCriativo, paraEdicao } from "@/components/producao/editar-criativo";
 import { NovoCriativoModal, type PautaOpcao } from "@/components/producao/novo-criativo";
 import {
 	AvisoCliente,
@@ -176,6 +177,13 @@ export function TelaPautas({
 		const area = areaDoRecebimento(c.status);
 		return !!area && eu.areas.includes(area) && !motivoParaNaoPermitir(eu, paraRegra(c), { tipo: "puxar" });
 	};
+
+	// Lápis e lixeira de cada criativo: Direção e Gestores (cadastro).
+	const acoes = podeCriar
+		? (c: LinhaCriativo, className?: string) => (
+				<AcoesDoCriativo criativo={paraEdicao(c)} pessoas={pessoas} editorias={editorias} className={className} />
+			)
+		: undefined;
 
 	const vazio =
 		escopo === "minha-bandeja"
@@ -345,9 +353,18 @@ export function TelaPautas({
 							podePuxar={podePuxar}
 							puxar={(c) => mover(c, { tipo: "puxar" })}
 							vazio={vazio}
+							acoes={acoes}
 						/>
 					) : (
-						<Kanban linhas={visiveis} eu={eu} atrasado={atrasado} podePuxar={podePuxar} mover={mover} vazio={vazio} />
+						<Kanban
+							linhas={visiveis}
+							eu={eu}
+							atrasado={atrasado}
+							podePuxar={podePuxar}
+							mover={mover}
+							vazio={vazio}
+							acoes={acoes}
+						/>
 					)}
 				</div>
 			</section>
@@ -407,6 +424,7 @@ function Lista({
 	podePuxar,
 	puxar,
 	vazio,
+	acoes,
 }: {
 	linhas: LinhaCriativo[];
 	faseCelular: Fase | "todas";
@@ -414,9 +432,12 @@ function Lista({
 	podePuxar: (c: LinhaCriativo) => boolean;
 	puxar: (c: LinhaCriativo) => void;
 	vazio: string;
+	acoes?: (c: LinhaCriativo, className?: string) => React.ReactNode;
 }) {
 	if (!linhas.length) return <p className="p-8 text-center text-sm text-suave">{vazio}</p>;
-	const colunas = "grid-cols-[minmax(0,1fr)_96px_130px_72px_252px]";
+	const colunas = acoes
+		? "grid-cols-[minmax(0,1fr)_96px_130px_72px_252px_64px]"
+		: "grid-cols-[minmax(0,1fr)_96px_130px_72px_252px]";
 	return (
 		<>
 			<div className="hidden flex-col gap-1 lg:flex">
@@ -426,6 +447,7 @@ function Lista({
 					<span>Responsável</span>
 					<span>Prazo</span>
 					<span>Status</span>
+					{acoes && <span className="sr-only">Ações</span>}
 				</div>
 				{linhas.map((c) => (
 					<div
@@ -457,6 +479,7 @@ function Lista({
 							<EtiquetaPasso status={c.status} comBandeja={!podePuxar(c)} />
 							{podePuxar(c) && <BotaoPuxar onClick={() => puxar(c)} />}
 						</span>
+						{acoes?.(c, "justify-self-end")}
 					</div>
 				))}
 			</div>
@@ -477,6 +500,7 @@ function Lista({
 								<span className="flex-1" />
 								<Prazo c={c} atrasado={atrasado(c)} />
 								{c.responsavel && <Iniciais nome={c.responsavel.nome} className="size-[22px] text-[11px]" />}
+								{acoes?.(c)}
 							</span>
 							{podePuxar(c) && <BotaoPuxar onClick={() => puxar(c)} className="self-start" />}
 						</li>
@@ -523,6 +547,7 @@ function Kanban({
 	podePuxar,
 	mover,
 	vazio,
+	acoes,
 }: {
 	linhas: LinhaCriativo[];
 	eu: Ator;
@@ -530,6 +555,7 @@ function Kanban({
 	podePuxar: (c: LinhaCriativo) => boolean;
 	mover: (c: LinhaCriativo, a: Acao) => Promise<void>;
 	vazio: string;
+	acoes?: (c: LinhaCriativo, className?: string) => React.ReactNode;
 }) {
 	const [modo, setModo] = useState<"fases" | "passos">("fases");
 	const [arrastando, setArrastando] = useState<LinhaCriativo | null>(null);
@@ -600,6 +626,7 @@ function Kanban({
 									podePuxar={podePuxar(c)}
 									puxar={() => mover(c, { tipo: "puxar" })}
 									bloqueiaClique={acabouDeArrastar}
+									acoes={acoes?.(c, "-mr-1.5")}
 								/>
 							))}
 						</ColunaKanban>
@@ -665,12 +692,14 @@ function CartaoKanban({
 	podePuxar,
 	puxar,
 	bloqueiaClique,
+	acoes,
 }: {
 	c: LinhaCriativo;
 	atrasado: boolean;
 	podePuxar: boolean;
 	puxar: () => void;
 	bloqueiaClique: React.RefObject<boolean>;
+	acoes?: React.ReactNode;
 }) {
 	const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: c.id });
 	return (
@@ -703,6 +732,7 @@ function CartaoKanban({
 						<Iniciais nome={c.responsavel.nome} className="size-[22px] text-[11px]" />
 					</span>
 				)}
+				{acoes}
 			</span>
 			{estaNaBandeja(c.status) && (
 				<span className="flex items-center gap-1.5 border-input border-t border-dashed pt-2 text-texto-3 text-xs">
