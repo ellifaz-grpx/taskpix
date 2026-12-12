@@ -7,7 +7,15 @@ import { cn } from "@/lib/utils";
 import { ABAS_CELULAR, estaAtivo, ITENS_MAIS } from "./navegacao";
 
 /** Topo do celular (design/MTopo.dc.html). */
-export function TopoCelular({ titulo = "Girapix", voltar }: { titulo?: string; voltar?: string }) {
+export function TopoCelular({
+	titulo = "Girapix",
+	voltar,
+	avisos = 0,
+}: {
+	titulo?: string;
+	voltar?: string;
+	avisos?: number;
+}) {
 	return (
 		<header
 			className={cn(
@@ -33,10 +41,15 @@ export function TopoCelular({ titulo = "Girapix", voltar }: { titulo?: string; v
 			</Link>
 			<Link
 				href="/notificacoes"
-				aria-label="Notificações, nenhuma não lida"
-				className="flex size-10 items-center justify-center text-texto-2"
+				aria-label={avisos ? `Notificações, ${avisos} não lidas` : "Notificações, nenhuma não lida"}
+				className="relative flex size-10 items-center justify-center text-texto-2"
 			>
 				<Bell className="size-5" aria-hidden />
+				{avisos > 0 && (
+					<span className="absolute top-1.5 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-erro px-1 font-semibold text-[10px] text-white">
+						{avisos > 9 ? "9+" : avisos}
+					</span>
+				)}
 			</Link>
 		</header>
 	);

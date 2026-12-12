@@ -1,13 +1,19 @@
 import "server-only";
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { mkdir, stat, unlink } from "node:fs/promises";
+import { appendFile, mkdir, readdir, readFile, rm, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import {
+	AbortMultipartUploadCommand,
+	CompleteMultipartUploadCommand,
+	CreateMultipartUploadCommand,
 	DeleteObjectCommand,
 	GetObjectCommand,
 	HeadObjectCommand,
+	ListPartsCommand,
+	type Part,
 	PutObjectCommand,
 	S3Client,
+	UploadPartCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { ErroDeRegra } from "@/lib/erros";
@@ -21,6 +27,10 @@ import { ErroDeRegra } from "@/lib/erros";
 export const LIMITE_BYTES = 2 * 1024 ** 3; // 2 GB por arquivo (docs/01-dominio.md)
 const VALIDADE_ENVIO = 15 * 60; // segundos
 const VALIDADE_DOWNLOAD = 60 * 60;
+/** Envio em partes: arquivos grandes (até 2 GB) levam tempo, então as URLs das partes valem 6 horas. */
+const VALIDADE_PARTE = 6 * 60 * 60;
+/** Tamanho de cada parte do envio (o R2 pede no mínimo 5 MB, todas iguais menos a última). */
+export const TAMANHO_PARTE = 16 * 1024 ** 2;
 
 const env = () => ({
 	endpoint: process.env.S3_ENDPOINT,
@@ -77,12 +87,16 @@ export function conferirAssinaturaLocal(metodo: "PUT" | "GET", chave: string, ex
 	return a.length === b.length && timingSafeEqual(a, b);
 }
 
-function urlLocal(metodo: "PUT" | "GET", chave: string, validade: number, nome?: string) {
+function urlLocal(metodo: "PUT" | "GET", chave: string, validade: number, nome?: string, verNaTela = false) {
 	const expira = Math.floor(Date.now() / 1000) + validade;
 	const q = new URLSearchParams({ k: chave, e: String(expira), a: assinaturaLocal(metodo, chave, expira) });
 	if (nome) q.set("n", nome);
+	if (verNaTela) q.set("v", "1");
 	return `/api/arquivos/local?${q}`;
 }
+
+/** Partes do modo local ficam ao lado do arquivo final até a conclusão. */
+const pastaDasPartes = (chave: string, envioId: string) => `${chave}.partes-${envioId}`;
 
 // ── API ────────────────────────────────────────────────────────────────
 
@@ -145,6 +159,88 @@ export async function urlDeDownload(chave: string, nome: string) {
 		}),
 		{ expiresIn: VALIDADE_DOWNLOAD },
 	);
+}
+
+/** Para mostrar na tela (vídeo, imagem): sem "baixar como". Vale 1 hora. */
+export async function urlDeVisualizacao(chave: string) {
+	if (!usaS3()) return urlLocal("GET", chave, VALIDADE_DOWNLOAD, undefined, true);
+	const { s3: c, bucket } = s3();
+	return getSignedUrl(c, new GetObjectCommand({ Bucket: bucket, Key: chave }), { expiresIn: VALIDADE_DOWNLOAD });
+}
+
+// ── Envio em partes (multipart) ────────────────────────────────────────
+
+/**
+ * Começa um envio em partes: devolve uma URL assinada por parte.
+ * O navegador envia as partes direto ao R2 (várias ao mesmo tempo) e depois chama concluirEnvioEmPartes.
+ */
+export async function iniciarEnvioEmPartes(chave: string, mime: string, tamanho: number) {
+	exigirConfigurado();
+	if (tamanho > LIMITE_BYTES) {
+		throw new ErroDeRegra("Arquivo acima de 2 GB. Coloque na pasta do projeto no Drive e cole o link.");
+	}
+	const total = Math.max(1, Math.ceil(tamanho / TAMANHO_PARTE));
+	if (!usaS3()) {
+		const envioId = randomUUID();
+		const pasta = pastaDasPartes(chave, envioId);
+		await mkdir(caminhoLocal(pasta), { recursive: true });
+		const urls = Array.from({ length: total }, (_, i) => urlLocal("PUT", `${pasta}/${i + 1}`, VALIDADE_PARTE));
+		return { envioId, tamanhoParte: TAMANHO_PARTE, urls };
+	}
+	const { s3: c, bucket } = s3();
+	const r = await c.send(new CreateMultipartUploadCommand({ Bucket: bucket, Key: chave, ContentType: mime }));
+	const envioId = r.UploadId as string;
+	const urls = await Promise.all(
+		Array.from({ length: total }, (_, i) =>
+			getSignedUrl(c, new UploadPartCommand({ Bucket: bucket, Key: chave, UploadId: envioId, PartNumber: i + 1 }), {
+				expiresIn: VALIDADE_PARTE,
+			}),
+		),
+	);
+	return { envioId, tamanhoParte: TAMANHO_PARTE, urls };
+}
+
+/** Junta as partes. As ETags vêm do próprio R2 (ListParts), então o CORS não precisa expor ETag. */
+export async function concluirEnvioEmPartes(chave: string, envioId: string, totalPartes: number) {
+	if (!usaS3()) {
+		const pasta = caminhoLocal(pastaDasPartes(chave, envioId));
+		const nomes = (await readdir(pasta)).map(Number).sort((a, b) => a - b);
+		if (nomes.length !== totalPartes) throw new ErroDeRegra("O envio ficou incompleto. Tente de novo.");
+		const destino = caminhoLocal(chave);
+		await rm(destino, { force: true });
+		for (const n of nomes) await appendFile(destino, await readFile(path.join(pasta, String(n))));
+		await rm(pasta, { recursive: true, force: true });
+		return;
+	}
+	const { s3: c, bucket } = s3();
+	const partes: Part[] = [];
+	let marcador: string | undefined;
+	do {
+		const r = await c.send(
+			new ListPartsCommand({ Bucket: bucket, Key: chave, UploadId: envioId, PartNumberMarker: marcador }),
+		);
+		for (const p of r.Parts ?? []) partes.push({ PartNumber: p.PartNumber, ETag: p.ETag });
+		marcador = r.IsTruncated ? r.NextPartNumberMarker : undefined;
+	} while (marcador);
+	if (partes.length !== totalPartes) throw new ErroDeRegra("O envio ficou incompleto. Tente de novo.");
+	partes.sort((a, b) => (a.PartNumber ?? 0) - (b.PartNumber ?? 0));
+	await c.send(
+		new CompleteMultipartUploadCommand({
+			Bucket: bucket,
+			Key: chave,
+			UploadId: envioId,
+			MultipartUpload: { Parts: partes },
+		}),
+	);
+}
+
+export async function cancelarEnvioEmPartes(chave: string, envioId: string) {
+	if (!usaS3()) {
+		await rm(caminhoLocal(pastaDasPartes(chave, envioId)), { recursive: true, force: true });
+		return;
+	}
+	const { s3: c, bucket } = s3();
+	await c.send(new AbortMultipartUploadCommand({ Bucket: bucket, Key: chave, UploadId: envioId })).catch(() => {});
 }
 
 /** Usado pelo job da lixeira (Etapa 5). */

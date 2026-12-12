@@ -4,7 +4,7 @@ import { ExternalLink, Link2, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { toast } from "sonner";
-import { enviarParaUrl, tamanhoLegivel } from "@/components/arquivos/enviar";
+import { enviarArquivo, tamanhoLegivel } from "@/components/arquivos/enviar";
 import { Button } from "@/components/ui/button";
 import { Campo } from "@/components/ui/campos";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -54,8 +54,8 @@ export function AbaArquivos({
 		const marca = (pct: number) => setEnvios((l) => l.map((x) => (x.nome === f.name ? { ...x, pct } : x)));
 		setEnvios((l) => [...l, { nome: f.name, pct: 0 }]);
 		try {
-			await enviarParaUrl(p.dados.url, f, marca);
-			const r = await acoes.confirmarEnvio(projetoId, categoria, { chave: p.dados.chave, nome: f.name, mime: f.type });
+			const e = await enviarArquivo(f, p.dados, marca);
+			const r = await acoes.confirmarEnvio(projetoId, categoria, { ...e, nome: f.name, mime: f.type });
 			if (!r.ok) toast.error(r.erro);
 		} catch {
 			toast.error(`O envio de "${f.name}" falhou. Os outros continuam.`);

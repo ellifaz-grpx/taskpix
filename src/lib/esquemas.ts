@@ -3,6 +3,7 @@
  * Mensagens em pt-BR, prontas para a tela.
  */
 import { z } from "zod";
+import { ORDEM_PASSOS, TIPOS_CRIATIVO } from "@/lib/fluxo";
 
 export const TAMANHOS = ["MEI", "Microempresa", "Pequena", "Média", "Grande"] as const;
 export const STATUS_CLIENTE = ["ativo", "inadimplente", "bloqueado", "alerta", "arquivado"] as const;
@@ -164,6 +165,8 @@ export const Pauta = z.object({
 	briefing: texto(4000),
 	/** Pedido de liberação (cliente Inadimplente). */
 	motivoLiberacao: texto(500),
+	/** Cliente Inadimplente: false = salva como rascunho sem pedir o ok ainda. */
+	pedirLiberacao: z.boolean().optional(),
 });
 export type DadosPauta = z.input<typeof Pauta>;
 
@@ -177,5 +180,107 @@ export const Acesso = z.object({
 	nota: texto(1000),
 });
 export type DadosAcesso = z.input<typeof Acesso>;
+
+// ── Etapa 3: pautas e criativos ────────────────────────────────────────
+
+const urlWeb = z
+	.string()
+	.trim()
+	.refine((v) => {
+		try {
+			const u = new URL(v);
+			return u.protocol === "https:" || u.protocol === "http:";
+		} catch {
+			return false;
+		}
+	}, "Cole um link completo, começando com https://");
+
+/** Textos da pauta (Visão geral): briefing, referências em link, roteiro e legenda. */
+export const ConteudoPauta = z.object({
+	briefing: texto(8000).optional(),
+	roteiro: texto(8000).optional(),
+	legenda: texto(2200).optional(),
+	referencias: z
+		.array(z.object({ titulo: z.string().trim().max(120), url: urlWeb }))
+		.max(30)
+		.optional(),
+});
+export type DadosConteudoPauta = z.input<typeof ConteudoPauta>;
+
+export const NovoCriativo = z.object({
+	tipo: z.enum(TIPOS_CRIATIVO, "Escolha o formato."),
+	tema: z.string().trim().min(2, "Escreva o tema (ex.: Natal).").max(120),
+	responsavelId: z.uuid().nullish(),
+	prazo: diaOpcional,
+	editoria: texto(80),
+	objetivo: texto(300),
+	publicoAlvo: texto(300),
+});
+export type DadosNovoCriativo = z.input<typeof NovoCriativo>;
+
+/** Campos que quem produz edita no dia a dia. */
+export const ConteudoCriativo = z.object({
+	tema: z.string().trim().min(2, "Escreva o tema.").max(120).optional(),
+	roteiro: texto(8000).optional(),
+	blocos: z
+		.array(z.object({ rotulo: z.string().trim().max(40), texto: z.string().max(1000), nota: z.string().max(500) }))
+		.max(40)
+		.optional(),
+	legenda: z.string().max(2200, "A legenda passa de 2.200 caracteres.").optional(),
+	checklist: z
+		.array(z.object({ item: z.string().trim().min(1).max(200), feito: z.boolean() }))
+		.max(30)
+		.optional(),
+	editoria: texto(80).optional(),
+	objetivo: texto(300).optional(),
+	publicoAlvo: texto(300).optional(),
+	/** "AAAA-MM-DDTHH:mm" no fuso de São Paulo, ou vazio. */
+	publicacao: z
+		.string()
+		.regex(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$/, "Data ou horário inválido.")
+		.optional(),
+});
+export type DadosConteudoCriativo = z.input<typeof ConteudoCriativo>;
+
+/** Campos de gestão: só Direção e Gestor. */
+export const GestaoCriativo = z.object({
+	responsavelId: z.uuid().nullable().optional(),
+	prazo: diaOpcional.optional(),
+});
+export type DadosGestaoCriativo = z.input<typeof GestaoCriativo>;
+
+export const AcaoFluxo = z.discriminatedUnion("tipo", [
+	z.object({ tipo: z.literal("puxar") }),
+	z.object({ tipo: z.literal("avancar") }),
+	z.object({ tipo: z.literal("atalho"), para: z.enum([...ORDEM_PASSOS, "concluido"]) }),
+]);
+
+export const Ancora = z
+	.object({
+		segundo: z.number().min(0).max(36000).optional(),
+		x: z.number().min(0).max(100).optional(),
+		y: z.number().min(0).max(100).optional(),
+		tela: z.number().int().min(0).max(40).optional(),
+		legenda: z.boolean().optional(),
+	})
+	.nullish();
+
+export const Comentario = z.object({
+	texto: z.string().trim().min(1, "Escreva o comentário.").max(4000),
+	ancora: Ancora,
+	mencoes: z.array(z.uuid()).max(20).default([]),
+	versaoId: z.uuid().nullish(),
+});
+export type DadosComentario = z.input<typeof Comentario>;
+
+export const Horas = z.object({
+	minutos: z
+		.number()
+		.int()
+		.min(1, "Registre pelo menos 1 minuto.")
+		.max(16 * 60, "No máximo 16 horas por registro."),
+	dia: dia.optional(),
+});
+export type DadosHoras = z.input<typeof Horas>;
 
 export const primeiraMensagem = (e: z.ZodError) => e.issues[0]?.message ?? "Confira os dados.";

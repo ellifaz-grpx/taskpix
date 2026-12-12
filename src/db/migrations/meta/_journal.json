@@ -29,6 +29,13 @@
       "when": 1797000522495,
       "tag": "0003_lixeira_cliente",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797033455741,
+      "tag": "0004_pautas_criativos",
+      "breakpoints": true
     }
   ]
 }

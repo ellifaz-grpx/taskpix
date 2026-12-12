@@ -268,3 +268,23 @@ describe("horas e nomes", () => {
 		expect(nomeDoCriativo("stories", "  ")).toBe("Stories");
 	});
 });
+
+describe("kanban e telas do criativo", () => {
+	it("arrastar para o passo seguinte avança; na bandeja, puxa", async () => {
+		const { acaoDoArraste } = await import("./fluxo");
+		expect(acaoDoArraste("design", "producao")).toEqual({ tipo: "avancar" });
+		expect(acaoDoArraste("organizacao", "design")).toEqual({ tipo: "puxar" });
+		expect(acaoDoArraste("design", "revisao")).toEqual({ tipo: "atalho", para: "revisao" });
+		expect(acaoDoArraste("design", "design")).toBeNull();
+	});
+
+	it("primeiro passo de cada fase e abas por formato", async () => {
+		const { primeiroPassoDaFase, abasDoTipo, passosDaFase } = await import("./fluxo");
+		expect(primeiroPassoDaFase("captacao")).toBe("preparacao");
+		expect(primeiroPassoDaFase("entrega")).toBe("aprovacao");
+		expect(passosDaFase("criacao")).toEqual(["organizacao", "design", "producao", "revisao"]);
+		expect(abasDoTipo("reels").roteiro).toBe("Roteiro");
+		expect(abasDoTipo("carrossel").roteiro).toBe("Copy das telas");
+		expect(abasDoTipo("post").edicao).toBe("Design");
+	});
+});

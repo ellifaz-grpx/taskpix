@@ -31,6 +31,7 @@ import {
 import type { Perfil, StatusCliente, StatusCriativo } from "@/lib/fluxo";
 import { faseDaPauta } from "@/lib/fluxo";
 import { isoDoDia } from "@/lib/formato";
+import { avisarDirecao } from "@/lib/pautas";
 import { garantir, pode, podeVerAcessos } from "@/lib/permissoes";
 import {
 	type CriativoParaSaude,
@@ -149,6 +150,7 @@ async function projetoComCliente(projetoId: string) {
 			gestorId: projeto.gestorId,
 			excluidoEm: projeto.excluidoEm,
 			statusCliente: cliente.status,
+			nomeCliente: cliente.nome,
 		})
 		.from(projeto)
 		.innerJoin(cliente, eq(cliente.id, projeto.clienteId))
@@ -294,10 +296,10 @@ export async function criarPauta(ator: AtorRegra, projetoId: string, dados: Dado
 	if (p.excluidoEm) throw new ErroDeRegra("Este projeto está na lixeira.");
 	const motivo = motivoSemNovaPauta(p.statusCliente);
 	if (motivo) throw new ErroDeRegra(motivo);
-	const { motivoLiberacao, ...v } = r.data;
+	const { motivoLiberacao, pedirLiberacao, ...v } = r.data;
 	const inadimplente = p.statusCliente === "inadimplente";
 	const daDirecao = pode(ator.perfil, "pauta.liberar");
-	return db.transaction(async (tx) => {
+	const criada = await db.transaction(async (tx) => {
 		const [nova] = await tx
 			.insert(pauta)
 			.values({
@@ -309,11 +311,25 @@ export async function criarPauta(ator: AtorRegra, projetoId: string, dados: Dado
 			})
 			.returning({ id: pauta.id, status: pauta.status });
 		const n = nova as { id: string; status: "aguardando_direcao" | "ativa" | "concluida" };
-		if (n.status === "aguardando_direcao") {
+		const pediu = n.status === "aguardando_direcao" && pedirLiberacao !== false;
+		if (pediu) {
 			await tx.insert(liberacao).values({ pautaId: n.id, pedidoPor: ator.membroId, motivo: motivoLiberacao ?? null });
 		}
-		return n;
+		return { ...n, pediu, titulo: v.titulo };
 	});
+	if (criada.pediu) {
+		const [eu] = await db
+			.select({ nome: membro.nome, apelido: membro.apelido })
+			.from(membro)
+			.where(eq(membro.id, ator.membroId));
+		await avisarDirecao(
+			{ membroId: ator.membroId, nome: eu?.apelido || eu?.nome || "Alguém" },
+			criada.id,
+			criada.titulo,
+			p.nomeCliente,
+		);
+	}
+	return { id: criada.id, status: criada.status, pediu: criada.pediu };
 }
 
 async function pautaDoProjeto(pautaId: string) {

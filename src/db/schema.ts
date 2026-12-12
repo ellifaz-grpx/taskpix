@@ -320,6 +320,8 @@ export const pauta = pgTable(
 		briefing: text(),
 		referencias: jsonb().$type<{ titulo: string; url: string }[]>().default([]),
 		roteiro: text(),
+		/** Legenda-base da pauta (a aba Legenda ao lado do Roteiro, design/Painel). */
+		legenda: text(),
 		prazo: date(),
 		status: statusPautaEnum().notNull().default("ativa"),
 		/** Ok da Direção para cliente Inadimplente (pedido aprovado ou criada pela própria Direção). */
@@ -377,6 +379,8 @@ export const criativo = pgTable(
 		publicoAlvo: text(),
 		legenda: text(),
 		roteiro: text(),
+		/** Roteiro em blocos: cenas do Reels (0:00–0:03), telas do carrossel ou textos da arte. */
+		blocos: jsonb().$type<{ rotulo: string; texto: string; nota: string }[]>().default([]),
 		checklist: jsonb().$type<{ item: string; feito: boolean }[]>().default([]),
 		ordem: integer().notNull().default(0),
 		excluidoEm: quando(),

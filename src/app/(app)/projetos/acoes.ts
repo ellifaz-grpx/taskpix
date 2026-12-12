@@ -137,7 +137,7 @@ export async function prepararEnvio(projetoId: string, categoria: string, a: z.i
 export async function confirmarEnvio(
 	projetoId: string,
 	categoria: string,
-	a: { chave: string; nome: string; mime: string },
+	a: { chave: string; nome: string; mime: string; envioId?: string; partes?: number },
 ) {
 	return executar(async () => {
 		const r = await arquivos.confirmarEnvio(

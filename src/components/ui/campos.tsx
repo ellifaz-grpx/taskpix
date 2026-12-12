@@ -39,9 +39,14 @@ export function Campo({
 }
 
 /** Select compacto das barras de filtro (36 px). */
-export function SelectFiltro({ rotulo, className, ...props }: React.ComponentProps<"select"> & { rotulo: string }) {
+export function SelectFiltro({
+	rotulo,
+	className,
+	classeRotulo,
+	...props
+}: React.ComponentProps<"select"> & { rotulo: string; classeRotulo?: string }) {
 	return (
-		<label className="flex items-center gap-2 text-[13px] text-suave">
+		<label className={cn("flex items-center gap-2 text-[13px] text-suave", classeRotulo)}>
 			{rotulo}
 			<select
 				className={cn(

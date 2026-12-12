@@ -73,7 +73,7 @@ export async function prepararEnvioContrato(contratoId: string, aditivo: boolean
 export async function confirmarEnvioContrato(
 	contratoId: string,
 	aditivo: boolean,
-	a: { chave: string; nome: string; mime: string },
+	a: { chave: string; nome: string; mime: string; envioId?: string; partes?: number },
 ) {
 	return executar(async () => {
 		const eu = await exigir("contrato.ver_editar");

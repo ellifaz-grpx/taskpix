@@ -196,3 +196,85 @@ export function nomeDoCriativo(tipo: TipoCriativo, tema: string): string {
 	// "Reels de Natal" quando o tema é curto e simples; "Post de Venda · Fim de ano" quando o tema já vem composto.
 	return t ? `${rotulo[tipo]} ${/^(de|da|do|das|dos)\s/i.test(t) ? t : `de ${t}`}` : rotulo[tipo];
 }
+
+export const ROTULO_TIPO: Record<TipoCriativo, string> = {
+	reels: "Reels",
+	post: "Post",
+	carrossel: "Carrossel",
+	stories: "Stories",
+	anuncio: "Anúncio",
+};
+
+/** Proporção da prévia: vídeo vertical (9:16) ou arte de feed (4:5). */
+export const PROPORCAO: Record<TipoCriativo, "9:16" | "4:5"> = {
+	reels: "9:16",
+	stories: "9:16",
+	post: "4:5",
+	carrossel: "4:5",
+	anuncio: "4:5",
+};
+
+export const rotuloDoStatus = (s: StatusCriativo) => (s === "concluido" ? "Publicado" : PASSOS[s].rotulo);
+
+export const passosDaFase = (f: Fase) => ORDEM_PASSOS.filter((p) => PASSOS[p].fase === f);
+
+export const primeiroPassoDaFase = (f: Fase) => passosDaFase(f)[0] as Passo;
+
+/** Abas do criativo por formato (design/Criativo: Roteiro/Edição/Legenda, Copy/Design/Legenda). */
+export function abasDoTipo(tipo: TipoCriativo): { roteiro: string; edicao: string; legenda: string } {
+	if (tipo === "reels" || tipo === "stories") return { roteiro: "Roteiro", edicao: "Edição", legenda: "Legenda" };
+	if (tipo === "carrossel") return { roteiro: "Copy das telas", edicao: "Design", legenda: "Legenda" };
+	return { roteiro: "Copy da arte", edicao: "Design", legenda: "Legenda" };
+}
+
+/** Rótulo do primeiro bloco novo do roteiro e do botão de adicionar. */
+export function blocoNovo(tipo: TipoCriativo, quantos: number): { rotulo: string; botao: string } {
+	if (tipo === "reels" || tipo === "stories") return { rotulo: "0:00–0:03", botao: "+ Cena" };
+	if (tipo === "carrossel") return { rotulo: `Tela ${quantos + 1}`, botao: "+ Tela" };
+	return { rotulo: ["Título", "Apoio", "Chamada"][quantos] ?? "Texto", botao: "+ Texto" };
+}
+
+/** Checklist de entrega que o criativo recebe ao ser criado (design/Criativo). */
+export const CHECKLIST_PADRAO: Record<TipoCriativo, string[]> = {
+	reels: [
+		"Formato 1080 × 1920",
+		"Duração até 90 segundos",
+		"Legendas no vídeo (sem som)",
+		"Trilha licenciada",
+		"Logo e chamada no final",
+	],
+	stories: ["Formato 1080 × 1920", "Texto dentro da área segura", "Link ou figurinha de ação", "Logo aplicado"],
+	carrossel: [
+		"1080 × 1350 (4:5) em todas as telas",
+		"Capa com gancho claro",
+		"Sequência visual entre as telas",
+		"Última tela com chamada",
+		"Revisão de texto",
+	],
+	post: [
+		"1080 × 1350 (4:5)",
+		"Texto curto e legível no celular",
+		"Logo aplicado",
+		"Contraste conferido",
+		"Revisão de texto",
+	],
+	anuncio: [
+		"Formato pedido pela plataforma",
+		"Pouco texto na arte",
+		"Chamada para ação clara",
+		"Logo aplicado",
+		"Revisão de texto",
+	],
+};
+
+/**
+ * Arrastar no kanban para uma coluna (passo ou fase) vira uma ação normal:
+ * - para o passo seguinte: "puxar" (se está na bandeja) ou "avançar";
+ * - para qualquer outro passo: "atalho".
+ * Quem decide se pode é motivoParaNaoPermitir, igual aos botões.
+ */
+export function acaoDoArraste(status: StatusCriativo, destino: StatusCriativo): Acao | null {
+	if (destino === status) return null;
+	if (destino === proximoStatus(status)) return estaNaBandeja(status) ? { tipo: "puxar" } : { tipo: "avancar" };
+	return { tipo: "atalho", para: destino };
+}

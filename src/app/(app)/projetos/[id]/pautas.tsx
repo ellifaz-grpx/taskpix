@@ -334,20 +334,24 @@ function DialogoPauta({
 	});
 	const muda = (k: keyof typeof d, v: string) => setD((x) => ({ ...x, [k]: v }));
 
-	function salvar(e: React.FormEvent) {
+	function salvar(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
 		setErro(null);
+		const quem = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+		const pedirLiberacao = quem?.value !== "rascunho";
 		iniciar(async () => {
 			if (pauta) {
 				const r = await acoes.editarPauta(pauta.id, d);
 				if (!r.ok) return setErro(r.erro);
 				toast("Pauta salva");
 			} else {
-				const r = await acoes.criarPauta(projetoId, d);
+				const r = await acoes.criarPauta(projetoId, { ...d, pedirLiberacao });
 				if (!r.ok) return setErro(r.erro);
 				toast(
 					r.dados.status === "aguardando_direcao"
-						? "Pauta criada. Ela aguarda o ok da Direção para começar."
+						? r.dados.pediu
+							? "Pauta criada. A Direção foi avisada e ela começa depois do ok."
+							: "Rascunho salvo. Peça o ok da Direção na tela da pauta quando quiser."
 						: "Pauta criada",
 				);
 			}
@@ -409,6 +413,11 @@ function DialogoPauta({
 						<Button type="button" variant="outline" onClick={fechar}>
 							Cancelar
 						</Button>
+						{!pauta && pedeLiberacao && (
+							<Button type="submit" name="modo" value="rascunho" variant="outline" disabled={salvando}>
+								Só salvar rascunho
+							</Button>
+						)}
 						<Button type="submit" disabled={salvando}>
 							{salvando ? "Salvando…" : pauta ? "Salvar pauta" : pedeLiberacao ? "Criar e pedir ok" : "Criar pauta"}
 						</Button>

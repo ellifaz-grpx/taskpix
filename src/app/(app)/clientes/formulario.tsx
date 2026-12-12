@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { enviarParaUrl, tamanhoLegivel } from "@/components/arquivos/enviar";
+import { type Enviado, enviarArquivo, tamanhoLegivel } from "@/components/arquivos/enviar";
 import { reduzirImagem } from "@/components/arquivos/imagem";
 import { EtiquetaStatus, Iniciais, LogoCliente, TextoSaude } from "@/components/clientes/visual";
 import { BotaoLixeira } from "@/components/estados";
@@ -938,15 +938,16 @@ function CartaoContrato({
 		const aditivo = /aditivo/i.test(arquivo.name);
 		const p = await acoes.prepararEnvioContrato(salvo.id, aditivo, dados);
 		if (!p.ok) return void toast.error(p.erro);
+		let e: Enviado;
 		try {
 			setProgresso(0);
-			await enviarParaUrl(p.dados.url, arquivo, setProgresso);
+			e = await enviarArquivo(arquivo, p.dados, setProgresso);
 		} catch {
 			setProgresso(null);
 			return void toast.error(`O envio de "${arquivo.name}" falhou. Tente de novo.`);
 		}
 		const r = await acoes.confirmarEnvioContrato(salvo.id, aditivo, {
-			chave: p.dados.chave,
+			...e,
 			nome: arquivo.name,
 			mime: arquivo.type,
 		});

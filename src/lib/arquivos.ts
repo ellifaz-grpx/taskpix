@@ -1,8 +1,19 @@
 import "server-only";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { arquivo, contrato, membro, projeto } from "@/db/schema";
-import { LIMITE_BYTES, novaChave, tamanhoGuardado, urlDeDownload, urlDeEnvio } from "@/lib/armazenamento";
+import { arquivo, cliente, contrato, criativo, membro, pauta, projeto, versao } from "@/db/schema";
+import {
+	cancelarEnvioEmPartes,
+	concluirEnvioEmPartes,
+	iniciarEnvioEmPartes,
+	LIMITE_BYTES,
+	novaChave,
+	TAMANHO_PARTE,
+	tamanhoGuardado,
+	urlDeDownload,
+	urlDeEnvio,
+	urlDeVisualizacao,
+} from "@/lib/armazenamento";
 import { ErroDeRegra } from "@/lib/erros";
 import type { Perfil } from "@/lib/fluxo";
 import { garantir, pode } from "@/lib/permissoes";
@@ -13,13 +24,18 @@ export type AtorRegra = { membroId: string; perfil: Perfil };
 /** A quem o arquivo pertence. Contrato: só Direção. Projeto: Direção, Gestor ou quem é da equipe. */
 export type Dono =
 	| { tipo: "contrato"; id: string; categoria: "contrato" | "aditivo" }
-	| { tipo: "projeto"; id: string; categoria: "documento" | "conteudo" };
+	| { tipo: "projeto"; id: string; categoria: "documento" | "conteudo" }
+	| { tipo: "pauta"; id: string; categoria: "conteudo" | "documento" | "referencia" }
+	| { tipo: "criativo"; id: string; categoria: "conteudo" }
+	| { tipo: "versao"; id: string; categoria: "peca_final" };
 
 const TIPOS_ACEITOS: Record<Dono["categoria"], RegExp | null> = {
 	contrato: /\.(pdf|docx?)$/i,
 	aditivo: /\.(pdf|docx?)$/i,
 	documento: /\.(pdf|docx?|xlsx?|pptx?)$/i,
 	conteudo: null,
+	referencia: null,
+	peca_final: /\.(mp4|mov|webm|jpe?g|png|gif|webp|pdf)$/i,
 };
 
 const MENSAGEM_TIPO: Record<Dono["categoria"], string> = {
@@ -27,9 +43,65 @@ const MENSAGEM_TIPO: Record<Dono["categoria"], string> = {
 	aditivo: "Envie o aditivo em PDF ou DOCX.",
 	documento: "Envie documentos em PDF, DOCX, XLSX ou PPTX.",
 	conteudo: "",
+	referencia: "",
+	peca_final: "Envie a peça em vídeo (MP4, MOV) ou imagem (JPG, PNG, WEBP).",
 };
 
+/** Pauta, criativo ou versão: quem produz envia, desde que o cliente não esteja arquivado e nada esteja na lixeira. */
+async function pastaDaProducao(ator: AtorRegra, dono: Extract<Dono, { tipo: "pauta" | "criativo" | "versao" }>) {
+	garantir(ator, "criativo.produzir");
+	const campos = {
+		projetoId: projeto.id,
+		statusCliente: cliente.status,
+		lixeira: sql<boolean>`(${pauta.excluidoEm} is not null or ${projeto.excluidoEm} is not null or ${cliente.excluidoEm} is not null)`,
+	};
+	type Linha = {
+		projetoId: string;
+		statusCliente: string;
+		lixeira: boolean;
+		criativoId?: string;
+		criativoExcluido?: Date | null;
+	};
+	let x: Linha | undefined;
+	if (dono.tipo === "pauta") {
+		[x] = await db
+			.select(campos)
+			.from(pauta)
+			.innerJoin(projeto, eq(projeto.id, pauta.projetoId))
+			.innerJoin(cliente, eq(cliente.id, projeto.clienteId))
+			.where(eq(pauta.id, dono.id));
+	} else {
+		const sel = { ...campos, criativoId: criativo.id, criativoExcluido: criativo.excluidoEm };
+		const q = db
+			.select(sel)
+			.from(criativo)
+			.innerJoin(pauta, eq(pauta.id, criativo.pautaId))
+			.innerJoin(projeto, eq(projeto.id, pauta.projetoId))
+			.innerJoin(cliente, eq(cliente.id, projeto.clienteId));
+		[x] =
+			dono.tipo === "criativo"
+				? await q.where(eq(criativo.id, dono.id))
+				: await q.innerJoin(versao, eq(versao.criativoId, criativo.id)).where(eq(versao.id, dono.id));
+	}
+	if (!x) throw new ErroDeRegra("Não encontramos onde guardar este arquivo.");
+	if (x.lixeira || x.criativoExcluido) throw new ErroDeRegra("Está na lixeira. Restaure antes.");
+	if (x.statusCliente === "arquivado") throw new ErroDeRegra("Cliente arquivado: projeto só para consulta.");
+	if (dono.tipo === "pauta") return `projetos/${x.projetoId}/pautas/${dono.id}`;
+	if (dono.tipo === "criativo") return `projetos/${x.projetoId}/criativos/${dono.id}`;
+	return `projetos/${x.projetoId}/criativos/${x.criativoId}/versoes/${dono.id}`;
+}
+
+const colunaDoDono = (dono: Dono) =>
+	({
+		contrato: { contratoId: dono.id },
+		projeto: { projetoId: dono.id },
+		pauta: { pautaId: dono.id },
+		criativo: { criativoId: dono.id },
+		versao: { versaoId: dono.id },
+	})[dono.tipo];
+
 async function pastaDoDono(ator: AtorRegra, dono: Dono) {
+	if (dono.tipo === "pauta" || dono.tipo === "criativo" || dono.tipo === "versao") return pastaDaProducao(ator, dono);
 	if (dono.tipo === "contrato") {
 		garantir(ator, "contrato.ver_editar", "Só a Direção vê e edita contratos.");
 		const [c] = await db.select({ clienteId: contrato.clienteId }).from(contrato).where(eq(contrato.id, dono.id));
@@ -52,20 +124,37 @@ export async function prepararEnvio(ator: AtorRegra, dono: Dono, a: { nome: stri
 		throw new ErroDeRegra(`"${a.nome}" passa de 2 GB. Coloque na pasta do projeto no Drive e cole o link.`);
 	}
 	const chave = novaChave(pasta, a.nome);
-	return { chave, url: await urlDeEnvio(chave, a.mime || "application/octet-stream", a.tamanho) };
+	const mime = a.mime || "application/octet-stream";
+	// Até 16 MB: um envio só. Acima: em partes, várias ao mesmo tempo, com progresso.
+	if (a.tamanho <= TAMANHO_PARTE)
+		return { modo: "simples" as const, chave, url: await urlDeEnvio(chave, mime, a.tamanho) };
+	return { modo: "partes" as const, chave, ...(await iniciarEnvioEmPartes(chave, mime, a.tamanho)) };
+}
+
+/** Cancelar um envio em partes que não vai terminar (a pessoa cancelou ou deu erro). */
+export async function cancelarEnvio(ator: AtorRegra, dono: Dono, a: { chave: string; envioId: string }) {
+	const pasta = await pastaDoDono(ator, dono);
+	if (!a.chave.startsWith(`${pasta}/`) || a.chave.includes("..")) throw new ErroDeRegra("Envio inválido.");
+	await cancelarEnvioEmPartes(a.chave, a.envioId);
 }
 
 /** Depois do envio direto ao storage: confere que chegou e registra. */
-export async function confirmarEnvio(ator: AtorRegra, dono: Dono, a: { chave: string; nome: string; mime: string }) {
+export async function confirmarEnvio(
+	ator: AtorRegra,
+	dono: Dono,
+	a: { chave: string; nome: string; mime: string; envioId?: string; partes?: number },
+) {
 	const pasta = await pastaDoDono(ator, dono);
 	if (!a.chave.startsWith(`${pasta}/`) || a.chave.includes("..")) throw new ErroDeRegra("Envio inválido.");
+	if (a.envioId) await concluirEnvioEmPartes(a.chave, a.envioId, a.partes ?? 0);
 	const tamanho = await tamanhoGuardado(a.chave);
 	if (tamanho === null) throw new ErroDeRegra(`O envio de "${a.nome}" não chegou. Tente de novo.`);
 	const [r] = await db
 		.insert(arquivo)
 		.values({
-			...(dono.tipo === "contrato" ? { contratoId: dono.id } : { projetoId: dono.id }),
+			...colunaDoDono(dono),
 			categoria: dono.categoria,
+			ordem: await proximaOrdem(dono),
 			origem: "sistema",
 			nome: a.nome.slice(0, 200),
 			mime: a.mime || null,
@@ -77,9 +166,25 @@ export async function confirmarEnvio(ator: AtorRegra, dono: Dono, a: { chave: st
 	return r as { id: string };
 }
 
+async function proximaOrdem(dono: Dono) {
+	if (dono.tipo !== "versao" && dono.tipo !== "pauta") return 0;
+	const [r] = await db
+		.select({ n: count() })
+		.from(arquivo)
+		.where(
+			and(
+				dono.tipo === "versao" ? eq(arquivo.versaoId, dono.id) : eq(arquivo.pautaId, dono.id),
+				isNull(arquivo.excluidoEm),
+			),
+		);
+	return r?.n ?? 0;
+}
+
 /** Link do Drive ou outro link (material bruto e arquivos grandes). */
-export async function adicionarLink(ator: AtorRegra, projetoId: string, a: { nome: string; url: string }) {
-	await pastaDoDono(ator, { tipo: "projeto", id: projetoId, categoria: "conteudo" });
+export async function adicionarLink(ator: AtorRegra, donoOuProjeto: string | Dono, a: { nome: string; url: string }) {
+	const dono: Dono =
+		typeof donoOuProjeto === "string" ? { tipo: "projeto", id: donoOuProjeto, categoria: "conteudo" } : donoOuProjeto;
+	await pastaDoDono(ator, dono);
 	let url: URL;
 	try {
 		url = new URL(a.url);
@@ -91,8 +196,8 @@ export async function adicionarLink(ator: AtorRegra, projetoId: string, a: { nom
 	const [r] = await db
 		.insert(arquivo)
 		.values({
-			projetoId,
-			categoria: "conteudo",
+			...colunaDoDono(dono),
+			categoria: dono.categoria,
 			origem: drive ? "drive" : "link",
 			nome: a.nome.trim() || url.hostname,
 			url: url.toString(),
@@ -109,10 +214,16 @@ async function arquivoComDono(ator: AtorRegra, arquivoId: string) {
 		.where(and(eq(arquivo.id, arquivoId), isNull(arquivo.excluidoEm)));
 	if (!a) throw new ErroDeRegra("Arquivo não encontrado.");
 	if (a.contratoId) await pastaDoDono(ator, { tipo: "contrato", id: a.contratoId, categoria: "contrato" });
-	else if (a.projetoId) {
-		// Ver arquivo do projeto: qualquer pessoa da equipe interna.
-	} else throw new ErroDeRegra("Arquivo não encontrado.");
+	else if (!a.projetoId && !a.pautaId && !a.criativoId && !a.versaoId) throw new ErroDeRegra("Arquivo não encontrado.");
+	// Arquivos de projeto, pauta e criativo: qualquer pessoa da equipe interna vê.
 	return a;
+}
+
+/** Para mostrar a peça na tela (vídeo ou imagem), sem baixar. */
+export async function verArquivo(ator: AtorRegra, arquivoId: string) {
+	const a = await arquivoComDono(ator, arquivoId);
+	if (a.origem !== "sistema") return a.url as string;
+	return urlDeVisualizacao(a.storageKey as string);
 }
 
 export async function linkDoArquivo(ator: AtorRegra, arquivoId: string) {
@@ -125,8 +236,11 @@ export async function linkDoArquivo(ator: AtorRegra, arquivoId: string) {
 export async function excluirArquivo(ator: AtorRegra, arquivoId: string) {
 	const a = await arquivoComDono(ator, arquivoId);
 	if (a.projetoId) await pastaDoDono(ator, { tipo: "projeto", id: a.projetoId, categoria: "documento" });
+	if (a.pautaId) await pastaDoDono(ator, { tipo: "pauta", id: a.pautaId, categoria: "documento" });
+	if (a.criativoId) await pastaDoDono(ator, { tipo: "criativo", id: a.criativoId, categoria: "conteudo" });
+	if (a.versaoId) await pastaDoDono(ator, { tipo: "versao", id: a.versaoId, categoria: "peca_final" });
 	await db.update(arquivo).set({ excluidoEm: new Date() }).where(eq(arquivo.id, arquivoId));
-	return { projetoId: a.projetoId, contratoId: a.contratoId };
+	return { projetoId: a.projetoId, contratoId: a.contratoId, pautaId: a.pautaId };
 }
 
 export async function arquivosDoProjeto(projetoId: string) {

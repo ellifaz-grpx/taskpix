@@ -15,7 +15,9 @@ const { db } = await import("@/db");
 const s = await import("@/db/schema");
 const { criarConta } = await import("@/lib/contas");
 const { cifrar } = await import("@/lib/cifra");
-const { HORAS_PADRAO, ORDEM_PASSOS, nomeDoCriativo, proximoStatus, estaNaBandeja } = await import("@/lib/fluxo");
+const { CHECKLIST_PADRAO, HORAS_PADRAO, ORDEM_PASSOS, nomeDoCriativo, proximoStatus, estaNaBandeja } = await import(
+	"@/lib/fluxo"
+);
 type StatusCriativo = import("@/lib/fluxo").StatusCriativo;
 type TipoCriativo = import("@/lib/fluxo").TipoCriativo;
 
@@ -352,6 +354,11 @@ const Cr = async (
 			editoria: "Institucional",
 			objetivo: "Engajamento",
 			publicoAlvo: "Seguidores da marca",
+			// Passos depois da redação já têm checklist; parte dele marcada conforme o avanço.
+			checklist: CHECKLIST_PADRAO[tipo].map((item, i) => ({
+				item,
+				feito: ORDEM_PASSOS.indexOf(status === "concluido" ? "agendamento" : status) > 6 + i,
+			})),
 			...extra,
 		})
 		.returning();
@@ -406,7 +413,31 @@ const passosVolta: [TipoCriativo, string, StatusCriativo, number][] = [
 	["stories", "Bastidores", "agendamento", 1],
 	["carrossel", "Vestibular", "concluido", -5],
 ];
-for (const [tipo, tema, status, prazo] of passosVolta) await Cr(conteudoVolta.id, tipo, tema, status, prazo);
+const blocosReels = [
+	{ rotulo: "0:00 – 0:03", texto: "Gancho: aluno abrindo a mochila nova", nota: "Texto na tela: Começou!" },
+	{ rotulo: "0:03 – 0:10", texto: "Corredor cheio, professores recebendo as famílias", nota: "" },
+	{ rotulo: "0:10 – 0:15", texto: "Chamada para matrícula", nota: "Texto na tela: Matrículas abertas" },
+];
+const blocosCarrossel = [
+	{ rotulo: "Tela 1", texto: "5 motivos para estudar aqui", nota: "Visual: capa com foto da fachada" },
+	{ rotulo: "Tela 2", texto: "Professores que acompanham de perto", nota: "" },
+	{ rotulo: "Tela 3", texto: "Estrutura nova de laboratórios", nota: "" },
+];
+const legendaVolta =
+	"Volta às aulas com cara de reencontro. 💛\n\nMatrículas abertas para 2027: link na bio.\n\n#voltaasaulas #matriculas2027 #educacao";
+for (const [tipo, tema, status, prazo] of passosVolta) {
+	const avancado = ORDEM_PASSOS.indexOf(status === "concluido" ? "agendamento" : status) >= 1;
+	await Cr(conteudoVolta.id, tipo, tema, status, prazo, {
+		blocos: !avancado
+			? []
+			: tipo === "carrossel"
+				? blocosCarrossel
+				: tipo === "reels" || tipo === "stories"
+					? blocosReels
+					: [],
+		legenda: avancado && status !== "redacao" ? legendaVolta : null,
+	});
+}
 
 const natalEsb = await Pt({ projetoId: esbDez.id, titulo: "Natal", prazo: dia(14) });
 await Cr(natalEsb.id, "reels", "Natal · Ceia", "todo", 14, { editoria: "Datas comemorativas" });
