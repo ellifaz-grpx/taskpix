@@ -291,7 +291,9 @@ export function TelaCalendario(props: {
 											</button>
 										))}
 										{ps.length > 3 && (
-											<span className="pointer-events-none relative pl-1 text-[11px] text-texto-2">+{ps.length - 3} mais</span>
+											<span className="pointer-events-none relative pl-1 text-[11px] text-texto-2">
+												+{ps.length - 3} mais
+											</span>
 										)}
 									</div>
 								);

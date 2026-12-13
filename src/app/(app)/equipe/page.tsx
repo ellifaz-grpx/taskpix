@@ -1,36 +1,24 @@
-import { Users } from "lucide-react";
-import Link from "next/link";
-import { Vazio } from "@/components/estados";
-import { Button } from "@/components/ui/button";
+import { bandejasComSugestao, cargaDaEquipe } from "@/lib/capacidade";
 import { pode } from "@/lib/permissoes";
 import { exigirSessao } from "@/lib/sessao";
+import { TelaEquipe } from "./tela";
 
-export const metadata = { title: "Equipe" };
+export const metadata = { title: "Equipe e capacidade" };
 
-/** Equipe e capacidade chega na Etapa 6. Por enquanto, só o caminho para os acessos. */
-export default async function Equipe() {
+/** design/Equipe.dc.html; celular em M-Equipe. */
+export default async function Equipe({ searchParams }: PageProps<"/equipe">) {
 	const eu = await exigirSessao();
+	const sp = await searchParams;
+	const carga = await cargaDaEquipe(typeof sp.semana === "string" ? sp.semana : null);
+	const bandeja = await bandejasComSugestao(carga);
+	const { tabela: _, ...resto } = carga;
 	return (
-		<div className="mx-auto flex max-w-5xl flex-col gap-6">
-			<h1 className="font-bold text-2xl tracking-tight lg:text-[28px]">Equipe e capacidade</h1>
-			<section className="rounded-2xl border border-borda bg-cartao">
-				<Vazio
-					icone={Users}
-					titulo="A carga da equipe chega na Etapa 6"
-					descricao="Aqui vai aparecer quanto cada pessoa tem de trabalho na semana. Os acessos da equipe já estão prontos."
-					acao={
-						pode(eu.perfil, "equipe.gerenciar") ? (
-							<Button asChild>
-								<Link href="/equipe/acessos">Ver acessos da equipe</Link>
-							</Button>
-						) : (
-							<Button variant="outline" asChild>
-								<Link href="/">Ir para o Início</Link>
-							</Button>
-						)
-					}
-				/>
-			</section>
-		</div>
+		<TelaEquipe
+			carga={resto}
+			bandeja={bandeja}
+			podeAtribuir={pode(eu.perfil, "criativo.atribuir")}
+			podeConvidar={pode(eu.perfil, "equipe.gerenciar")}
+			euId={eu.membroId}
+		/>
 	);
 }

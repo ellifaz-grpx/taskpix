@@ -42,6 +42,7 @@ import {
 	nomeDoCriativo,
 	PASSOS,
 	type Passo,
+	proximoStatus,
 	type StatusCriativo,
 } from "@/lib/fluxo";
 import { isoDoDia } from "@/lib/formato";
@@ -164,6 +165,42 @@ export async function moverCriativo(ator: Ator, criativoId: string, acaoBruta: A
 		);
 	}
 	return { para: mov.para, pautaId: x.pauta.id };
+}
+
+/**
+ * Atribuir direto da bandeja (tela Equipe): Direção ou Gestor escolhe quem faz o próximo trecho.
+ * Anda um passo, como o "puxar", mas o responsável é a pessoa escolhida (que pode ser de outra área).
+ */
+export async function atribuirDaBandeja(ator: Ator & { nome: string }, criativoId: string, membroId: string) {
+	garantir(ator, "criativo.atribuir");
+	const [pessoa] = await db
+		.select({ id: membro.id })
+		.from(membro)
+		.where(and(eq(membro.id, membroId), eq(membro.ativo, true)));
+	if (!pessoa) throw new ErroDeRegra("Escolha uma pessoa ativa da equipe.");
+	const feito = await db.transaction(async (tx) => {
+		const x = await contexto(tx, criativoId, true);
+		exigirEditavel(x);
+		const de = x.c.status as StatusCriativo;
+		if (!estaNaBandeja(de)) throw new ErroDeRegra("Este criativo já saiu da bandeja.");
+		if (x.pauta.status === "aguardando_direcao")
+			throw new ErroDeRegra("Esta pauta aguarda o ok da Direção para começar.");
+		const para = proximoStatus(de);
+		await tx.update(criativo).set({ status: para, responsavelId: membroId }).where(eq(criativo.id, criativoId));
+		await tx.insert(criativoTransicao).values({ criativoId, de, para, tipo: "reatribuir", por: ator.membroId });
+		await entrarNaEquipe(tx, x.projeto.id, membroId);
+		return { x, para };
+	});
+	await notificar(
+		[membroId],
+		{
+			evento: "criativo_atribuido",
+			titulo: `${ator.nome} passou ${feito.x.c.nome} para você (${PASSOS[feito.para as Passo].rotulo})`,
+			href: `/criativos/${criativoId}`,
+		},
+		ator.membroId,
+	);
+	return { para: feito.para };
 }
 
 // ── Criar, editar, lixeira ─────────────────────────────────────────────

@@ -110,7 +110,7 @@ export function TelaCriativo({
 	comentarios: Comentario[];
 	historico: { id: string; de: string | null; para: string; tipo: string; em: string; por: string }[];
 	horas: RegistroTela[];
-	pessoas: { id: string; nome: string }[];
+	pessoas: { id: string; nome: string; pct?: number | null }[];
 	editorias: string[];
 	objetivos: string[];
 	podeGerir: boolean;
@@ -516,7 +516,7 @@ function Responsavel({
 	podeAtribuir,
 }: {
 	c: Criativo;
-	pessoas: { id: string; nome: string }[];
+	pessoas: { id: string; nome: string; pct?: number | null }[];
 	podeAtribuir: boolean;
 }) {
 	const uid = useId();
@@ -547,6 +547,7 @@ function Responsavel({
 							{pessoas.map((p) => (
 								<option key={p.id} value={p.id}>
 									{p.nome}
+									{p.pct != null ? ` · ${p.pct}% da semana` : ""}
 								</option>
 							))}
 						</Select>

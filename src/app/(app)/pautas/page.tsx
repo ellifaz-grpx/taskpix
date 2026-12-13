@@ -34,6 +34,7 @@ export default async function Pautas({ searchParams }: PageProps<"/pautas">) {
 			linhas={linhas}
 			vistaInicial={sp.vista === "kanban" ? "kanban" : "lista"}
 			escopoInicial={escopo}
+			pessoaInicial={typeof sp.responsavel === "string" ? sp.responsavel : undefined}
 			podeCriar={podeCriar}
 			novoAberto={podeCriar && sp.novo === "1"}
 			pautas={pautas}

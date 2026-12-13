@@ -84,6 +84,7 @@ export function TelaPautas({
 	linhas: iniciais,
 	vistaInicial,
 	escopoInicial,
+	pessoaInicial,
 	podeCriar,
 	novoAberto,
 	pautas,
@@ -94,6 +95,7 @@ export function TelaPautas({
 	linhas: LinhaCriativo[];
 	vistaInicial: "lista" | "kanban";
 	escopoInicial: Escopo;
+	pessoaInicial?: string;
 	podeCriar: boolean;
 	novoAberto: boolean;
 	pautas: PautaOpcao[];
@@ -108,7 +110,7 @@ export function TelaPautas({
 	const [escopo, setEscopo] = useState(escopoInicial);
 	const [busca, setBusca] = useState("");
 	const [cliente, setCliente] = useState("todos");
-	const [pessoa, setPessoa] = useState("todos");
+	const [pessoa, setPessoa] = useState(pessoaInicial ?? "todos");
 	const [fase, setFase] = useState<Fase | "todas">("todas");
 	const [novo, setNovo] = useState(novoAberto);
 	const hoje = isoDoDia(new Date());
@@ -118,9 +120,10 @@ export function TelaPautas({
 		const q = new URLSearchParams();
 		if (vista !== "lista") q.set("vista", vista);
 		if (escopo !== "todos") q.set("escopo", escopo);
+		if (pessoa !== "todos") q.set("responsavel", pessoa);
 		const s = q.toString();
 		router.replace(s ? `${pathname}?${s}` : pathname, { scroll: false });
-	}, [vista, escopo, pathname, router]);
+	}, [vista, escopo, pessoa, pathname, router]);
 
 	const q = busca.trim().toLowerCase();
 	const doEscopo = linhas.filter((c) => noEscopo(escopo, eu, c));

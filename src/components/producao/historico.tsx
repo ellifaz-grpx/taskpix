@@ -23,7 +23,10 @@ const VERBO: Record<string, string> = {
 export function textoDaTransicao(t: { tipo: string; de: string | null; para: string }) {
 	const verbo = VERBO[t.tipo] ?? t.tipo;
 	if (t.tipo === "criar") return `${verbo} o criativo`;
-	if (t.tipo === "reatribuir") return verbo;
+	if (t.tipo === "reatribuir")
+		return t.de && t.de !== t.para
+			? `atribuiu da bandeja · ${rotuloDoStatus(t.de as StatusCriativo)} → ${rotuloDoStatus(t.para as StatusCriativo)}`
+			: verbo;
 	return `${verbo} · ${t.de ? `${rotuloDoStatus(t.de as StatusCriativo)} → ` : ""}${rotuloDoStatus(t.para as StatusCriativo)}`;
 }
 

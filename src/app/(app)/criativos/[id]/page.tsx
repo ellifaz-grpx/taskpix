@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { urlDeVisualizacao } from "@/lib/armazenamento";
+import { pctDaSemana } from "@/lib/capacidade";
 import { pessoasAtivas } from "@/lib/clientes";
 import { criativoCompleto, paraRegra } from "@/lib/criativos";
 import type { StatusCriativo } from "@/lib/fluxo";
@@ -27,8 +28,9 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 	const c = await criativoCompleto(id);
 	if (!c) notFound();
 	const podeGerir = pode(eu.perfil, "cadastro.criar");
-	const [pessoas, editorias, objetivos, arquivos] = await Promise.all([
+	const [pessoas, carga, editorias, objetivos, arquivos] = await Promise.all([
 		pessoasAtivas(),
+		pode(eu.perfil, "criativo.atribuir") ? pctDaSemana() : Promise.resolve({} as Record<string, number>),
 		opcoesDeLista("editoria"),
 		opcoesDeLista("objetivo"),
 		Promise.all(
@@ -79,7 +81,7 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 			}))}
 			historico={c.historico.map((h) => ({ ...h, em: h.em.toISOString() }))}
 			horas={c.horas}
-			pessoas={pessoas.map((p) => ({ id: p.id, nome: p.apelido || p.nome }))}
+			pessoas={pessoas.map((p) => ({ id: p.id, nome: p.apelido || p.nome, pct: carga[p.id] ?? null }))}
 			editorias={editorias}
 			objetivos={objetivos}
 			podeGerir={podeGerir}
