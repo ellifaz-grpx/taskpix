@@ -288,7 +288,15 @@ export async function restaurarProjeto(ator: AtorRegra, projetoId: string) {
  * - Cliente Inadimplente: criada pela Direção já nasce liberada; por outra pessoa nasce "aguardando_direcao"
  *   com um pedido de liberação (a Direção decide na tela de Liberação, Etapa 3).
  */
-export async function criarPauta(ator: AtorRegra, projetoId: string, dados: DadosPauta) {
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+export async function criarPauta(
+	ator: AtorRegra,
+	projetoId: string,
+	dados: DadosPauta,
+	/** Passo extra na mesma transação (ex.: criativos vindos de um modelo de pauta). */
+	depois?: (tx: Tx, pautaId: string) => Promise<void>,
+) {
 	garantir(ator, "cadastro.criar", "Só Direção e Gestores criam pautas.");
 	const r = Pauta.safeParse(dados);
 	if (!r.success) throw new ErroDeRegra(primeiraMensagem(r.error));
@@ -315,6 +323,7 @@ export async function criarPauta(ator: AtorRegra, projetoId: string, dados: Dado
 		if (pediu) {
 			await tx.insert(liberacao).values({ pautaId: n.id, pedidoPor: ator.membroId, motivo: motivoLiberacao ?? null });
 		}
+		if (depois) await depois(tx, n.id);
 		return { ...n, pediu, titulo: v.titulo };
 	});
 	if (criada.pediu) {

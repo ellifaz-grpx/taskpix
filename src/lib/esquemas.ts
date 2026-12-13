@@ -200,6 +200,10 @@ export const ConteudoPauta = z.object({
 	briefing: texto(8000).optional(),
 	roteiro: texto(8000).optional(),
 	legenda: texto(2200).optional(),
+	checklist: z
+		.array(z.object({ item: z.string().trim().min(1).max(140), feito: z.boolean() }))
+		.max(40)
+		.optional(),
 	referencias: z
 		.array(z.object({ titulo: z.string().trim().max(120), url: urlWeb }))
 		.max(30)

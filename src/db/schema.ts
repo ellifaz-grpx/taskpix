@@ -82,6 +82,7 @@ export const tipoTransicaoEnum = pgEnum("tipo_transicao", [
 ]);
 export const statusConviteEnum = pgEnum("status_convite", ["pendente", "aceito", "cancelado"]);
 export const decisaoEnum = pgEnum("decisao", ["aprovado", "ajuste"]);
+export const recorrenciaModeloEnum = pgEnum("recorrencia_modelo", ["mensal", "trimestral", "sob_demanda"]);
 export const decisaoLiberacaoEnum = pgEnum("decisao_liberacao", ["liberado", "negado"]);
 export const origemArquivoEnum = pgEnum("origem_arquivo", ["sistema", "drive", "link"]);
 export const categoriaArquivoEnum = pgEnum("categoria_arquivo", [
@@ -323,6 +324,10 @@ export const pauta = pgTable(
 		roteiro: text(),
 		/** Legenda-base da pauta (a aba Legenda ao lado do Roteiro, design/Painel). */
 		legenda: text(),
+		/** Checklist da pauta (vem do modelo de pauta; editável na Visão geral). */
+		checklist: jsonb().$type<{ item: string; feito: boolean }[]>().default([]),
+		/** Modelo de pauta que gerou esta pauta (contagem "Usado N vezes"). */
+		modeloId: uuid().references((): AnyPgColumn => modeloPauta.id, { onDelete: "set null" }),
 		prazo: date(),
 		status: statusPautaEnum().notNull().default("ativa"),
 		/** Ok da Direção para cliente Inadimplente (pedido aprovado ou criada pela própria Direção). */
@@ -643,4 +648,35 @@ export const auditoria = pgTable(
 	(t) => [index().on(t.entidade, t.entidadeId)],
 );
 
-// Etapa 6: modelo_pauta, modelo_criativo (Modelos de pauta) e pauta.modelo_id.
+// ── Modelos de pauta (Etapa 6.4) ───────────────────────────────────────
+
+export const modeloPauta = pgTable("modelo_pauta", {
+	id: id(),
+	nome: text().notNull(),
+	descricao: text(),
+	recorrencia: recorrenciaModeloEnum().notNull().default("mensal"),
+	/** Texto com [colchetes] preenchidos em cada pauta; [MÊS] vira o mês escolhido. */
+	briefing: text(),
+	checklist: jsonb().$type<string[]>().notNull().default([]),
+	criadoPor: uuid().references(() => membro.id),
+	criadoEm: criadoEm(),
+	atualizadoEm: atualizadoEm(),
+});
+
+export const modeloCriativo = pgTable(
+	"modelo_criativo",
+	{
+		id: id(),
+		modeloId: uuid()
+			.notNull()
+			.references(() => modeloPauta.id, { onDelete: "cascade" }),
+		tipo: tipoCriativoEnum().notNull(),
+		/** Tema padrão, ex.: "Venda · [produto]" → "Post de Venda · [produto]". */
+		tema: text().notNull(),
+		editoria: text(),
+		/** Semana do mês em que publica (1 a 5). */
+		semana: integer().notNull().default(1),
+		ordem: integer().notNull().default(0),
+	},
+	(t) => [index().on(t.modeloId)],
+);

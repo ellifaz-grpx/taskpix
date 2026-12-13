@@ -57,6 +57,7 @@ export default async function PaginaPauta({ params, searchParams }: PageProps<"/
 				roteiro: p.pauta.roteiro ?? "",
 				legenda: p.pauta.legenda ?? "",
 				referencias: p.pauta.referencias ?? [],
+				checklist: p.pauta.checklist ?? [],
 				prazo: p.pauta.prazo,
 				status: p.pauta.status,
 				liberada: !!p.pauta.liberadaEm,

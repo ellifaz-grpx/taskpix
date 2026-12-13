@@ -51,6 +51,7 @@ type Pauta = {
 	roteiro: string;
 	legenda: string;
 	referencias: { titulo: string; url: string }[];
+	checklist: { item: string; feito: boolean }[];
 	prazo: string | null;
 	status: "aguardando_direcao" | "ativa" | "concluida";
 	liberada: boolean;
@@ -289,6 +290,9 @@ export function TelaPauta({
 					{aba === "geral" && (
 						<>
 							<Briefing key={pauta.briefing} pauta={pauta} referencias={referencias} editavel={editavel} />
+							{(pauta.checklist.length > 0 || editavel) && (
+								<ChecklistDaPauta key={JSON.stringify(pauta.checklist)} pauta={pauta} editavel={editavel} />
+							)}
 							<section className="flex flex-col gap-1">
 								<div className="mb-2 flex items-center justify-between">
 									<h2 className="font-semibold text-suave text-xs uppercase tracking-[0.06em]">
@@ -735,6 +739,77 @@ function Briefing({ pauta, referencias, editavel }: { pauta: Pauta; referencias:
 						</form>
 					)}
 				</div>
+			</div>
+		</section>
+	);
+}
+
+/** Checklist da pauta (vem do modelo de pauta). Marca, adiciona e tira itens; salva na hora. */
+function ChecklistDaPauta({ pauta, editavel }: { pauta: Pauta; editavel: boolean }) {
+	const [itens, setItens] = useState(pauta.checklist);
+	const [novo, setNovo] = useState("");
+	const auto = useAutoSalvar(pauta.id);
+	const salvar = (l: typeof itens) => {
+		setItens(l);
+		auto.salvar({ checklist: l });
+	};
+	const feitos = itens.filter((i) => i.feito).length;
+	return (
+		<section className="flex flex-col gap-3" aria-label="Checklist da pauta">
+			<h2 className="flex items-center justify-between font-semibold text-suave text-xs uppercase tracking-[0.06em]">
+				<span>Checklist da pauta{itens.length > 0 && ` · ${feitos}/${itens.length}`}</span>
+			</h2>
+			<div className="flex flex-col gap-1 rounded-xl bg-[#FAFAF9] px-4 py-3 lg:px-5">
+				{itens.length === 0 && <p className="py-1 text-[14px] text-suave">Nenhum item ainda.</p>}
+				{itens.map((it, i) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: itens podem repetir o texto; a posição é a identidade
+					<div key={i} className="group flex items-center gap-2.5 py-1">
+						<input
+							type="checkbox"
+							checked={it.feito}
+							disabled={!editavel}
+							onChange={() => salvar(itens.map((x, j) => (j === i ? { ...x, feito: !x.feito } : x)))}
+							aria-label={it.item}
+							className="size-4 accent-destaque"
+						/>
+						<span className={cn("flex-1 text-[14px] text-texto-2", it.feito && "text-suave line-through")}>
+							{it.item}
+						</span>
+						{editavel && (
+							<button
+								type="button"
+								onClick={() => salvar(itens.filter((_, j) => j !== i))}
+								aria-label={`Tirar ${it.item}`}
+								className="rounded-md p-1 text-suave opacity-60 hover:bg-erro-bg hover:text-erro group-hover:opacity-100"
+							>
+								<X className="size-3.5" />
+							</button>
+						)}
+					</div>
+				))}
+				{editavel && (
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							const t = novo.trim();
+							if (!t) return;
+							salvar([...itens, { item: t, feito: false }]);
+							setNovo("");
+						}}
+						className="flex gap-2 pt-1"
+					>
+						<Input
+							aria-label="Novo item do checklist"
+							value={novo}
+							onChange={(e) => setNovo(e.target.value)}
+							placeholder="Novo item…"
+							className="h-9 flex-1 bg-cartao"
+						/>
+						<Button type="submit" variant="outline" size="sm" className="h-9" disabled={!novo.trim()}>
+							Adicionar
+						</Button>
+					</form>
+				)}
 			</div>
 		</section>
 	);

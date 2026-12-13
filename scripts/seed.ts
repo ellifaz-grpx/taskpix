@@ -89,6 +89,120 @@ await db.insert(s.horasEstimadas).values(
 	),
 );
 
+// ── Modelos de pauta (design/Modelos) ──────────────────────────────────
+{
+	type It = [TipoCriativo, string, string, number];
+	const MODELOS: {
+		nome: string;
+		recorrencia: "mensal" | "trimestral" | "sob_demanda";
+		descricao: string;
+		briefing: string;
+		checklist: string[];
+		itens: It[];
+	}[] = [
+		{
+			nome: "Plano de mídia mensal",
+			recorrencia: "mensal",
+			descricao:
+				"Pauta padrão de redes sociais: 8 criativos por mês, distribuídos nas 4 semanas, com mistura de formatos e editorias.",
+			briefing:
+				"Pauta do cliente para [MÊS]: [temas enviados]. Datas importantes do mês: [datas]. Aprendizados do mês anterior: [o que funcionou].",
+			checklist: [
+				"Pauta do cliente recebida",
+				"Datas comemorativas revisadas",
+				"Relatório do mês anterior anexado",
+				"Calendário aprovado pelo cliente",
+			],
+			itens: [
+				["reels", "[data do mês]", "Datas comemorativas", 1],
+				["post", "Venda · [produto]", "Promocional", 1],
+				["carrossel", "Educativo · [tema]", "Educativo", 2],
+				["reels", "Bastidores", "Bastidores", 2],
+				["post", "Institucional · [tema]", "Institucional", 3],
+				["reels", "Dica · [tema]", "Educativo", 3],
+				["carrossel", "Oferta · [produto]", "Promocional", 4],
+				["post", "[data do mês]", "Datas comemorativas", 4],
+			],
+		},
+		{
+			nome: "Campanha sazonal",
+			recorrencia: "sob_demanda",
+			descricao: "Para datas fortes como Natal, Dia das Mães e Black Friday: aquecimento, campanha e encerramento.",
+			briefing: "Data da campanha: [data]. Oferta ou mensagem principal: [oferta]. Público prioritário: [público].",
+			checklist: ["Oferta confirmada com o cliente", "Verba de mídia definida", "Landing ou link de destino pronto"],
+			itens: [
+				["reels", "Aquecimento · [data]", "Promocional", 1],
+				["carrossel", "Oferta · [data]", "Promocional", 2],
+				["post", "Contagem regressiva", "Promocional", 2],
+				["reels", "Campanha · [data]", "Promocional", 3],
+				["post", "Último dia", "Promocional", 3],
+				["post", "Agradecimento", "Institucional", 4],
+			],
+		},
+		{
+			nome: "Lançamento de produto",
+			recorrencia: "sob_demanda",
+			descricao: "Teaser, revelação e prova social para apresentar um produto ou serviço novo.",
+			briefing: "Produto: [nome]. Diferenciais: [3 diferenciais]. Data de lançamento: [data].",
+			checklist: ["Fotos do produto recebidas", "Preço e condições confirmados"],
+			itens: [
+				["post", "Teaser · [produto]", "Promocional", 1],
+				["reels", "Revelação · [produto]", "Promocional", 2],
+				["carrossel", "Lançamento · [produto]", "Promocional", 2],
+				["reels", "Depoimento", "Prova social", 3],
+				["post", "Oferta de lançamento", "Promocional", 4],
+			],
+		},
+		{
+			nome: "Tráfego pago mensal",
+			recorrencia: "mensal",
+			descricao: "Criativos para campanhas de anúncios do mês, com variações para teste.",
+			briefing: "Objetivo da campanha: [objetivo]. Verba: [verba]. Público: [público].",
+			checklist: ["Pixel e conversões conferidos", "Verba aprovada"],
+			itens: [
+				["anuncio", "Oferta · versão A", "Promocional", 1],
+				["anuncio", "Oferta · versão B", "Promocional", 1],
+				["reels", "Anúncio · [oferta]", "Promocional", 2],
+				["carrossel", "Remarketing", "Promocional", 3],
+			],
+		},
+		{
+			nome: "Institucional trimestral",
+			recorrencia: "trimestral",
+			descricao: "Conteúdos de marca: quem somos, equipe e resultados do período.",
+			briefing: "Mensagem institucional do trimestre: [mensagem]. Números para destacar: [números].",
+			checklist: ["Fotos da equipe atualizadas"],
+			itens: [
+				["reels", "Equipe", "Bastidores", 1],
+				["carrossel", "Resultados · [trimestre]", "Institucional", 2],
+				["post", "Institucional · [valor da marca]", "Institucional", 3],
+			],
+		},
+	];
+	for (const m of MODELOS) {
+		const [novo] = await db
+			.insert(s.modeloPauta)
+			.values({
+				nome: m.nome,
+				recorrencia: m.recorrencia,
+				descricao: m.descricao,
+				briefing: m.briefing,
+				checklist: m.checklist,
+			})
+			.returning({ id: s.modeloPauta.id });
+		await db.insert(s.modeloCriativo).values(
+			m.itens.map(([tipo, tema, editoria, semana], ordem) => ({
+				modeloId: (novo as { id: string }).id,
+				tipo,
+				tema,
+				editoria,
+				semana,
+				ordem,
+			})),
+		);
+	}
+}
+
 // ── Pessoas ────────────────────────────────────────────────────────────
 // A pessoa da Direção pode vir do .env (SEED_DIRECAO_*), para entrar com o próprio login no ambiente local.
 const debora = await criarConta({
