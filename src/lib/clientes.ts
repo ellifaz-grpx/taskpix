@@ -12,6 +12,7 @@ import {
 	membro,
 	projeto,
 } from "@/db/schema";
+import { regra } from "@/lib/configuracoes";
 import { ErroDeRegra } from "@/lib/erros";
 import { Cliente, Contrato, type DadosCliente, type DadosContrato, primeiraMensagem } from "@/lib/esquemas";
 import type { Perfil, StatusCliente } from "@/lib/fluxo";
@@ -20,7 +21,7 @@ import { notificar, pessoasDosPerfis } from "@/lib/notificacoes";
 import { garantir, pode } from "@/lib/permissoes";
 import { saudesDosProjetos } from "@/lib/projetos";
 import { type Saude, saudeDoCliente } from "@/lib/saude";
-import { DIAS_AVISO_CONTRATO, ROTULO_STATUS_CLIENTE } from "@/lib/status-cliente";
+import { ROTULO_STATUS_CLIENTE } from "@/lib/status-cliente";
 
 export type AtorRegra = { membroId: string; perfil: Perfil };
 
@@ -319,7 +320,7 @@ export async function listarClientes(ator: AtorRegra): Promise<LinhaCliente[]> {
 			.where(and(isNull(projeto.excluidoEm), ne(projeto.status, "concluido"))),
 		veContratos ? contratosAtuais() : Promise.resolve(new Map<string, { fim: string }>()),
 	]);
-	const saudes = await saudesDosProjetos(projetos);
+	const [saudes, diasAviso] = await Promise.all([saudesDosProjetos(projetos), regra("aviso.contrato_dias")]);
 
 	return clientes
 		.map((c): LinhaCliente => {
@@ -346,7 +347,7 @@ export async function listarClientes(ator: AtorRegra): Promise<LinhaCliente[]> {
 						),
 				contratoFim: k?.fim ?? null,
 				diasParaVencer: dias,
-				vencendo: !arquivado && !c.excluidoEm && dias !== null && dias >= 0 && dias <= DIAS_AVISO_CONTRATO,
+				vencendo: !arquivado && !c.excluidoEm && dias !== null && dias >= 0 && dias <= diasAviso,
 				responsavel: c.apelido || c.responsavel,
 				contato: ct[0] ? { nome: ct[0].nome, cargo: ct[0].cargo } : null,
 				busca: [c.nome, c.razaoSocial, c.documento, ...ct.map((x) => x.nome)].filter(Boolean).join(" ").toLowerCase(),

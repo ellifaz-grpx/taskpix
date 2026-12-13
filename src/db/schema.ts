@@ -551,10 +551,8 @@ export const portalDecisao = pgTable(
 		ip: text(),
 		em: criadoEm(),
 	},
-	(t) => [
-		index().on(t.versaoId),
-		check("portal_decisao_motivo", sql`${t.decisao} <> 'ajuste' or ${t.motivoRefacaoId} is not null`),
-	],
+	// O motivo do ajuste é obrigatório por padrão, mas a Direção pode desligar (Configurações → Portal).
+	(t) => [index().on(t.versaoId)],
 );
 
 /** Quais versões foram enviadas em cada link (um link por pauta, vários criativos). */

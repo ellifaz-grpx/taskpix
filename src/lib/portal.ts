@@ -7,7 +7,6 @@ import {
 	cliente,
 	clienteContato,
 	comentario,
-	configuracao,
 	criativo,
 	criativoTransicao,
 	lista,
@@ -20,6 +19,7 @@ import {
 } from "@/db/schema";
 import { urlDeVisualizacao } from "@/lib/armazenamento";
 import { cifrar, decifrar, gerarToken, hashDoToken } from "@/lib/cifra";
+import { opcaoDoPortal, regra } from "@/lib/configuracoes";
 import { emailLembretePortal, emailPortal } from "@/lib/email/modelos";
 import { ErroDeRegra } from "@/lib/erros";
 import { Ancora, primeiraMensagem } from "@/lib/esquemas";
@@ -31,7 +31,6 @@ import { garantir } from "@/lib/permissoes";
 
 /** Portal de aprovação (docs/01-dominio.md → Portal). Um link por pauta, válido por 30 dias. */
 
-export const VALIDADE_DIAS = 30;
 const DIA = 24 * 60 * 60 * 1000;
 const urlBase = () => process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 export const urlDoPortal = (token: string) => `${urlBase()}/p/${token}`;
@@ -176,6 +175,7 @@ async function contatoPrincipal(ex: Ex, clienteId: string) {
 export async function enviarAoPortal(ator: Ator, pautaId: string, opcoes: { email: boolean }) {
 	garantir(ator, "criativo.atribuir");
 	const agora = new Date();
+	const validade = await regra("portal.validade_dias");
 	const r = await db.transaction(async (tx) => {
 		const p = await pautaComCliente(tx, pautaId);
 		if (!p) throw new ErroDeRegra("Pauta não encontrada.");
@@ -194,7 +194,7 @@ export async function enviarAoPortal(ator: Ator, pautaId: string, opcoes: { emai
 						: "Nenhum criativo em Aprovação nesta pauta. Envie os criativos para aprovação antes.",
 			);
 		}
-		const expiraEm = new Date(agora.getTime() + VALIDADE_DIAS * DIA);
+		const expiraEm = new Date(agora.getTime() + validade * DIA);
 		let link = await linkAtivo(tx, pautaId, agora);
 		let token: string;
 		if (link) {
@@ -367,6 +367,8 @@ export type EstadoDoPortal =
 			pauta: { titulo: string; prazo: string | null };
 			itens: ItemPortal[];
 			motivos: { id: string; nome: string }[];
+			/** Configurações → Portal do cliente. */
+			opcoes: { exigirMotivo: boolean; aprovarTodos: boolean };
 	  };
 
 async function linkPeloToken(ex: Ex, token: string) {
@@ -420,13 +422,19 @@ export async function abrirPortal(token: string, agora = new Date()): Promise<Es
 			url: a.storageKey ? await urlDeVisualizacao(a.storageKey) : (a.url ?? ""),
 		})),
 	);
-	const motivos = await db
-		.select({ id: lista.id, nome: lista.valor })
-		.from(lista)
-		.where(and(eq(lista.tipo, "motivo_refacao"), eq(lista.ativo, true)))
-		.orderBy(asc(lista.ordem), asc(lista.valor));
+	const [motivos, exigirMotivo, aprovarTodos, contexto] = await Promise.all([
+		db
+			.select({ id: lista.id, nome: lista.valor })
+			.from(lista)
+			.where(and(eq(lista.tipo, "motivo_refacao"), eq(lista.ativo, true)))
+			.orderBy(asc(lista.ordem), asc(lista.valor)),
+		opcaoDoPortal("portal.exigir_motivo"),
+		opcaoDoPortal("portal.aprovar_todos"),
+		opcaoDoPortal("portal.mostrar_contexto"),
+	]);
 	return {
 		estado: "aberto",
+		opcoes: { exigirMotivo, aprovarTodos },
 		cliente: { nome: p.cliente, logoUrl: p.logoUrl, instagram: p.instagram },
 		pauta: { titulo: p.titulo, prazo: p.prazo },
 		motivos,
@@ -437,9 +445,9 @@ export async function abrirPortal(token: string, agora = new Date()): Promise<Es
 			tipo: i.tipo as TipoCriativo,
 			numero: i.numero,
 			legenda: i.legenda,
-			editoria: i.editoria,
-			objetivo: i.objetivo,
-			publicoAlvo: i.publicoAlvo,
+			editoria: contexto ? i.editoria : null,
+			objetivo: contexto ? i.objetivo : null,
+			publicoAlvo: contexto ? i.publicoAlvo : null,
 			publicacao: i.publicacao?.toISOString() ?? null,
 			arquivos: comUrl.filter((a) => a.versaoId === i.versaoId).map(({ versaoId: _, ...a }) => a),
 			decisao: i.decisao?.decisao ?? null,
@@ -456,7 +464,7 @@ export const DecisaoPortal = z.discriminatedUnion("decisao", [
 	z.object({
 		decisao: z.literal("ajuste"),
 		versaoId: z.uuid(),
-		motivoId: z.uuid({ error: "Escolha o motivo do ajuste." }),
+		motivoId: z.uuid({ error: "Escolha o motivo do ajuste." }).nullish(),
 		texto: z.string().trim().min(3, "Diga o que você quer mudar.").max(2000, "Texto muito longo."),
 		ancora: Ancora.nullable(),
 	}),
@@ -481,6 +489,11 @@ export async function decidirNoPortal(
 	const nome = n.data;
 	const decisoes = r.data;
 	const agora = new Date();
+	const [exigirMotivo, aprovarTodos] = await Promise.all([
+		opcaoDoPortal("portal.exigir_motivo"),
+		opcaoDoPortal("portal.aprovar_todos"),
+	]);
+	if (opcoes.ignorarJaDecididos && !aprovarTodos) throw new ErroDeRegra("Aprove um criativo por vez.");
 	const feitos = await db.transaction(async (tx) => {
 		const l = await linkPeloToken(tx, token);
 		if (!l) throw new ErroDeRegra("Link inválido.");
@@ -492,7 +505,7 @@ export async function decidirNoPortal(
 
 		const itens = await itensDoLink(tx, l.id);
 		const porVersao = new Map(itens.map((i) => [i.versaoId, i]));
-		const motivoIds = decisoes.flatMap((d) => (d.decisao === "ajuste" ? [d.motivoId] : []));
+		const motivoIds = decisoes.flatMap((d) => (d.decisao === "ajuste" && d.motivoId ? [d.motivoId] : []));
 		const motivos = motivoIds.length
 			? await tx
 					.select({ id: lista.id, valor: lista.valor })
@@ -520,13 +533,14 @@ export async function decidirNoPortal(
 				if (opcoes.ignorarJaDecididos) continue;
 				throw new ErroDeRegra("Este criativo já foi revisado.");
 			}
-			if (d.decisao === "ajuste" && !nomeDoMotivo.has(d.motivoId)) throw new ErroDeRegra("Escolha o motivo do ajuste.");
+			if (d.decisao === "ajuste" && (d.motivoId ? !nomeDoMotivo.has(d.motivoId) : exigirMotivo))
+				throw new ErroDeRegra("Escolha o motivo do ajuste.");
 			await tx.insert(portalDecisao).values({
 				portalLinkId: l.id,
 				versaoId: d.versaoId,
 				nomeCliente: nome,
 				decisao: d.decisao,
-				motivoRefacaoId: d.decisao === "ajuste" ? d.motivoId : null,
+				motivoRefacaoId: d.decisao === "ajuste" ? (d.motivoId ?? null) : null,
 				ip,
 			});
 			const mov = movimentoDoPortal(d.decisao);
@@ -543,7 +557,7 @@ export async function decidirNoPortal(
 					criativoId: item.criativoId,
 					versaoId: d.versaoId,
 					autorCliente: nome,
-					texto: `${nomeDoMotivo.get(d.motivoId)}: ${d.texto}`,
+					texto: d.motivoId ? `${nomeDoMotivo.get(d.motivoId)}: ${d.texto}` : d.texto,
 					ancora: d.ancora,
 				});
 			}
@@ -580,20 +594,15 @@ export async function pedirNovoLink(token: string, nomeBruto: string) {
 
 // ── Lembrete (job portal.lembrete) ─────────────────────────────────────
 
-export async function diasDoLembrete() {
-	const [c] = await db
-		.select({ valor: configuracao.valor })
-		.from(configuracao)
-		.where(eq(configuracao.chave, "portal.lembrete_dias"));
-	const n = Number(c?.valor);
-	return Number.isFinite(n) && n >= 1 ? n : 2;
-}
+export const diasDoLembrete = () => regra("portal.lembrete_dias");
 
 /**
  * Links ativos com criativo esperando o cliente há N dias (desde o envio ou o último lembrete):
  * manda e-mail ao contato principal e grava ultimo_lembrete_em. Devolve quantos lembretes saíram.
  */
 export async function enviarLembretesDoPortal(agora = new Date()) {
+	if (!(await opcaoDoPortal("portal.lembrete_ativo")))
+		return { enviados: 0, dias: 0, verificados: 0, resumo: "lembretes desligados em Configurações" };
 	const dias = await diasDoLembrete();
 	const limite = new Date(agora.getTime() - dias * DIA);
 	const links = await db

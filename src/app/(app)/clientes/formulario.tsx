@@ -138,6 +138,7 @@ export function FormularioCliente({
 	podeEditar,
 	podeExcluir = false,
 	projetos,
+	diasAviso = DIAS_AVISO_CONTRATO,
 }: {
 	inicial: ClienteInicial | null;
 	podeExcluir?: boolean;
@@ -146,6 +147,7 @@ export function FormularioCliente({
 	ehDirecao: boolean;
 	podeEditar: boolean;
 	projetos: ProjetoResumo[];
+	diasAviso?: number;
 }) {
 	const router = useRouter();
 	const uid = useId();
@@ -717,6 +719,7 @@ export function FormularioCliente({
 							mudar={setContrato}
 							salvo={atual ?? null}
 							arquivos={inicial?.arquivosContrato ?? []}
+							diasAviso={diasAviso}
 						/>
 					)}
 
@@ -912,12 +915,14 @@ function CartaoContrato({
 	mudar,
 	salvo,
 	arquivos,
+	diasAviso,
 }: {
 	clienteId: string | null;
 	contrato: { id?: string; inicio: string; fim: string };
 	mudar: (c: { id?: string; inicio: string; fim: string }) => void;
 	salvo: { id: string; inicio: string; fim: string } | null;
 	arquivos: ClienteInicial["arquivosContrato"];
+	diasAviso: number;
 }) {
 	const uid = useId();
 	const router = useRouter();
@@ -928,7 +933,7 @@ function CartaoContrato({
 	const hoje = isoDoDia(new Date());
 	const validas = contrato.inicio && contrato.fim && contrato.fim > contrato.inicio;
 	const faltam = contrato.fim ? diasEntre(hoje, contrato.fim) : null;
-	const vencendo = faltam !== null && faltam >= 0 && faltam <= DIAS_AVISO_CONTRATO;
+	const vencendo = faltam !== null && faltam >= 0 && faltam <= diasAviso;
 
 	function renovar() {
 		if (!contrato.inicio || !contrato.fim) return;

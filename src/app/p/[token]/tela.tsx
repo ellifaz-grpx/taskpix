@@ -133,12 +133,14 @@ export function PortalCliente({
 	pauta,
 	itens,
 	motivos,
+	opcoes,
 }: {
 	token: string;
 	cliente: { nome: string; logoUrl: string | null; instagram: string | null };
 	pauta: { titulo: string; prazo: string | null };
 	itens: ItemPortal[];
 	motivos: { id: string; nome: string }[];
+	opcoes: { exigirMotivo: boolean; aprovarTodos: boolean };
 }) {
 	const router = useRouter();
 	const [nome, setNome] = useState<string | null>(null);
@@ -198,7 +200,12 @@ export function PortalCliente({
 	function enviarAjuste(d: { motivoId: string; texto: string; ancora: Ancora | null }) {
 		if (!item || !nome) return;
 		iniciar(async () => {
-			const r = await acoes.decidir(token, nome, { decisao: "ajuste", versaoId: item.versaoId, ...d });
+			const r = await acoes.decidir(token, nome, {
+				decisao: "ajuste",
+				versaoId: item.versaoId,
+				...d,
+				motivoId: d.motivoId || null,
+			});
 			if (!r.ok) return void toast.error(r.erro);
 			marcar([item.versaoId], "ajuste");
 			toast("Ajuste enviado para a equipe");
@@ -368,6 +375,7 @@ export function PortalCliente({
 							onAjuste={enviarAjuste}
 							cancelarAjuste={() => setAjuste(false)}
 							motivos={motivos}
+							exigirMotivo={opcoes.exigirMotivo}
 							enviando={enviando}
 						/>
 
@@ -413,7 +421,7 @@ export function PortalCliente({
 											</>
 										)}
 									</div>
-									{pendentes.length > 1 && (
+									{opcoes.aprovarTodos && pendentes.length > 1 && (
 										<div className="flex flex-col gap-3 rounded-2xl border border-borda bg-cartao p-5">
 											<span className="text-[13px] text-texto-2">Gostou de todos?</span>
 											<button
@@ -436,7 +444,7 @@ export function PortalCliente({
 						{/* Celular: concluído e "aprovar restantes" abaixo da legenda */}
 						<div className="flex flex-col gap-3 px-4 lg:hidden">
 							{concluido && <Concluido resumo={resumo} />}
-							{!concluido && !ajuste && pendentes.length > 1 && (
+							{!concluido && !ajuste && opcoes.aprovarTodos && pendentes.length > 1 && (
 								<button
 									type="button"
 									onClick={aprovarRestantes}
@@ -590,6 +598,7 @@ function PreviaInstagram({
 	onAjuste,
 	cancelarAjuste,
 	motivos,
+	exigirMotivo,
 	enviando,
 }: {
 	item: ItemPortal;
@@ -600,6 +609,7 @@ function PreviaInstagram({
 	onAjuste: (d: { motivoId: string; texto: string; ancora: Ancora | null }) => void;
 	cancelarAjuste: () => void;
 	motivos: { id: string; nome: string }[];
+	exigirMotivo: boolean;
 	enviando: boolean;
 }) {
 	const vertical = PROPORCAO[item.tipo as TipoCriativo] === "9:16";
@@ -788,7 +798,9 @@ function PreviaInstagram({
 						</button>
 					</div>
 					<fieldset className="flex flex-col gap-1.5">
-						<legend className="mb-1.5 font-medium text-[#44403C] text-[13px]">Motivo</legend>
+						<legend className="mb-1.5 font-medium text-[#44403C] text-[13px]">
+							Motivo{exigirMotivo ? "" : " (opcional)"}
+						</legend>
 						<div className="flex flex-wrap gap-1.5">
 							{motivos.map((m) => (
 								<label
@@ -806,6 +818,7 @@ function PreviaInstagram({
 										value={m.id}
 										checked={motivoId === m.id}
 										onChange={() => setMotivoId(m.id)}
+										onClick={() => !exigirMotivo && motivoId === m.id && setMotivoId("")}
 										className="sr-only"
 									/>
 									{m.nome}
@@ -836,7 +849,7 @@ function PreviaInstagram({
 							type="button"
 							disabled={enviando}
 							onClick={() => {
-								if (!motivoId) return void toast.error("Escolha o motivo do ajuste.");
+								if (exigirMotivo && !motivoId) return void toast.error("Escolha o motivo do ajuste.");
 								if (texto.trim().length < 3) return void toast.error("Diga o que você quer mudar.");
 								onAjuste({ motivoId, texto, ancora });
 							}}

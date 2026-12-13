@@ -53,6 +53,7 @@ await db.insert(s.configuracao).values(
 		"convite.validade_dias": 7,
 		"lixeira.dias": 30,
 		"capacidade.alerta_pct": 100,
+		"capacidade.horas_padrao": 40,
 		"saude.risco_pontualidade": 70,
 		"saude.risco_atraso_dias": 3,
 	}).map(([chave, valor]) => ({ chave, valor })),

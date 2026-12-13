@@ -17,12 +17,12 @@ import {
 	versao,
 } from "@/db/schema";
 import { apagarDoArmazenamento } from "@/lib/armazenamento";
+import { regra } from "@/lib/configuracoes";
 import { emailResumoDoDia } from "@/lib/email/modelos";
 import { enfileirarEmail } from "@/lib/fila";
 import { dataCurta, dataPorExtenso, deIso, diasEntre, isoDoDia, maiuscula, plural } from "@/lib/formato";
 import { meuDia } from "@/lib/meu-dia";
 import { notificar, pessoasDosPerfis } from "@/lib/notificacoes";
-import { DIAS_LIXEIRA } from "@/lib/projetos";
 
 /** Jobs de rotina (docs/05-jobs-e-integracoes.md). Cada um pode rodar mais de uma vez no dia sem repetir aviso. */
 
@@ -88,11 +88,11 @@ export async function avisarAtrasos(agora = new Date()) {
 
 // ── contrato.vencendo (8h) ─────────────────────────────────────────────
 
-const MARCOS = [7, 30, 60] as const;
-
-/** Contrato vigente de cada cliente que vence em até 60 dias: avisa a Direção uma vez por marco (60, 30, 7). */
+/** Contrato vigente de cada cliente que vence dentro do aviso (60 dias): avisa a Direção uma vez por marco (60, 30, 7). */
 export async function avisarContratos(agora = new Date()) {
 	const hoje = isoDoDia(agora);
+	const limite = await regra("aviso.contrato_dias");
+	const MARCOS = [...new Set([7, 30, limite])].filter((m) => m <= limite).sort((a, b) => a - b);
 	const linhas = await db
 		.select({ id: contrato.id, clienteId: contrato.clienteId, fim: contrato.fim, cliente: cliente.nome })
 		.from(contrato)
@@ -105,7 +105,7 @@ export async function avisarContratos(agora = new Date()) {
 	let avisos = 0;
 	for (const c of vigente.values()) {
 		const dias = diasEntre(hoje, c.fim);
-		if (dias < 0 || dias > 60) continue;
+		if (dias < 0 || dias > limite) continue;
 		const marco = MARCOS.find((m) => dias <= m) as number;
 		const acao = `aviso_vencimento_${marco}`;
 		if (await jaAvisou("contrato", c.id, acao)) continue;
@@ -193,7 +193,7 @@ export async function enviarResumosDoDia(agora = new Date()) {
  * com os arquivos do storage. Fica um registro na auditoria.
  */
 export async function purgarLixeira(agora = new Date()) {
-	const limite = new Date(agora.getTime() - DIAS_LIXEIRA * DIA);
+	const limite = new Date(agora.getTime() - (await regra("lixeira.dias")) * DIA);
 	const velho = <T extends { excluidoEm: unknown }>(t: T) =>
 		and(isNotNull(t.excluidoEm as never), lt(t.excluidoEm as never, limite));
 	const chaves: string[] = [];

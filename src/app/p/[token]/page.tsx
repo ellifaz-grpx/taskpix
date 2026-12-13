@@ -27,9 +27,18 @@ export default async function Portal({ params }: PageProps<"/p/[token]">) {
 		return (
 			<LinkFechado
 				titulo="Este link expirou"
-				texto={`Os links de aprovação valem 30 dias. Peça um novo link para ver o conteúdo de "${p.pauta}".`}
+				texto={`Os links de aprovação têm prazo de validade. Peça um novo link para ver o conteúdo de "${p.pauta}".`}
 				token={token}
 			/>
 		);
-	return <PortalCliente token={token} cliente={p.cliente} pauta={p.pauta} itens={p.itens} motivos={p.motivos} />;
+	return (
+		<PortalCliente
+			token={token}
+			cliente={p.cliente}
+			pauta={p.pauta}
+			itens={p.itens}
+			motivos={p.motivos}
+			opcoes={p.opcoes}
+		/>
+	);
 }

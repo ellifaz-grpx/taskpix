@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SemPermissao } from "@/components/estados";
+import { regra } from "@/lib/configuracoes";
 import { listarAcessos, projetosParaConvite } from "@/lib/equipe";
 import { pode } from "@/lib/permissoes";
 import { exigirSessao } from "@/lib/sessao";
@@ -33,7 +34,19 @@ export default async function Acessos({ searchParams }: PageProps<"/equipe/acess
 		);
 	}
 	const ator = { membroId: eu.membroId, perfil: eu.perfil, nome: eu.nome };
-	const [linhas, projetos] = await Promise.all([listarAcessos(ator), projetosParaConvite()]);
+	const [linhas, projetos, horasPadrao] = await Promise.all([
+		listarAcessos(ator),
+		projetosParaConvite(),
+		regra("capacidade.horas_padrao"),
+	]);
 	const { convidar } = await searchParams;
-	return <TelaAcessos cabecalho={cabecalho} linhas={linhas} projetos={projetos} convidarAberto={convidar === "1"} />;
+	return (
+		<TelaAcessos
+			cabecalho={cabecalho}
+			linhas={linhas}
+			projetos={projetos}
+			convidarAberto={convidar === "1"}
+			horasPadrao={horasPadrao}
+		/>
+	);
 }

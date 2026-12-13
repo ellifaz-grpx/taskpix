@@ -63,11 +63,13 @@ export function TelaAcessos({
 	linhas,
 	projetos,
 	convidarAberto,
+	horasPadrao = 40,
 }: {
 	cabecalho: ReactNode;
 	linhas: LinhaAcesso[];
 	projetos: { id: string; rotulo: string }[];
 	convidarAberto: boolean;
+	horasPadrao?: number;
 }) {
 	const router = useRouter();
 	const [aba, setAba] = useState<Aba>("Todos");
@@ -204,6 +206,7 @@ export function TelaAcessos({
 				aberto={convidarAberto}
 				fechar={() => router.replace("/equipe/acessos", { scroll: false })}
 				projetos={projetos}
+				horasPadrao={horasPadrao}
 			/>
 			{dialogo?.tipo === "perfil" && <DialogoPerfil linha={dialogo.linha} fechar={() => setDialogo(null)} />}
 			{dialogo?.tipo === "areas" && <DialogoAreas linha={dialogo.linha} fechar={() => setDialogo(null)} />}

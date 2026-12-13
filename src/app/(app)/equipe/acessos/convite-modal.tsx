@@ -19,16 +19,18 @@ export function ConviteModal({
 	aberto,
 	fechar,
 	projetos,
+	horasPadrao = 40,
 }: {
 	aberto: boolean;
 	fechar: () => void;
 	projetos: { id: string; rotulo: string }[];
+	horasPadrao?: number;
 }) {
 	const [nome, setNome] = useState("");
 	const [email, setEmail] = useState("");
 	const [perfil, setPerfil] = useState<Perfil>("colaborador");
 	const [areas, setAreas] = useState<Area[]>([]);
-	const [horas, setHoras] = useState(40);
+	const [horas, setHoras] = useState(horasPadrao);
 	const [projeto, setProjeto] = useState("");
 	const [erro, setErro] = useState<string | null>(null);
 	const [enviado, setEnviado] = useState<{ nome: string; email: string; link: string } | null>(null);

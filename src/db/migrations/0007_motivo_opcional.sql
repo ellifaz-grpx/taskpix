@@ -1,0 +1,1 @@
+ALTER TABLE "portal_decisao" DROP CONSTRAINT "portal_decisao_motivo";

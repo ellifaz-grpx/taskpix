@@ -3,6 +3,7 @@ import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/auth-schema";
 import { membro, notificacao, preferenciaNotificacao } from "@/db/schema";
+import { padraoDeNotificacoes } from "@/lib/configuracoes";
 import { emailNotificacao } from "@/lib/email/modelos";
 import { EVENTOS, type Evento } from "@/lib/eventos";
 import { enfileirarEmail } from "@/lib/fila";
@@ -28,7 +29,7 @@ async function preferencias(ex: Executor, ids: string[], evento: Evento) {
 		.from(preferenciaNotificacao)
 		.where(and(inArray(preferenciaNotificacao.membroId, ids), eq(preferenciaNotificacao.evento, evento)));
 	const m = new Map(gravadas.map((g) => [g.membroId, g]));
-	const padrao = EVENTOS[evento];
+	const padrao = (await padraoDeNotificacoes())[evento];
 	return ids.map((id) => ({
 		id,
 		sistema: m.get(id)?.sistema ?? padrao.sistema,
@@ -102,10 +103,11 @@ export async function salvarPreferencia(membroId: string, evento: Evento, canal:
 export async function minhasPreferencias(membroId: string) {
 	const gravadas = await db.select().from(preferenciaNotificacao).where(eq(preferenciaNotificacao.membroId, membroId));
 	const m = new Map(gravadas.map((g) => [g.evento, g]));
+	const padrao = await padraoDeNotificacoes();
 	return (Object.keys(EVENTOS) as Evento[]).map((evento) => ({
 		evento,
-		sistema: m.get(evento)?.sistema ?? EVENTOS[evento].sistema,
-		email: m.get(evento)?.email ?? EVENTOS[evento].email,
+		sistema: m.get(evento)?.sistema ?? padrao[evento].sistema,
+		email: m.get(evento)?.email ?? padrao[evento].email,
 	}));
 }
 

@@ -6,6 +6,7 @@ import { user } from "@/db/auth-schema";
 import { cliente, convite, criativo, criativoTransicao, membro, pauta, projeto, projetoMembro } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { cifrar, decifrar, gerarToken, hashDoToken } from "@/lib/cifra";
+import { regra } from "@/lib/configuracoes";
 import { criarConta, motivoSenhaFraca } from "@/lib/contas";
 import { emailConvite } from "@/lib/email/modelos";
 import { enfileirarEmail } from "@/lib/fila";
@@ -27,10 +28,10 @@ export class ErroDeEquipe extends ErroDeRegra {
 	}
 }
 
-const VALIDADE_CONVITE_DIAS = 7;
 const urlBase = () => process.env.BETTER_AUTH_URL ?? "http://localhost:3000";
 const linkDe = (token: string) => `${urlBase()}/convite/${token}`;
-const emSeteDias = () => new Date(Date.now() + VALIDADE_CONVITE_DIAS * 86_400_000);
+/** Validade do convite (Configurações → Metas e regras). */
+const validadeDoConvite = async () => new Date(Date.now() + (await regra("convite.validade_dias")) * 86_400_000);
 const normalizarEmail = (e: string) => e.trim().toLowerCase();
 
 // ── Convites ───────────────────────────────────────────────────────────
@@ -85,7 +86,7 @@ export async function convidar(ator: AtorEquipe, dados: DadosConvite) {
 			projetoInicialId: dados.projetoInicialId || null,
 			tokenHash: hashDoToken(token),
 			tokenCifrado: cifrar(token),
-			expiraEm: emSeteDias(),
+			expiraEm: await validadeDoConvite(),
 			convidadoPor: ator.membroId,
 		})
 		.returning();
@@ -119,7 +120,12 @@ export async function reenviarConvite(ator: AtorEquipe, conviteId: string) {
 	const token = gerarToken();
 	const [c] = await db
 		.update(convite)
-		.set({ tokenHash: hashDoToken(token), tokenCifrado: cifrar(token), expiraEm: emSeteDias(), enviadoEm: new Date() })
+		.set({
+			tokenHash: hashDoToken(token),
+			tokenCifrado: cifrar(token),
+			expiraEm: await validadeDoConvite(),
+			enviadoEm: new Date(),
+		})
 		.where(eq(convite.id, conviteId))
 		.returning();
 	await enviarEmailDoConvite(c, token, ator.nome);

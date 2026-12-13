@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { clienteCompleto, nichos, pessoasAtivas } from "@/lib/clientes";
+import { regra } from "@/lib/configuracoes";
 import { pode } from "@/lib/permissoes";
 import { listarProjetos } from "@/lib/projetos";
 import { exigirSessao } from "@/lib/sessao";
@@ -19,16 +20,18 @@ export default async function Cliente({ params }: PageProps<"/clientes/[id]">) {
 	const { id } = await params;
 	if (!z.uuid().safeParse(id).success) notFound();
 	const eu = await exigirSessao();
-	const [dados, listaNichos, pessoas, projetos] = await Promise.all([
+	const [dados, listaNichos, pessoas, projetos, diasAviso] = await Promise.all([
 		clienteCompleto(eu, id),
 		nichos(),
 		pessoasAtivas(),
 		listarProjetos({ clienteId: id }),
+		regra("aviso.contrato_dias"),
 	]);
 	if (!dados) notFound();
 	const { cliente: c } = dados;
 	return (
 		<FormularioCliente
+			diasAviso={diasAviso}
 			inicial={{
 				id: c.id,
 				nome: c.nome,
