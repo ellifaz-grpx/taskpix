@@ -258,6 +258,8 @@ export const projeto = pgTable(
 		/** Aba Briefing do projeto. */
 		briefing: jsonb().$type<{ objetivo?: string; publico?: string; entregaveis?: string; aprendizados?: string }>(),
 		driveFolderId: text(),
+		/** Link da pasta no Google Drive (ou outro lugar). Pauta e criativo sem link usam o do nível de cima. */
+		driveUrl: text(),
 		excluidoEm: quando(),
 		excluidoPor: uuid().references(() => membro.id),
 		criadoEm: criadoEm(),
@@ -328,6 +330,8 @@ export const pauta = pgTable(
 		checklist: jsonb().$type<{ item: string; feito: boolean }[]>().default([]),
 		/** Modelo de pauta que gerou esta pauta (contagem "Usado N vezes"). */
 		modeloId: uuid().references((): AnyPgColumn => modeloPauta.id, { onDelete: "set null" }),
+		/** Link da pasta da pauta no Drive; vazio = usa a do projeto. */
+		driveUrl: text(),
 		prazo: date(),
 		status: statusPautaEnum().notNull().default("ativa"),
 		/** Ok da Direção para cliente Inadimplente (pedido aprovado ou criada pela própria Direção). */
@@ -388,6 +392,8 @@ export const criativo = pgTable(
 		/** Roteiro em blocos: cenas do Reels (0:00–0:03), telas do carrossel ou textos da arte. */
 		blocos: jsonb().$type<{ rotulo: string; texto: string; nota: string }[]>().default([]),
 		checklist: jsonb().$type<{ item: string; feito: boolean }[]>().default([]),
+		/** Link da pasta do criativo no Drive; vazio = usa a da pauta ou do projeto. */
+		driveUrl: text(),
 		ordem: integer().notNull().default(0),
 		excluidoEm: quando(),
 		excluidoPor: uuid().references(() => membro.id),

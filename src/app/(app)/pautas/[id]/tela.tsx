@@ -11,6 +11,7 @@ import { DialogoPauta } from "@/app/(app)/projetos/[id]/pautas";
 import * as acoesProjeto from "@/app/(app)/projetos/acoes";
 import { Iniciais } from "@/components/clientes/visual";
 import { BotaoLixeira } from "@/components/estados";
+import { PastaNoDrive } from "@/components/pasta-drive";
 import {
 	type ArquivoTela,
 	GradeDeConteudo,
@@ -52,6 +53,7 @@ type Pauta = {
 	legenda: string;
 	referencias: { titulo: string; url: string }[];
 	checklist: { item: string; feito: boolean }[];
+	driveUrl: string | null;
 	prazo: string | null;
 	status: "aguardando_direcao" | "ativa" | "concluida";
 	liberada: boolean;
@@ -89,7 +91,7 @@ export function TelaPauta({
 	eu: Ator;
 	aba: Aba;
 	pauta: Pauta;
-	projeto: { id: string; nome: string };
+	projeto: { id: string; nome: string; driveUrl: string | null };
 	cliente: { id: string; nome: string; status: StatusCliente };
 	fase: Fase;
 	criativos: LinhaCriativo[];
@@ -246,6 +248,14 @@ export function TelaPauta({
 								Na lixeira
 							</span>
 						)}
+						<PastaNoDrive
+							nivel="pauta"
+							id={pauta.id}
+							proprio={pauta.driveUrl}
+							acima={[{ nivel: "projeto", url: projeto.driveUrl }]}
+							editavel={editavel}
+							className="lg:ml-auto"
+						/>
 					</div>
 					<div className="mt-3">
 						<BarraDeFases atual={fase} concluido={concluida} />

@@ -25,7 +25,13 @@ async function pautaComCliente(pautaId: string) {
 	const [x] = await db
 		.select({
 			pauta,
-			projeto: { id: projeto.id, nome: projeto.nome, gestorId: projeto.gestorId, excluidoEm: projeto.excluidoEm },
+			projeto: {
+				id: projeto.id,
+				nome: projeto.nome,
+				gestorId: projeto.gestorId,
+				excluidoEm: projeto.excluidoEm,
+				driveUrl: projeto.driveUrl,
+			},
 			cliente: { id: cliente.id, nome: cliente.nome, status: cliente.status, excluidoEm: cliente.excluidoEm },
 		})
 		.from(pauta)

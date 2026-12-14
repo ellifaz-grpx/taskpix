@@ -65,8 +65,15 @@ async function contexto(ex: Tx | typeof db, criativoId: string, travar = false) 
 				status: pauta.status,
 				liberadaEm: pauta.liberadaEm,
 				excluidoEm: pauta.excluidoEm,
+				driveUrl: pauta.driveUrl,
 			},
-			projeto: { id: projeto.id, nome: projeto.nome, gestorId: projeto.gestorId, excluidoEm: projeto.excluidoEm },
+			projeto: {
+				id: projeto.id,
+				nome: projeto.nome,
+				gestorId: projeto.gestorId,
+				excluidoEm: projeto.excluidoEm,
+				driveUrl: projeto.driveUrl,
+			},
 			cliente: { id: cliente.id, nome: cliente.nome, status: cliente.status, excluidoEm: cliente.excluidoEm },
 		})
 		.from(criativo)

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { SeloSaude } from "@/components/clientes/visual";
+import { PastaNoDrive } from "@/components/pasta-drive";
 import { arquivosDoProjeto } from "@/lib/arquivos";
 import { pessoasAtivas } from "@/lib/clientes";
 import { dataComAno, plural } from "@/lib/formato";
@@ -78,6 +79,13 @@ export default async function Projeto({ params, searchParams }: PageProps<"/proj
 								</Link>
 							</nav>
 							<h1 className="font-bold text-2xl tracking-tight lg:text-[32px]">{p.nome}</h1>
+							<PastaNoDrive
+								nivel="projeto"
+								id={p.id}
+								proprio={p.driveUrl}
+								editavel={podeEditar && !p.excluidoEm && c.status !== "arquivado"}
+								className="-ml-0.5 mt-1"
+							/>
 						</div>
 						{podeEditar && (
 							<AcoesDoProjeto

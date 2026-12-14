@@ -58,6 +58,7 @@ export default async function PaginaPauta({ params, searchParams }: PageProps<"/
 				legenda: p.pauta.legenda ?? "",
 				referencias: p.pauta.referencias ?? [],
 				checklist: p.pauta.checklist ?? [],
+				driveUrl: p.pauta.driveUrl,
 				prazo: p.pauta.prazo,
 				status: p.pauta.status,
 				liberada: !!p.pauta.liberadaEm,
@@ -65,7 +66,7 @@ export default async function PaginaPauta({ params, searchParams }: PageProps<"/
 				criadoPor: p.criadoPor,
 				concluidaEm: p.pauta.concluidaEm?.toISOString() ?? null,
 			}}
-			projeto={{ id: p.projeto.id, nome: p.projeto.nome }}
+			projeto={{ id: p.projeto.id, nome: p.projeto.nome, driveUrl: p.projeto.driveUrl }}
 			cliente={p.cliente}
 			fase={p.fase}
 			criativos={p.criativos}

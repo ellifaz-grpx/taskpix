@@ -65,11 +65,12 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 				legenda: c.c.legenda ?? "",
 				blocos: c.c.blocos ?? [],
 				checklist: c.c.checklist ?? [],
+				driveUrl: c.c.driveUrl,
 				responsavel: c.responsavel,
 			}}
 			regra={paraRegra(c)}
-			pauta={{ id: c.pauta.id, titulo: c.pauta.titulo }}
-			projeto={{ id: c.projeto.id, nome: c.projeto.nome }}
+			pauta={{ id: c.pauta.id, titulo: c.pauta.titulo, driveUrl: c.pauta.driveUrl }}
+			projeto={{ id: c.projeto.id, nome: c.projeto.nome, driveUrl: c.projeto.driveUrl }}
 			cliente={c.cliente}
 			versoes={c.versoes.map((v) => ({ ...v, enviadaEm: v.enviadaEm.toISOString() }))}
 			pecas={arquivos.filter((a) => a.versaoId)}

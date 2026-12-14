@@ -7,6 +7,7 @@ import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import * as acoes from "@/app/(app)/criativos/acoes";
 import { Iniciais } from "@/components/clientes/visual";
+import { PastaNoDrive } from "@/components/pasta-drive";
 import { ListaDeArquivos } from "@/components/producao/arquivos";
 import { CaixaDeComentario, ListaDeComentarios } from "@/components/producao/comentarios";
 import { AcoesDoCriativo } from "@/components/producao/editar-criativo";
@@ -41,6 +42,7 @@ import { type Ancora, type Marca, minSeg, type Peca, Previa, type Versao } from 
 
 type Criativo = {
 	id: string;
+	driveUrl: string | null;
 	nome: string;
 	tema: string;
 	tipo: TipoCriativo;
@@ -101,8 +103,8 @@ export function TelaCriativo({
 	eu: Ator;
 	criativo: Criativo;
 	regra: CriativoParaRegra;
-	pauta: { id: string; titulo: string };
-	projeto: { id: string; nome: string };
+	pauta: { id: string; titulo: string; driveUrl: string | null };
+	projeto: { id: string; nome: string; driveUrl: string | null };
 	cliente: { id: string; nome: string; status: StatusCliente };
 	versoes: Versao[];
 	pecas: Peca[];
@@ -247,7 +249,17 @@ export function TelaCriativo({
 					</div>
 					<div className="flex flex-wrap items-center justify-between gap-3">
 						<h1 className="font-bold text-2xl tracking-tight lg:text-[32px]">{c.nome}</h1>
-						<span className="flex items-center gap-2">
+						<span className="flex flex-wrap items-center gap-2">
+							<PastaNoDrive
+								nivel="criativo"
+								id={c.id}
+								proprio={c.driveUrl}
+								acima={[
+									{ nivel: "pauta", url: pauta.driveUrl },
+									{ nivel: "projeto", url: projeto.driveUrl },
+								]}
+								editavel={editavel}
+							/>
 							<AvisoCliente status={cliente.status} className="px-2.5 py-[3px] text-xs" />
 							{regra.statusPauta === "aguardando_direcao" && (
 								<span className="rounded-full bg-erro-bg px-2.5 py-[3px] font-semibold text-erro text-xs">
