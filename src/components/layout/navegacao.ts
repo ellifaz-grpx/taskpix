@@ -1,6 +1,7 @@
 import {
 	Building2,
 	CalendarDays,
+	Camera,
 	ChartLine,
 	Folder,
 	House,
@@ -42,6 +43,7 @@ export const ITENS_MAIS: ItemMenu[] = [
 	MENU_PRINCIPAL[3],
 	{ ...MENU_PRINCIPAL[5], nome: "Equipe e capacidade" },
 	MENU_PRINCIPAL[6],
+	{ id: "campo", nome: "Captação em campo", href: "/campo", icone: Camera },
 	...MENU_CONFIGURAR,
 ];
 

@@ -1,0 +1,15 @@
+{
+	"name": "Girapix · Captação em campo",
+	"short_name": "Captação",
+	"description": "Roteiro, cenas e envio de material da captação, mesmo sem internet.",
+	"lang": "pt-BR",
+	"start_url": "/campo",
+	"scope": "/campo",
+	"display": "standalone",
+	"background_color": "#f7f7f5",
+	"theme_color": "#ffffff",
+	"icons": [
+		{ "src": "/icone-campo-192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "/icone-campo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+	]
+}

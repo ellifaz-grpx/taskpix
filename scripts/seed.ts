@@ -555,12 +555,37 @@ for (const [tipo, tema, status, prazo] of passosVolta) {
 					? blocosReels
 					: [],
 		legenda: avancado && status !== "redacao" ? legendaVolta : null,
+		// Captação em campo: o que aparece no celular de quem capta.
+		...(status === "captacao"
+			? {
+					captacaoEm: momento(0, 14),
+					captacaoLocal: "Colégio Educação Sul Brasil · Rua das Acácias, 120, Porto Alegre",
+					captacaoContato: "Profa. Helena (coordenação) · (51) 99876-5432",
+				}
+			: {}),
 	});
 }
 
-const natalEsb = await Pt({ projetoId: esbDez.id, titulo: "Natal", prazo: dia(14) });
+const natalEsb = await Pt({
+	projetoId: esbDez.id,
+	titulo: "Natal",
+	prazo: dia(14),
+	briefing: "Grave na vertical, com luz natural. Abertura forte nos primeiros 3 segundos.",
+	referencias: [{ titulo: "Reels de Natal do ano passado", url: "https://www.instagram.com/" }],
+});
 await Cr(natalEsb.id, "reels", "Natal · Ceia", "todo", 14, { editoria: "Datas comemorativas" });
 await Cr(natalEsb.id, "post", "Feliz Natal", "redacao", 12, { editoria: "Datas comemorativas" });
+await Cr(natalEsb.id, "reels", "Natal · Coral", "captacao", 10, {
+	editoria: "Datas comemorativas",
+	blocos: [
+		{ rotulo: "0:00 – 0:03", texto: "Abertura: coral entrando no pátio", nota: "Gravar na vertical" },
+		{ rotulo: "0:03 – 0:12", texto: "Trecho da música com as crianças", nota: "Som direto, sem música por cima" },
+		{ rotulo: "0:12 – 0:15", texto: "Plano aberto da árvore iluminada", nota: "Texto na tela: Feliz Natal" },
+	],
+	captacaoEm: momento(0, 17),
+	captacaoLocal: "Colégio Educação Sul Brasil · Pátio central",
+	captacaoContato: "Prof. Rafael (música)",
+});
 
 // Móveis Serra (Bloqueado): produção pode avançar; portal e agendamento travados.
 const linhaAurora = await Pt({ projetoId: serraDez.id, titulo: "Lançamento Linha Aurora", prazo: dia(-2) });
@@ -572,7 +597,17 @@ await Cr(linhaAurora.id, "post", "Venda · Fim de ano", "design", -2, {
 	editoria: "Promocional",
 	objetivo: "Conversão",
 });
-await Cr(linhaAurora.id, "reels", "Bastidores", "captacao", 2, { editoria: "Bastidores" });
+await Cr(linhaAurora.id, "reels", "Bastidores", "captacao", 2, {
+	editoria: "Bastidores",
+	blocos: [
+		{ rotulo: "0:00 – 0:04", texto: "Mãos lixando a madeira da poltrona Aurora", nota: "Close, luz da janela" },
+		{ rotulo: "0:04 – 0:10", texto: "Marceneiro montando o encosto", nota: "" },
+		{ rotulo: "0:10 – 0:15", texto: "Poltrona pronta no showroom", nota: "Texto na tela: Linha Aurora" },
+	],
+	captacaoEm: momento(1, 9),
+	captacaoLocal: "Fábrica Móveis Serra · Av. Industrial, 455, Bento Gonçalves",
+	captacaoContato: "Seu Ari (marcenaria)",
+});
 
 const bfPauta = await Pt({
 	projetoId: bf.id,

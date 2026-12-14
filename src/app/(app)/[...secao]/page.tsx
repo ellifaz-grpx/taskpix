@@ -5,9 +5,7 @@ import { Vazio } from "@/components/estados";
 import { Button } from "@/components/ui/button";
 
 /** Telas que ainda não foram construídas, com a etapa em que chegam (docs/04-etapas.md). */
-const EM_BREVE: Record<string, { nome: string; etapa: number }> = {
-	campo: { nome: "Captação no celular", etapa: 6 },
-};
+const EM_BREVE: Record<string, { nome: string; etapa: number }> = {};
 
 export default async function EmBreve({ params }: PageProps<"/[...secao]">) {
 	const { secao } = await params;

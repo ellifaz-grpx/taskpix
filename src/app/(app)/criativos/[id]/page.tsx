@@ -67,6 +67,11 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 				checklist: c.c.checklist ?? [],
 				driveUrl: c.c.driveUrl,
 				responsavel: c.responsavel,
+				captacao: {
+					em: c.c.captacaoEm ? `${isoDoDia(c.c.captacaoEm)}T${hora.format(c.c.captacaoEm)}` : "",
+					local: c.c.captacaoLocal ?? "",
+					contato: c.c.captacaoContato ?? "",
+				},
 			}}
 			regra={paraRegra(c)}
 			pauta={{ id: c.pauta.id, titulo: c.pauta.titulo, driveUrl: c.pauta.driveUrl }}

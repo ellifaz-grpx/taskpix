@@ -13,7 +13,7 @@ import { dataCurta } from "@/lib/formato";
 import { cn } from "@/lib/utils";
 import type { Versao } from "./previa";
 
-type Bloco = { rotulo: string; texto: string; nota: string };
+type Bloco = { rotulo: string; texto: string; nota: string; gravado?: boolean };
 type Item = { item: string; feito: boolean };
 
 export function useSalvarCriativo(criativoId: string) {
@@ -66,7 +66,7 @@ export function AbasDoCriativo({
 	const [legenda, setLegenda] = useState(legendaInicial);
 	const [novoItem, setNovoItem] = useState("");
 
-	const mudarBloco = (i: number, k: keyof Bloco, v: string) =>
+	const mudarBloco = (i: number, k: "rotulo" | "texto" | "nota", v: string) =>
 		setBlocos((l) => l.map((b, j) => (j === i ? { ...b, [k]: v } : b)));
 	const salvarBlocos = (l = blocos) => JSON.stringify(l) !== JSON.stringify(blocosIniciais) && s.salvar({ blocos: l });
 	const salvarChecklist = (l: Item[]) => {

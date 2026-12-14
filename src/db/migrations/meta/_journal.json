@@ -78,6 +78,13 @@
       "when": 1797259336952,
       "tag": "0010_pasta_do_cliente",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797260002090,
+      "tag": "0011_captacao_em_campo",
+      "breakpoints": true
     }
   ]
 }

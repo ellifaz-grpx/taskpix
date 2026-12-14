@@ -227,7 +227,14 @@ export const ConteudoCriativo = z.object({
 	tema: z.string().trim().min(2, "Escreva o tema.").max(120).optional(),
 	roteiro: texto(8000).optional(),
 	blocos: z
-		.array(z.object({ rotulo: z.string().trim().max(40), texto: z.string().max(1000), nota: z.string().max(500) }))
+		.array(
+			z.object({
+				rotulo: z.string().trim().max(40),
+				texto: z.string().max(1000),
+				nota: z.string().max(500),
+				gravado: z.boolean().optional(),
+			}),
+		)
 		.max(40)
 		.optional(),
 	legenda: z.string().max(2200, "A legenda passa de 2.200 caracteres.").optional(),

@@ -392,8 +392,13 @@ export const criativo = pgTable(
 		legenda: text(),
 		roteiro: text(),
 		/** Roteiro em blocos: cenas do Reels (0:00–0:03), telas do carrossel ou textos da arte. */
-		blocos: jsonb().$type<{ rotulo: string; texto: string; nota: string }[]>().default([]),
+		/** `gravado`: cena marcada em campo (Captação no celular). */
+		blocos: jsonb().$type<{ rotulo: string; texto: string; nota: string; gravado?: boolean }[]>().default([]),
 		checklist: jsonb().$type<{ item: string; feito: boolean }[]>().default([]),
+		/** Captação em campo: quando, onde e com quem falar no local. */
+		captacaoEm: quando(),
+		captacaoLocal: text(),
+		captacaoContato: text(),
 		/** Link da pasta do criativo no Drive; vazio = usa a da pauta ou do projeto. */
 		driveUrl: text(),
 		ordem: integer().notNull().default(0),

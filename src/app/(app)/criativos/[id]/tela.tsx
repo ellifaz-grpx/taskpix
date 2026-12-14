@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import * as acoes from "@/app/(app)/criativos/acoes";
+import { salvarCaptacao } from "@/app/(campo)/campo/acoes";
 import { Iniciais } from "@/components/clientes/visual";
 import { PastaNoDrive } from "@/components/pasta-drive";
 import { ListaDeArquivos } from "@/components/producao/arquivos";
@@ -53,9 +54,10 @@ type Criativo = {
 	objetivo: string;
 	publicoAlvo: string;
 	legenda: string;
-	blocos: { rotulo: string; texto: string; nota: string }[];
+	blocos: { rotulo: string; texto: string; nota: string; gravado?: boolean }[];
 	checklist: { item: string; feito: boolean }[];
 	responsavel: { id: string; nome: string } | null;
+	captacao: { em: string; local: string; contato: string };
 };
 
 type Comentario = {
@@ -424,6 +426,9 @@ export function TelaCriativo({
 				</div>
 
 				<Responsavel key={c.prazo ?? ""} c={c} pessoas={pessoas} podeAtribuir={podeAtribuir && editavel} />
+				{(faseDo(c.status) === "planejamento" || faseDo(c.status) === "captacao" || c.captacao.em) && (
+					<Captacao key={`${c.captacao.em}|${c.captacao.local}|${c.captacao.contato}`} c={c} editavel={editavel} />
+				)}
 				<Publicacao c={c} editavel={editavel} />
 				<Estrategia
 					key={`${c.editoria}|${c.objetivo}|${c.publicoAlvo}`}
@@ -591,6 +596,82 @@ function Responsavel({
 				</p>
 			)}
 		</div>
+	);
+}
+
+/** Quando, onde e com quem gravar: aparece no celular de quem capta (/campo). */
+function Captacao({ c, editavel }: { c: Criativo; editavel: boolean }) {
+	const uid = useId();
+	const router = useRouter();
+	const [salvando, iniciar] = useTransition();
+	const [v, setV] = useState(c.captacao);
+	const mudou = v.em !== c.captacao.em || v.local !== c.captacao.local || v.contato !== c.captacao.contato;
+	function salvar() {
+		iniciar(async () => {
+			const r = await salvarCaptacao(c.id, v);
+			if (!r.ok) return void toast.error(r.erro);
+			toast.success("Captação salva");
+			router.refresh();
+		});
+	}
+	const rotulo = "flex flex-col gap-1.5 font-medium text-[13px] text-texto-2";
+	return (
+		<form
+			className="flex flex-col gap-3 rounded-2xl border border-borda bg-cartao p-5 text-sm"
+			onSubmit={(e) => {
+				e.preventDefault();
+				salvar();
+			}}
+		>
+			<div className="mb-1 flex items-center justify-between gap-2">
+				<h2 className="font-semibold text-suave text-xs uppercase tracking-[0.06em]">Captação</h2>
+				{c.status === "captacao" && (
+					<Link href={`/campo/${c.id}`} className="font-medium text-destaque text-xs">
+						Abrir no celular
+					</Link>
+				)}
+			</div>
+			<label htmlFor={`${uid}-em`} className={rotulo}>
+				Data e horário
+				<Input
+					id={`${uid}-em`}
+					type="datetime-local"
+					value={v.em}
+					disabled={!editavel}
+					onChange={(e) => setV({ ...v, em: e.target.value })}
+					className="h-[42px] text-sm"
+				/>
+			</label>
+			<label htmlFor={`${uid}-local`} className={rotulo}>
+				Local
+				<Input
+					id={`${uid}-local`}
+					value={v.local}
+					maxLength={300}
+					disabled={!editavel}
+					placeholder="Endereço, para abrir no mapa"
+					onChange={(e) => setV({ ...v, local: e.target.value })}
+					className="h-[42px] text-sm"
+				/>
+			</label>
+			<label htmlFor={`${uid}-contato`} className={rotulo}>
+				Contato no local
+				<Input
+					id={`${uid}-contato`}
+					value={v.contato}
+					maxLength={200}
+					disabled={!editavel}
+					placeholder="Nome e telefone"
+					onChange={(e) => setV({ ...v, contato: e.target.value })}
+					className="h-[42px] text-sm"
+				/>
+			</label>
+			{editavel && mudou && (
+				<Button type="submit" disabled={salvando} className="self-start">
+					Salvar captação
+				</Button>
+			)}
+		</form>
 	);
 }
 
