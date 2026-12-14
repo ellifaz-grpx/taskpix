@@ -5,6 +5,7 @@ import * as arquivos from "@/app/(app)/arquivos/acoes";
 import { comentar } from "@/app/(app)/criativos/acoes";
 import * as campo from "@/app/(campo)/campo/acoes";
 import { enviarArquivo } from "@/components/arquivos/enviar";
+import { enviarParaDrive } from "@/components/campo/drive-envio";
 
 /**
  * Fila da captação em campo, guardada no IndexedDB do celular.
@@ -165,6 +166,21 @@ async function enviarOperacao(op: Operacao): Promise<{ ok: true } | { ok: false;
 	if (op.tipo === "observacao")
 		return chamar(() => comentar(op.criativoId, { texto: `Em campo: ${op.texto}`, mencoes: [] }));
 	if (op.tipo === "concluir") return chamar(() => campo.concluirCaptacao(op.criativoId));
+	const novo = { nome: op.nome, mime: op.mime, tamanho: op.tamanho };
+	const d = await chamar(() => campo.prepararEnvioDrive(op.criativoId, novo));
+	if (!d.ok) return d;
+	if (d.dados) {
+		// Vai direto para a pasta do criativo no Drive.
+		let fileId: string;
+		try {
+			fileId = await enviarParaDrive(d.dados.url, op.blob, (pct) =>
+				mudar({ progresso: { ...estado.progresso, [op.id]: pct } }),
+			);
+		} catch {
+			throw new SemRede();
+		}
+		return chamar(() => campo.confirmarEnvioDrive(op.criativoId, { fileId, nome: op.nome, mime: op.mime }));
+	}
 	const dono = { tipo: "criativo" as const, id: op.criativoId, categoria: "conteudo" as const };
 	const p = await chamar(() => arquivos.prepararEnvio(dono, { nome: op.nome, mime: op.mime, tamanho: op.tamanho }));
 	if (!p.ok) return p;

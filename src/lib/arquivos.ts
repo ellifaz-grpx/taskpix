@@ -116,6 +116,13 @@ async function pastaDoDono(ator: AtorRegra, dono: Dono) {
 	return `projetos/${dono.id}/${dono.categoria === "documento" ? "documentos" : "arquivos"}`;
 }
 
+/** Confere se a pessoa pode enviar para este dono e se o tipo do arquivo serve (usado também pelo envio ao Drive). */
+export async function conferirEnvio(ator: AtorRegra, dono: Dono, nome: string) {
+	await pastaDoDono(ator, dono);
+	const regra = TIPOS_ACEITOS[dono.categoria];
+	if (regra && !regra.test(nome)) throw new ErroDeRegra(MENSAGEM_TIPO[dono.categoria]);
+}
+
 export async function prepararEnvio(ator: AtorRegra, dono: Dono, a: { nome: string; mime: string; tamanho: number }) {
 	const pasta = await pastaDoDono(ator, dono);
 	const regra = TIPOS_ACEITOS[dono.categoria];

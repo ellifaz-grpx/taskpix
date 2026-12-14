@@ -1,3 +1,4 @@
+import { enviaParaDrive } from "@/lib/drive-envio";
 import "server-only";
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
@@ -168,6 +169,7 @@ export async function criativoDeCampo(ator: Ator, criativoId: string) {
 		dica: (x.pauta.briefing ?? "").trim().slice(0, 280),
 		referencias: { imagens, links: (x.pauta.referencias ?? []).slice(0, 4) },
 		material: material.map((m) => ({ ...m, tamanhoBytes: m.tamanhoBytes ?? 0 })),
+		noDrive: await enviaParaDrive(x.c.id),
 		pasta: pastaEfetiva([
 			{ nivel: "criativo", url: x.c.driveUrl },
 			{ nivel: "pauta", url: x.pauta.driveUrl },

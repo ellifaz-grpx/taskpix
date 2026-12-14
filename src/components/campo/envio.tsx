@@ -137,7 +137,8 @@ export function TelaEnvio({ c, geradoEm }: { c: CriativoDeCampo; geradoEm: numbe
 				<div className="flex items-center gap-3 rounded-xl border border-borda bg-cartao px-3 py-3 text-sm">
 					<Folder className="size-5 shrink-0 text-texto-2" strokeWidth={1.8} aria-hidden />
 					<span className="min-w-0 flex-1 text-texto-3">
-						Vai para <span className="font-semibold text-texto">Material bruto · {c.nome}</span>
+						{c.noDrive ? "Vai direto para a pasta do criativo no Drive · " : "Vai para "}
+						<span className="font-semibold text-texto">Material bruto · {c.nome}</span>
 					</span>
 					{c.pasta && (
 						<a

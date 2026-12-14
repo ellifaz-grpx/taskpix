@@ -42,6 +42,7 @@ O remetente é definido em env (`EMAIL_REMETENTE`).
 - Conta de serviço do Google Cloud, participante (Administrador de conteúdo) de um **Drive compartilhado** da Girapix. Sem biblioteca: `lib/drive.ts` assina o JWT e chama a API v3.
 - Job `drive.sincronizar` (worker, a cada minuto): cria as pastas `Cliente › Projeto › Pauta › Criativo` do que ainda não tem, guarda em `pasta_drive` e preenche `drive_url` só quando está vazio. Link colado à mão para uma pasta acessível é adotado; renomeou no sistema, renomeia a pasta. Até 60 pastas novas por rodada.
 - Env: `GOOGLE_DRIVE_CREDENCIAIS` (JSON da chave, puro ou base64) e, opcional, `GOOGLE_DRIVE_ID`.
+- Material bruto da captação (/campo): quando o criativo já tem pasta, o celular envia direto para ela (sessão resumable aberta pelo servidor). Sem pasta, vai para o R2.
 
 ## Variáveis de ambiente
 

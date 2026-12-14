@@ -21,6 +21,12 @@ export type Drive = {
 	renomear(id: string, nome: string): Promise<void>;
 	/** A pasta existe, não está na lixeira e a conta consegue escrever nela? */
 	acessivel(id: string): Promise<boolean>;
+	/**
+	 * Abre um envio "resumable" e devolve a URL da sessão: o navegador manda o arquivo direto para o Google
+	 * (a sessão aceita CORS da origem informada).
+	 */
+	iniciarEnvio(a: { nome: string; mime: string; tamanho: number; pai: string; origem: string }): Promise<string>;
+	arquivo(id: string): Promise<{ id: string; name: string; size?: string; mimeType: string; parents?: string[] }>;
 };
 
 export const urlDaPasta = (id: string) => `https://drive.google.com/drive/folders/${id}`;
@@ -126,6 +132,28 @@ export function conectarDrive(): Drive | null {
 				method: "PATCH",
 				body: JSON.stringify({ name: nome }),
 			});
+		},
+		async iniciarEnvio(a) {
+			const r = await fetch(
+				"https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id",
+				{
+					method: "POST",
+					headers: {
+						Authorization: `Bearer ${await acesso()}`,
+						"Content-Type": "application/json; charset=UTF-8",
+						"X-Upload-Content-Type": a.mime || "application/octet-stream",
+						"X-Upload-Content-Length": String(a.tamanho),
+						Origin: a.origem,
+					},
+					body: JSON.stringify({ name: a.nome, parents: [a.pai] }),
+				},
+			);
+			const url = r.headers.get("location");
+			if (!r.ok || !url) throw new Error(`Drive: não abriu o envio (${r.status}) ${await r.text()}`);
+			return url;
+		},
+		arquivo(id) {
+			return chamar(`/files/${encodeURIComponent(id)}?supportsAllDrives=true&fields=id,name,size,mimeType,parents`);
 		},
 		async acessivel(id) {
 			try {

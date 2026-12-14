@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
-import { cliente, criativo, type membro, pastaDrive, projeto } from "@/db/schema";
+import { arquivo, cliente, criativo, type membro, pastaDrive, projeto } from "@/db/schema";
 import type { Drive } from "@/lib/drive";
 import type { Ator } from "@/lib/fluxo";
 import { limparBanco } from "@/testes/banco";
@@ -31,6 +31,8 @@ function driveFalso(acessiveis: string[] = []) {
 			if (p) p.nome = nome;
 		},
 		acessivel: async (id) => acessiveis.includes(id),
+		iniciarEnvio: async () => "https://upload.falso/sessao",
+		arquivo: async (id) => ({ id, name: "x", mimeType: "video/mp4" }),
 	};
 	const caminho = (id: string): string => {
 		const p = pastas.get(id);
@@ -102,5 +104,53 @@ describe("pastas no Drive", () => {
 		expect(idDaPasta("https://drive.google.com/drive/u/0/folders/1AbCdEfGhIjKlMn")).toBe("1AbCdEfGhIjKlMn");
 		expect(idDaPasta("https://drive.google.com/open?id=1AbCdEfGhIjKlMn")).toBe("1AbCdEfGhIjKlMn");
 		expect(idDaPasta("https://exemplo.com/folders/1AbCdEfGhIjKlMn")).toBeNull();
+	});
+});
+
+describe("material bruto direto no Drive", () => {
+	const novo = { nome: "cena1.mp4", mime: "video/mp4", tamanho: 1000 };
+
+	it("sem Drive ou sem pasta: devolve null e o celular usa o R2", async () => {
+		const envio = await import("@/lib/drive-envio");
+		expect(await envio.prepararEnvioDrive(gestor, ids.criativo, novo, null)).toBeNull();
+		const f = driveFalso();
+		expect(await envio.prepararEnvioDrive(gestor, ids.criativo, novo, f.drive)).toBeNull(); // pasta ainda não criada
+		expect(await envio.enviaParaDrive(ids.criativo, f.drive)).toBe(false);
+	});
+
+	it("abre a sessão na pasta do criativo, confere o pai e registra uma vez só", async () => {
+		const envio = await import("@/lib/drive-envio");
+		const f = driveFalso();
+		await sincronizarDrive(f.drive);
+		const pasta = (await db.select().from(pastaDrive)).find((p) => p.nivel === "criativo")?.folderId ?? "";
+		let pedido: { pai: string } | undefined;
+		f.drive.iniciarEnvio = async (a) => {
+			pedido = a;
+			return "https://upload.falso/sessao";
+		};
+		expect(await envio.enviaParaDrive(ids.criativo, f.drive)).toBe(true);
+		expect(await envio.prepararEnvioDrive(gestor, ids.criativo, novo, f.drive)).toEqual({
+			url: "https://upload.falso/sessao",
+		});
+		expect(pedido?.pai).toBe(pasta);
+
+		// Arquivo em outra pasta: recusa.
+		f.drive.arquivo = async (id) => ({ id, name: "x.mp4", mimeType: "video/mp4", parents: ["outra"] });
+		await expect(
+			envio.confirmarEnvioDrive(gestor, ids.criativo, { fileId: "1abcdefghijk", ...novo }, f.drive),
+		).rejects.toThrow("pasta do criativo");
+
+		f.drive.arquivo = async (id) => ({ id, name: "cena1.mp4", size: "1000", mimeType: "video/mp4", parents: [pasta] });
+		const a = await envio.confirmarEnvioDrive(gestor, ids.criativo, { fileId: "1abcdefghijk", ...novo }, f.drive);
+		const b = await envio.confirmarEnvioDrive(gestor, ids.criativo, { fileId: "1abcdefghijk", ...novo }, f.drive);
+		expect(b.id).toBe(a.id);
+		const lista = await db.select().from(arquivo).where(eq(arquivo.criativoId, ids.criativo));
+		expect(lista).toHaveLength(1);
+		expect(lista[0]).toMatchObject({
+			origem: "drive",
+			categoria: "conteudo",
+			url: "https://drive.google.com/file/d/1abcdefghijk/view",
+			tamanhoBytes: 1000,
+		});
 	});
 });
