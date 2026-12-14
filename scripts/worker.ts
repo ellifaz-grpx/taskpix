@@ -50,6 +50,19 @@ await rotina(FILAS.contratos, "0 8 * * *", () => rotinas.avisarContratos());
 await rotina(FILAS.resumo, "0 8 * * *", () => rotinas.enviarResumosDoDia());
 await rotina(FILAS.lixeira, "0 4 * * *", () => rotinas.purgarLixeira());
 
+// Google Drive: pastas automáticas (cliente › projeto › pauta › criativo). Só roda com GOOGLE_DRIVE_CREDENCIAIS.
+const { conectarDrive } = await import("@/lib/drive");
+const drive = conectarDrive();
+if (drive) {
+	const { sincronizarDrive } = await import("@/lib/drive-sincronizar");
+	await boss.schedule(FILAS.drive, "* * * * *", null, { tz: "America/Sao_Paulo", singletonKey: "drive" });
+	await boss.work(FILAS.drive, async () => {
+		const r = await sincronizarDrive(drive);
+		if (r.criadas || r.adotadas || r.renomeadas || r.erros.length) console.log(`${FILAS.drive}:`, JSON.stringify(r));
+	});
+	console.log("Google Drive ligado.");
+} else console.log("Google Drive desligado (sem GOOGLE_DRIVE_CREDENCIAIS).");
+
 console.log("Worker da Girapix rodando.");
 const parar = async () => {
 	await boss.stop({ graceful: true });

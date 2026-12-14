@@ -13,6 +13,7 @@ Rodar o worker num processo separado (`dist/worker.mjs`, gerado pelo esbuild), n
 | `contrato.vencendo`  | diário 08:00    | Contratos que vencem em ≤ 60 dias: notifica a Direção (uma vez por marco: 60, 30, 7 dias)                                                                   |
 | `resumo.dia`         | diário 08:00    | E-mail com o dia de quem ativou a preferência                                                                                                               |
 | `lixeira.purgar`     | diário 04:00    | Apaga de vez o que está com `excluido_em` há mais de 30 dias, incluindo os arquivos do storage                                                              |
+| `drive.sincronizar`  | a cada minuto   | Cria as pastas do Drive (cliente › projeto › pauta › criativo), preenche "Pasta no Drive" e acompanha renomeações. Só com `GOOGLE_DRIVE_CREDENCIAIS`        |
 | `notificacao.fanout` | fila            | Recebe um evento de domínio e cria as notificações e os e-mails conforme as preferências                                                                    |
 | `previa.gerar`       | fila (opcional) | Gera prévia leve de vídeo e imagem para o portal (ffmpeg/sharp). Decisão em aberto                                                                          |
 
@@ -38,9 +39,9 @@ O remetente é definido em env (`EMAIL_REMETENTE`).
 
 ## Google Drive (Etapa 6)
 
-- OAuth da conta Google da Girapix (definir qual), com escopo `drive.file` se possível.
-- Ao criar o projeto, criar a pasta `Cliente / Projeto` e guardar `projeto.drive_folder_id`.
-- Na pauta, o botão "Abrir pasta no Drive" e o envio de material bruto vão direto para a pasta.
+- Conta de serviço do Google Cloud, participante (Administrador de conteúdo) de um **Drive compartilhado** da Girapix. Sem biblioteca: `lib/drive.ts` assina o JWT e chama a API v3.
+- Job `drive.sincronizar` (worker, a cada minuto): cria as pastas `Cliente › Projeto › Pauta › Criativo` do que ainda não tem, guarda em `pasta_drive` e preenche `drive_url` só quando está vazio. Link colado à mão para uma pasta acessível é adotado; renomeou no sistema, renomeia a pasta. Até 60 pastas novas por rodada.
+- Env: `GOOGLE_DRIVE_CREDENCIAIS` (JSON da chave, puro ou base64) e, opcional, `GOOGLE_DRIVE_ID`.
 
 ## Variáveis de ambiente
 

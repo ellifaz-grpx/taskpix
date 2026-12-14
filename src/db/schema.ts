@@ -693,3 +693,21 @@ export const modeloCriativo = pgTable(
 	},
 	(t) => [index().on(t.modeloId)],
 );
+
+// ── Google Drive ───────────────────────────────────────────────────────
+/**
+ * Pasta no Drive compartilhado de cada cliente, projeto, pauta e criativo (lib/drive-sincronizar.ts).
+ * `propria`: criada pelo sistema (acompanha o nome); falso quando foi adotada de um link colado à mão.
+ */
+export const pastaDrive = pgTable(
+	"pasta_drive",
+	{
+		nivel: text({ enum: ["cliente", "projeto", "pauta", "criativo"] }).notNull(),
+		entidadeId: uuid().notNull(),
+		folderId: text().notNull(),
+		nome: text().notNull(),
+		propria: boolean().notNull().default(true),
+		atualizadoEm: atualizadoEm(),
+	},
+	(t) => [primaryKey({ columns: [t.nivel, t.entidadeId] })],
+);

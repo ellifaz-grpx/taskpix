@@ -13,6 +13,7 @@ export const FILAS = {
 	contratos: "contrato.vencendo",
 	resumo: "resumo.dia",
 	lixeira: "lixeira.purgar",
+	drive: "drive.sincronizar",
 } as const;
 
 const g = globalThis as unknown as { boss?: Promise<PgBoss> };
