@@ -12,7 +12,17 @@ export type Regra = {
 };
 
 export const GRUPOS_DE_REGRAS: { nome: string; chaves: string[] }[] = [
-	{ nome: "Metas de qualidade", chaves: ["meta.pontualidade", "meta.refacao", "meta.atraso_medio_dias"] },
+	{
+		nome: "Metas de qualidade",
+		chaves: [
+			"meta.pontualidade",
+			"meta.refacao",
+			"meta.atraso_medio_dias",
+			"meta.aprovados_primeira",
+			"meta.tempo_aprovacao_dias",
+			"meta.entregues_mes",
+		],
+	},
 	{ nome: "Saúde dos projetos", chaves: ["saude.risco_pontualidade", "saude.risco_atraso_dias"] },
 	{
 		nome: "Prazos e avisos",
@@ -53,6 +63,31 @@ export const REGRAS: Record<string, Regra> = {
 		min: 0,
 		max: 30,
 		decimal: true,
+	},
+	"meta.aprovados_primeira": {
+		nome: "Aprovados de primeira",
+		ajuda: "Criativos aprovados sem pedido de ajuste",
+		unidade: "%",
+		padrao: 75,
+		min: 0,
+		max: 100,
+	},
+	"meta.tempo_aprovacao_dias": {
+		nome: "Tempo de aprovação máximo",
+		ajuda: "Do envio ao portal até a resposta do cliente",
+		unidade: "dias",
+		padrao: 2,
+		min: 0,
+		max: 30,
+		decimal: true,
+	},
+	"meta.entregues_mes": {
+		nome: "Criativos entregues por mês",
+		ajuda: "Enviados ao cliente no mês, somando a agência",
+		unidade: "criativos",
+		padrao: 60,
+		min: 0,
+		max: 2000,
 	},
 	"saude.risco_pontualidade": {
 		nome: "Projeto em risco abaixo de",

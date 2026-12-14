@@ -618,6 +618,220 @@ await db.insert(s.liberacao).values({
 });
 
 // Portal: as pautas com criativo em Aprovação já têm link (v1 enviada), para abrir o portal no ambiente local.
+// ── Histórico dos últimos meses (Indicadores) ──────────────────────────
+// Pautas mensais já entregues, com alguns atrasos e pedidos de ajuste no portal (com motivo de refação).
+{
+	let semente = 7;
+	const sorte = () => {
+		semente = (semente * 1103515245 + 12345) % 2147483648;
+		return semente / 2147483648;
+	};
+	const motivosRefacao = await db
+		.select({ id: s.lista.id, valor: s.lista.valor })
+		.from(s.lista)
+		.where(sql`${s.lista.tipo} = 'motivo_refacao'`);
+	const pesoMotivo = [0.32, 0.2, 0.18, 0.16, 0.14];
+	const escolherMotivo = () => {
+		let r = sorte();
+		for (let i = 0; i < pesoMotivo.length; i++) {
+			r -= pesoMotivo[i] as number;
+			if (r <= 0) return motivosRefacao[i]?.id ?? null;
+		}
+		return motivosRefacao[0]?.id ?? null;
+	};
+	const HORA = 3_600_000;
+	const diaDe = (d: Date) => d.toISOString().slice(0, 10);
+	const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+	const equipeDe = [
+		{ cliente: esb, membros: [marcos.id, carla.id, ursula.id], qualidade: 0.8, faz: [marcos.id, carla.id, ursula.id] },
+		{ cliente: serra, membros: [marcos.id, ursula.id], qualidade: 0.65, faz: [marcos.id, carla.id, ursula.id] },
+		{ cliente: vitta, membros: [bruno.id, ursula.id], qualidade: 0.92, faz: [bruno.id, carla.id, ursula.id] },
+		{ cliente: cafe, membros: [bruno.id, ursula.id], qualidade: 0.97, faz: [bruno.id, carla.id, bruno.id] },
+	];
+	const TIPOS: TipoCriativo[] = ["reels", "post", "carrossel", "post", "reels", "stories"];
+	for (const e of equipeDe) {
+		const proj = await P(
+			{
+				clienteId: e.cliente.id,
+				nome: "Redes Sociais · meses anteriores",
+				inicio: diaDe(new Date(inicioMes.getFullYear(), inicioMes.getMonth() - 6, 1)),
+				prazo: diaDe(new Date(inicioMes.getTime() - 86_400_000)),
+				status: "concluido",
+				gestorId: marcos.id,
+			},
+			e.membros,
+		);
+		for (let m = -6; m <= -1; m++) {
+			// Com o tempo a equipe melhora um pouco.
+			const q = Math.min(0.99, e.qualidade + (m + 6) * 0.02);
+			const base = new Date(inicioMes.getFullYear(), inicioMes.getMonth() + m, 1, 10);
+			const nomeMes = base.toLocaleDateString("pt-BR", { month: "long" });
+			const n = 4 + Math.floor(sorte() * 3);
+			const pt = await Pt({
+				projetoId: proj.id,
+				titulo: `Pauta de ${nomeMes}`,
+				prazo: diaDe(new Date(base.getTime() + 26 * 24 * HORA)),
+				status: "concluida",
+			});
+			const token = gerarToken();
+			const [link] = await db
+				.insert(s.portalLink)
+				.values({
+					pautaId: pt.id,
+					tokenHash: hashDoToken(token),
+					tokenCifrado: cifrar(token),
+					enviadoEm: new Date(base.getTime() + 10 * 24 * HORA),
+					expiraEm: new Date(base.getTime() + 40 * 24 * HORA),
+					criadoPor: marcos.id,
+				})
+				.returning();
+			let fimDaPauta = base;
+			for (let k = 0; k < n; k++) {
+				const tipo = TIPOS[k % TIPOS.length] as TipoCriativo;
+				const prazoDia = 5 + k * 5;
+				const prazoEm = new Date(base.getTime() + prazoDia * 24 * HORA);
+				const atraso = sorte() > q ? 1 + Math.floor(sorte() * 3) : 0;
+				const enviado = new Date(prazoEm.getTime() - (atraso ? -atraso * 24 : 6) * HORA);
+				const ajuste = sorte() > q + 0.05;
+				const [c] = await db
+					.insert(s.criativo)
+					.values({
+						pautaId: pt.id,
+						tipo,
+						tema: `Conteúdo ${k + 1} · ${nomeMes}`,
+						nome: nomeDoCriativo(tipo, `Conteúdo ${k + 1} · ${nomeMes}`),
+						status: "concluido",
+						responsavelId: e.faz[2] as string,
+						prazo: diaDe(prazoEm),
+						publicacaoEm: new Date(prazoEm.getTime() + 2 * 24 * HORA),
+						editoria: "Institucional",
+						checklist: CHECKLIST_PADRAO[tipo].map((item) => ({ item, feito: true })),
+						ordem: k,
+					})
+					.returning();
+				const ts: (typeof s.criativoTransicao.$inferInsert)[] = [];
+				// Produção: do ToDo até Revisão, espalhado nos dias antes do envio.
+				const passos = ORDEM_PASSOS.slice(0, ORDEM_PASSOS.indexOf("aprovacao"));
+				const inicio = enviado.getTime() - (8 + sorte() * 4) * 24 * HORA;
+				ts.push({
+					criativoId: c.id,
+					de: null,
+					para: "todo",
+					tipo: "criar",
+					por: e.faz[0] as string,
+					em: new Date(inicio),
+				});
+				passos.forEach((de, i) => {
+					const para = proximoStatus(de);
+					const em = new Date(inicio + ((i + 1) / passos.length) * (enviado.getTime() - inicio));
+					const tipoT = de === "preparacao" || de === "organizacao" ? "puxar" : "avancar";
+					const fase = ["todo", "redacao"].includes(de)
+						? 0
+						: ["preparacao", "captacao", "decupagem", "edicao"].includes(de)
+							? 1
+							: 2;
+					ts.push({ criativoId: c.id, de, para, tipo: tipoT, por: e.faz[fase] as string, em });
+				});
+				const [v1] = await db
+					.insert(s.versao)
+					.values({
+						criativoId: c.id,
+						numero: 1,
+						oQueMudou: "Primeira versão",
+						enviadaPor: ursula.id,
+						enviadaEm: enviado,
+					})
+					.returning();
+				if (link && v1) await db.insert(s.portalLinkVersao).values({ portalLinkId: link.id, versaoId: v1.id });
+				let t = enviado.getTime() + (12 + sorte() * 60) * HORA;
+				if (ajuste && v1 && link) {
+					ts.push({
+						criativoId: c.id,
+						de: "aprovacao",
+						para: "revisao",
+						tipo: "ajuste_cliente",
+						por: null,
+						em: new Date(t),
+					});
+					await db.insert(s.portalDecisao).values({
+						portalLinkId: link.id,
+						versaoId: v1.id,
+						nomeCliente: "Cliente",
+						decisao: "ajuste",
+						motivoRefacaoId: escolherMotivo(),
+						em: new Date(t),
+					});
+					t += 20 * HORA;
+					ts.push({
+						criativoId: c.id,
+						de: "revisao",
+						para: "aprovacao",
+						tipo: "avancar",
+						por: e.faz[2] as string,
+						em: new Date(t),
+					});
+					const [v2] = await db
+						.insert(s.versao)
+						.values({
+							criativoId: c.id,
+							numero: 2,
+							oQueMudou: "Ajustes do cliente",
+							enviadaPor: ursula.id,
+							enviadaEm: new Date(t),
+						})
+						.returning();
+					t += (8 + sorte() * 30) * HORA;
+					if (v2) {
+						await db.insert(s.portalLinkVersao).values({ portalLinkId: link.id, versaoId: v2.id });
+						await db.insert(s.portalDecisao).values({
+							portalLinkId: link.id,
+							versaoId: v2.id,
+							nomeCliente: "Cliente",
+							decisao: "aprovado",
+							em: new Date(t),
+						});
+					}
+				} else if (v1 && link) {
+					await db.insert(s.portalDecisao).values({
+						portalLinkId: link.id,
+						versaoId: v1.id,
+						nomeCliente: "Cliente",
+						decisao: "aprovado",
+						em: new Date(t),
+					});
+				}
+				ts.push({
+					criativoId: c.id,
+					de: "aprovacao",
+					para: "entrega",
+					tipo: "aprovado_cliente",
+					por: null,
+					em: new Date(t),
+				});
+				ts.push({
+					criativoId: c.id,
+					de: "entrega",
+					para: "agendamento",
+					tipo: "avancar",
+					por: e.faz[2] as string,
+					em: new Date(t + 4 * HORA),
+				});
+				ts.push({
+					criativoId: c.id,
+					de: "agendamento",
+					para: "concluido",
+					tipo: "avancar",
+					por: e.faz[2] as string,
+					em: new Date(t + 9 * HORA),
+				});
+				await db.insert(s.criativoTransicao).values(ts);
+				if (t + 9 * HORA > fimDaPauta.getTime()) fimDaPauta = new Date(t + 9 * HORA);
+			}
+			await db.update(s.pauta).set({ concluidaEm: fimDaPauta }).where(sql`${s.pauta.id} = ${pt.id}`);
+		}
+	}
+}
+
 const linksDoPortal: string[] = [];
 for (const pautaId of [conteudoVolta.id, dezVitta.id]) {
 	const emAprovacao = await db
