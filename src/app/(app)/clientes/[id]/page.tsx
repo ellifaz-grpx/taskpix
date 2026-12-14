@@ -49,6 +49,7 @@ export default async function Cliente({ params }: PageProps<"/clientes/[id]">) {
 				responsavelId: c.responsavelId ?? "",
 				logoUrl: c.logoUrl,
 				capaUrl: c.capaUrl,
+				driveUrl: c.driveUrl,
 				status: c.status,
 				excluidoEm: c.excluidoEm?.toISOString() ?? null,
 				contatos: dados.contatos.map((x) => ({

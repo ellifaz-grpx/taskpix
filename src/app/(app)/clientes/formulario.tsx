@@ -10,6 +10,7 @@ import { type Enviado, enviarArquivo, tamanhoLegivel } from "@/components/arquiv
 import { reduzirImagem } from "@/components/arquivos/imagem";
 import { EtiquetaStatus, Iniciais, LogoCliente, TextoSaude } from "@/components/clientes/visual";
 import { BotaoLixeira } from "@/components/estados";
+import { PastaNoDrive } from "@/components/pasta-drive";
 import { Button } from "@/components/ui/button";
 import { Campo, Select, Textarea } from "@/components/ui/campos";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
@@ -60,6 +61,7 @@ export type ClienteInicial = {
 	responsavelId: string;
 	logoUrl: string | null;
 	capaUrl: string | null;
+	driveUrl?: string | null;
 	status: StatusCliente;
 	excluidoEm: string | null;
 	contatos: Contato[];
@@ -307,6 +309,15 @@ export function FormularioCliente({
 					</span>
 				</div>
 				<h1 className="font-bold text-2xl tracking-tight lg:text-[32px]">{titulo}</h1>
+				{inicial && (
+					<PastaNoDrive
+						nivel="cliente"
+						id={inicial.id}
+						proprio={inicial.driveUrl ?? null}
+						editavel={podeEditar && !inicial.excluidoEm && inicial.status !== "arquivado"}
+						className="-ml-0.5"
+					/>
+				)}
 				{!inicial && (
 					<p className="text-sm text-texto-3">
 						Comece pelo CNPJ ou CPF: preenchemos razão social e endereço automaticamente.

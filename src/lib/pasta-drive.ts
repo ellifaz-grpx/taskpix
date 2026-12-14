@@ -5,7 +5,7 @@ import { db } from "@/db";
 import { cliente, criativo, pauta, projeto } from "@/db/schema";
 import { ErroDeRegra } from "@/lib/erros";
 import type { Ator } from "@/lib/fluxo";
-import type { NivelPasta } from "@/lib/pasta-drive-comum";
+import { type NivelPasta, ROTULO_NIVEL } from "@/lib/pasta-drive-comum";
 import { garantir } from "@/lib/permissoes";
 
 const Link = z
@@ -27,7 +27,8 @@ const Link = z
  * na pauta e no criativo, qualquer pessoa da equipe interna (é quem organiza o material).
  */
 export async function salvarPastaDrive(ator: Ator, nivel: NivelPasta, id: string, bruto: string) {
-	if (nivel === "projeto") garantir(ator, "cadastro.criar", "Só Direção e Gestores mudam a pasta do projeto.");
+	if (nivel === "cliente" || nivel === "projeto")
+		garantir(ator, "cadastro.criar", `Só Direção e Gestores mudam a pasta ${ROTULO_NIVEL[nivel]}.`);
 	else garantir(ator, "criativo.produzir");
 	const r = Link.safeParse(bruto);
 	if (!r.success) throw new ErroDeRegra(r.error.issues[0]?.message ?? "Link inválido.");
@@ -43,7 +44,16 @@ export async function salvarPastaDrive(ator: Ator, nivel: NivelPasta, id: string
 	let x:
 		| { projetoExcluido: Date | null; clienteExcluido: Date | null; statusCliente: string; outro?: Date | null }
 		| undefined;
-	if (nivel === "projeto") [x] = await base.where(eq(projeto.id, id));
+	if (nivel === "cliente")
+		[x] = await db
+			.select({
+				projetoExcluido: cliente.excluidoEm,
+				clienteExcluido: cliente.excluidoEm,
+				statusCliente: cliente.status,
+			})
+			.from(cliente)
+			.where(eq(cliente.id, id));
+	else if (nivel === "projeto") [x] = await base.where(eq(projeto.id, id));
 	else if (nivel === "pauta")
 		[x] = await db
 			.select({
@@ -73,7 +83,7 @@ export async function salvarPastaDrive(ator: Ator, nivel: NivelPasta, id: string
 	if (x.projetoExcluido || x.clienteExcluido || x.outro)
 		throw new ErroDeRegra("Está na lixeira. Restaure antes de mexer.");
 	if (x.statusCliente === "arquivado") throw new ErroDeRegra("Cliente arquivado: projeto só para consulta.");
-	const tabela = { projeto, pauta, criativo }[nivel];
+	const tabela = { cliente, projeto, pauta, criativo }[nivel];
 	await db.update(tabela).set({ driveUrl }).where(eq(tabela.id, id));
 	return { driveUrl };
 }

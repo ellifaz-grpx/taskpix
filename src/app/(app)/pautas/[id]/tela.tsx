@@ -92,7 +92,7 @@ export function TelaPauta({
 	aba: Aba;
 	pauta: Pauta;
 	projeto: { id: string; nome: string; driveUrl: string | null };
-	cliente: { id: string; nome: string; status: StatusCliente };
+	cliente: { id: string; nome: string; status: StatusCliente; driveUrl: string | null };
 	fase: Fase;
 	criativos: LinhaCriativo[];
 	criativosNaLixeira: { id: string; nome: string; tipo: TipoCriativo; excluidoEm: string }[];
@@ -252,7 +252,10 @@ export function TelaPauta({
 							nivel="pauta"
 							id={pauta.id}
 							proprio={pauta.driveUrl}
-							acima={[{ nivel: "projeto", url: projeto.driveUrl }]}
+							acima={[
+								{ nivel: "projeto", url: projeto.driveUrl },
+								{ nivel: "cliente", url: cliente.driveUrl },
+							]}
 							editavel={editavel}
 							className="lg:ml-auto"
 						/>

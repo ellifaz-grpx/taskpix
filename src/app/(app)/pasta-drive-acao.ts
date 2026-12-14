@@ -9,7 +9,7 @@ import { exigirSessaoAcao } from "@/lib/sessao";
 
 export async function salvarPasta(nivel: NivelPasta, id: string, url: string) {
 	return executar(async () => {
-		const n = z.enum(["projeto", "pauta", "criativo"]).parse(nivel);
+		const n = z.enum(["cliente", "projeto", "pauta", "criativo"]).parse(nivel);
 		const r = await salvarPastaDrive(await exigirSessaoAcao(), n, z.uuid().parse(id), url);
 		revalidatePath("/", "layout");
 		return r;

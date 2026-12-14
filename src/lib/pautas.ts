@@ -32,7 +32,13 @@ async function pautaComCliente(pautaId: string) {
 				excluidoEm: projeto.excluidoEm,
 				driveUrl: projeto.driveUrl,
 			},
-			cliente: { id: cliente.id, nome: cliente.nome, status: cliente.status, excluidoEm: cliente.excluidoEm },
+			cliente: {
+				id: cliente.id,
+				nome: cliente.nome,
+				status: cliente.status,
+				excluidoEm: cliente.excluidoEm,
+				driveUrl: cliente.driveUrl,
+			},
 		})
 		.from(pauta)
 		.innerJoin(projeto, eq(projeto.id, pauta.projetoId))

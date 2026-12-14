@@ -83,6 +83,7 @@ export default async function Projeto({ params, searchParams }: PageProps<"/proj
 								nivel="projeto"
 								id={p.id}
 								proprio={p.driveUrl}
+								acima={[{ nivel: "cliente", url: c.driveUrl }]}
 								editavel={podeEditar && !p.excluidoEm && c.status !== "arquivado"}
 								className="-ml-0.5 mt-1"
 							/>

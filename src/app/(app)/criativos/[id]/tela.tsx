@@ -105,7 +105,7 @@ export function TelaCriativo({
 	regra: CriativoParaRegra;
 	pauta: { id: string; titulo: string; driveUrl: string | null };
 	projeto: { id: string; nome: string; driveUrl: string | null };
-	cliente: { id: string; nome: string; status: StatusCliente };
+	cliente: { id: string; nome: string; status: StatusCliente; driveUrl: string | null };
 	versoes: Versao[];
 	pecas: Peca[];
 	material: Peca[];
@@ -257,6 +257,7 @@ export function TelaCriativo({
 								acima={[
 									{ nivel: "pauta", url: pauta.driveUrl },
 									{ nivel: "projeto", url: projeto.driveUrl },
+									{ nivel: "cliente", url: cliente.driveUrl },
 								]}
 								editavel={editavel}
 							/>

@@ -180,6 +180,8 @@ export const cliente = pgTable(
 		/** Só Direção vê. Usado no aviso de liberação. */
 		valorEmAberto: numeric({ precision: 12, scale: 2 }),
 		inadimplenteDesde: date(),
+		/** Link da pasta do cliente no Drive; projetos sem link próprio usam esta. */
+		driveUrl: text(),
 		/** Lixeira (30 dias). Excluir o cliente leva junto os projetos dele, com o mesmo horário. */
 		excluidoEm: quando(),
 		excluidoPor: uuid().references((): AnyPgColumn => membro.id),

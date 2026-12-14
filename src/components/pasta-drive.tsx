@@ -58,12 +58,13 @@ export function PastaNoDrive({
 					</a>
 				</Button>
 			) : (
-				<Button variant="ghost" size="sm" className="h-9 text-texto-3" onClick={() => setEditando(true)}>
+				<Button type="button" variant="ghost" size="sm" className="h-9 text-texto-3" onClick={() => setEditando(true)}>
 					<Plus className="size-4" /> Pasta no Drive
 				</Button>
 			)}
 			{editavel && efetiva && (
 				<Button
+					type="button"
 					variant="ghost"
 					size="icon"
 					className="size-9 text-texto-3"
@@ -126,6 +127,8 @@ function DialogoPasta({
 					id={`${uid}-f`}
 					onSubmit={(e) => {
 						e.preventDefault();
+						// O diálogo fica num portal, mas o evento sobe pela árvore do React: sem isso, enviaria o formulário do cliente.
+						e.stopPropagation();
 						salvar(url);
 					}}
 				>
@@ -157,7 +160,7 @@ function DialogoPasta({
 						<span />
 					)}
 					<div className="flex gap-2">
-						<Button variant="outline" onClick={fechar}>
+						<Button type="button" variant="outline" onClick={fechar}>
 							Cancelar
 						</Button>
 						<Button type="submit" form={`${uid}-f`} disabled={pend || !url.trim()}>

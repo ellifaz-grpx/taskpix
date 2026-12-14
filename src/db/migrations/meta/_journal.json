@@ -71,6 +71,13 @@
       "when": 1797257108053,
       "tag": "0009_pasta_no_drive",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797259336952,
+      "tag": "0010_pasta_do_cliente",
+      "breakpoints": true
     }
   ]
 }

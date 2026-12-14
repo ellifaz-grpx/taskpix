@@ -56,6 +56,18 @@ describe("pasta no Drive", () => {
 		expect((await db.select().from(criativo).where(eq(criativo.id, ids.criativo)))[0]?.driveUrl).toBeNull();
 	});
 
+	it("cliente: só Direção e Gestor; o projeto herda do cliente", async () => {
+		await expect(salvarPastaDrive(colab, "cliente", ids.cliente, PASTA)).rejects.toThrow("pasta do cliente");
+		await salvarPastaDrive(gestor, "cliente", ids.cliente, PASTA);
+		expect((await db.select().from(cliente).where(eq(cliente.id, ids.cliente)))[0]?.driveUrl).toBe(PASTA);
+		expect(
+			pastaEfetiva([
+				{ nivel: "projeto", url: null },
+				{ nivel: "cliente", url: PASTA },
+			])?.de,
+		).toBe("cliente");
+	});
+
 	it("recusa link inválido e cliente arquivado", async () => {
 		await expect(salvarPastaDrive(gestor, "pauta", ids.pauta, "drive.google.com/x")).rejects.toThrow("https://");
 		await expect(salvarPastaDrive(gestor, "pauta", ids.pauta, "http://inseguro.com")).rejects.toThrow("https://");

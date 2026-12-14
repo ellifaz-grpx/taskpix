@@ -74,7 +74,13 @@ async function contexto(ex: Tx | typeof db, criativoId: string, travar = false) 
 				excluidoEm: projeto.excluidoEm,
 				driveUrl: projeto.driveUrl,
 			},
-			cliente: { id: cliente.id, nome: cliente.nome, status: cliente.status, excluidoEm: cliente.excluidoEm },
+			cliente: {
+				id: cliente.id,
+				nome: cliente.nome,
+				status: cliente.status,
+				excluidoEm: cliente.excluidoEm,
+				driveUrl: cliente.driveUrl,
+			},
 		})
 		.from(criativo)
 		.innerJoin(pauta, eq(pauta.id, criativo.pautaId))

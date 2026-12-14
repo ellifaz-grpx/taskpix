@@ -576,6 +576,7 @@ export async function projetoCompleto(ator: AtorRegra, projetoId: string) {
 				status: cliente.status,
 				logoUrl: cliente.logoUrl,
 				excluidoEm: cliente.excluidoEm,
+				driveUrl: cliente.driveUrl,
 			},
 		})
 		.from(projeto)
