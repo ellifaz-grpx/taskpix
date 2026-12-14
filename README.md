@@ -40,7 +40,7 @@ pnpm criar-direcao --nome "Nome Sobrenome" --email pessoa@girapix.com.br
 
 ## Produção (Coolify)
 
-O `Dockerfile` gera a imagem: ao subir (`iniciar.sh`), aplica as migrations pendentes, sobe o worker do pg-boss e inicia o Next na porta 3000. Variáveis de ambiente em `.env.example`. A primeira pessoa da Direção é criada com `node dist/criar-direcao.mjs --nome ... --email ...` no terminal do container.
+O `Dockerfile` gera a imagem: ao subir (`iniciar.sh`), aplica as migrations pendentes, sobe o worker do pg-boss e inicia o Next na porta 3000. Variáveis de ambiente em `.env.example`. A primeira pessoa da Direção é criada com `node dist/criar-direcao.mjs --nome ... --email ...` no terminal do container. Passo a passo em `docs/06-no-ar.md`.
 
 ## Arquivos (Cloudflare R2)
 
