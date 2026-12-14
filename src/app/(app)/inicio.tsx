@@ -78,15 +78,20 @@ export function TelaInicio({ eu, data, saudacao, dia }: { eu: Ator; data: string
 		{
 			nome: "Na minha bandeja",
 			valor: bandeja.length,
-			href: "/pautas?escopo=minha-bandeja",
+			href: "/criativos?vista=lista&escopo=minha-bandeja",
 			cor: bandeja.length ? "text-[#9A3412]" : "",
 		},
-		{ nome: "Na minha pauta", valor: dia.minhaPauta.length, href: "/pautas?escopo=minha-pauta", cor: "" },
-		{ nome: "Vencem em 3 dias", valor: dia.vencem.length, href: "/pautas?escopo=minha-pauta", cor: "" },
+		{
+			nome: "Na minha pauta",
+			valor: dia.minhaPauta.length,
+			href: "/criativos?vista=lista&escopo=minha-pauta",
+			cor: "",
+		},
+		{ nome: "Vencem em 3 dias", valor: dia.vencem.length, href: "/criativos?vista=lista&escopo=minha-pauta", cor: "" },
 		{
 			nome: "Atrasados",
 			valor: dia.atrasados.length,
-			href: "/pautas?escopo=minha-pauta",
+			href: "/criativos?vista=lista&escopo=minha-pauta",
 			cor: dia.atrasados.length ? "text-erro" : "",
 		},
 	];
@@ -209,7 +214,10 @@ export function TelaInicio({ eu, data, saudacao, dia }: { eu: Ator; data: string
 							))
 						)}
 						{bandeja.length > 8 && (
-							<Link href="/pautas?escopo=minha-bandeja" className="font-medium text-[13px] text-destaque">
+							<Link
+								href="/criativos?vista=lista&escopo=minha-bandeja"
+								className="font-medium text-[13px] text-destaque"
+							>
 								Ver os {bandeja.length} da bandeja
 							</Link>
 						)}
@@ -247,7 +255,10 @@ export function TelaInicio({ eu, data, saudacao, dia }: { eu: Ator; data: string
 								);
 							})}
 							{dia.minhaPauta.length > 10 && (
-								<Link href="/pautas?escopo=minha-pauta" className="px-1 pt-1 font-medium text-[13px] text-destaque">
+								<Link
+									href="/criativos?vista=lista&escopo=minha-pauta"
+									className="px-1 pt-1 font-medium text-[13px] text-destaque"
+								>
 									Ver os {dia.minhaPauta.length} da minha pauta
 								</Link>
 							)}

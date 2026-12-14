@@ -16,7 +16,7 @@ import {
 import { historicoDosCriativos, listarCriativos, moverCriativo } from "@/lib/criativos";
 import { ErroDeRegra } from "@/lib/erros";
 import { ConteudoPauta, type DadosConteudoPauta, primeiraMensagem } from "@/lib/esquemas";
-import { type Ator, type Fase, faseDaPauta, primeiroPassoDaFase } from "@/lib/fluxo";
+import { type Ator, type Fase, faseDaPauta, faseDo, primeiroPassoDaFase, type StatusCriativo } from "@/lib/fluxo";
 import { diasEntre, isoDoDia } from "@/lib/formato";
 import { notificar, pessoasDaDirecao } from "@/lib/notificacoes";
 import { garantir, pode } from "@/lib/permissoes";
@@ -347,4 +347,77 @@ export async function pautasParaNovoCriativo() {
 			),
 		)
 		.orderBy(asc(cliente.nome), asc(pauta.prazo), asc(pauta.titulo));
+}
+
+export type PautaDoKanban = Awaited<ReturnType<typeof pautasDoKanban>>[number];
+
+/**
+ * Tela Pautas: as pautas ativas, cada uma na fase do criativo mais atrasado (faseDaPauta),
+ * com quantos criativos estão em cada fase. Pauta concluída, na lixeira ou de cliente arquivado fica de fora.
+ */
+export async function pautasDoKanban() {
+	const [pautas, criativos] = await Promise.all([
+		db
+			.select({
+				id: pauta.id,
+				titulo: pauta.titulo,
+				prazo: pauta.prazo,
+				status: pauta.status,
+				projetoId: projeto.id,
+				projeto: projeto.nome,
+				clienteId: cliente.id,
+				cliente: cliente.nome,
+				statusCliente: cliente.status,
+			})
+			.from(pauta)
+			.innerJoin(projeto, eq(projeto.id, pauta.projetoId))
+			.innerJoin(cliente, eq(cliente.id, projeto.clienteId))
+			.where(
+				and(
+					isNull(pauta.excluidoEm),
+					isNull(projeto.excluidoEm),
+					isNull(cliente.excluidoEm),
+					ne(cliente.status, "arquivado"),
+					ne(pauta.status, "concluida"),
+				),
+			)
+			.orderBy(sql`${pauta.prazo} asc nulls last`, asc(pauta.criadoEm)),
+		db
+			.select({
+				pautaId: criativo.pautaId,
+				status: criativo.status,
+				prazo: criativo.prazo,
+				responsavel: membro.apelido,
+				responsavelNome: membro.nome,
+			})
+			.from(criativo)
+			.innerJoin(pauta, eq(pauta.id, criativo.pautaId))
+			.leftJoin(membro, eq(membro.id, criativo.responsavelId))
+			.where(and(isNull(criativo.excluidoEm), isNull(pauta.excluidoEm), ne(pauta.status, "concluida"))),
+	]);
+	const hoje = isoDoDia(new Date());
+	return pautas.map((p) => {
+		const cs = criativos.filter((c) => c.pautaId === p.id);
+		const porFase: Record<Fase, number> = { planejamento: 0, captacao: 0, criacao: 0, entrega: 0 };
+		let publicados = 0;
+		for (const c of cs) {
+			if (c.status === "concluido") publicados++;
+			else porFase[faseDo(c.status as StatusCriativo)]++;
+		}
+		return {
+			...p,
+			fase: faseDaPauta(cs.map((c) => c.status as StatusCriativo)),
+			criativos: cs.length,
+			publicados,
+			porFase,
+			atrasados: cs.filter((c) => c.status !== "concluido" && !!c.prazo && c.prazo < hoje).length,
+			pessoas: [
+				...new Set(
+					cs.flatMap((c) =>
+						c.status !== "concluido" && c.responsavelNome ? [c.responsavel || c.responsavelNome.split(" ")[0]] : [],
+					),
+				),
+			] as string[],
+		};
+	});
 }

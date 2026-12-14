@@ -222,7 +222,7 @@ function CartaoPessoa({ p }: { p: CargaPessoa }) {
 					{selo.rotulo}
 				</span>
 				<Link
-					href={`/pautas?responsavel=${p.id}`}
+					href={`/criativos?vista=lista&responsavel=${p.id}`}
 					className="hidden flex-none font-medium text-destaque text-sm sm:block"
 				>
 					Ver pauta

@@ -5,6 +5,7 @@ import {
 	ChartLine,
 	Folder,
 	House,
+	Kanban,
 	LayoutTemplate,
 	List,
 	type LucideIcon,
@@ -17,7 +18,8 @@ export type ItemMenu = { id: string; nome: string; href: string; icone: LucideIc
 /** Menu lateral (design/Navegacao.dc.html). */
 export const MENU_PRINCIPAL: ItemMenu[] = [
 	{ id: "inicio", nome: "Início", href: "/", icone: House },
-	{ id: "pautas", nome: "Pautas e criativos", href: "/pautas", icone: List },
+	{ id: "pautas", nome: "Pautas", href: "/pautas", icone: Kanban },
+	{ id: "criativos", nome: "Criativos", href: "/criativos", icone: List },
 	{ id: "calendario", nome: "Calendário", href: "/calendario", icone: CalendarDays },
 	{ id: "clientes", nome: "Clientes", href: "/clientes", icone: Building2 },
 	{ id: "projetos", nome: "Projetos", href: "/projetos", icone: Folder },
@@ -33,16 +35,17 @@ export const MENU_CONFIGURAR: ItemMenu[] = [
 /** Abas do celular (design/MTabs.dc.html). "Mais" leva ao resto do menu. */
 export const ABAS_CELULAR: ItemMenu[] = [
 	{ id: "inicio", nome: "Início", href: "/", icone: House },
-	{ id: "pautas", nome: "Pautas", href: "/pautas", icone: List },
+	{ id: "criativos", nome: "Criativos", href: "/criativos", icone: List },
+	{ id: "pautas", nome: "Pautas", href: "/pautas", icone: Kanban },
 	{ id: "calendario", nome: "Agenda", href: "/calendario", icone: CalendarDays },
-	{ id: "projetos", nome: "Projetos", href: "/projetos", icone: Folder },
 ];
 
 /** Itens que aparecem na tela "Mais" do celular (design/M-Mais.dc.html). */
 export const ITENS_MAIS: ItemMenu[] = [
-	MENU_PRINCIPAL[3],
-	{ ...MENU_PRINCIPAL[5], nome: "Equipe e capacidade" },
-	MENU_PRINCIPAL[6],
+	MENU_PRINCIPAL[4],
+	MENU_PRINCIPAL[5],
+	{ ...MENU_PRINCIPAL[6], nome: "Equipe e capacidade" },
+	MENU_PRINCIPAL[7],
 	{ id: "campo", nome: "Captação em campo", href: "/campo", icone: Camera },
 	...MENU_CONFIGURAR,
 ];

@@ -21,7 +21,7 @@ export function BarraSuperior({
 			<span className="flex-1" />
 			{podeCriar && (
 				<Link
-					href="/pautas?novo=1"
+					href="/criativos?novo=1"
 					className="flex h-[38px] items-center rounded-[10px] bg-destaque px-3.5 font-semibold text-sm text-white hover:bg-destaque-escuro"
 				>
 					+ Novo criativo
