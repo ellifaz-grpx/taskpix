@@ -33,6 +33,8 @@ import { DIAS_AVISO_CONTRATO, DICA_STATUS_CLIENTE, ROTULO_STATUS_CLIENTE } from 
 import { cn } from "@/lib/utils";
 import * as acoes from "./acoes";
 
+const NOVO_NICHO = "__novo__";
+
 type Contato = { id?: string; nome: string; cargo: string; email: string; telefone: string; principal: boolean };
 type Endereco = {
 	cep?: string;
@@ -155,6 +157,7 @@ export function FormularioCliente({
 	const uid = useId();
 	const [salvando, iniciar] = useTransition();
 	const [buscando, setBuscando] = useState(false);
+	const [nichoNovo, setNichoNovo] = useState(false);
 	const [c, setC] = useState(() => ({
 		nome: inicial?.nome ?? "",
 		documento: formatarDocumento(inicial?.documento),
@@ -432,12 +435,48 @@ export function FormularioCliente({
 								</Select>
 							</Campo>
 							<Campo rotulo="Nicho da empresa" htmlFor={`${uid}nicho`}>
-								<Select id={`${uid}nicho`} value={c.nicho} onChange={(e) => muda("nicho", e.target.value)}>
-									<option value="">Selecione</option>
-									{[...new Set([...nichos, ...(c.nicho ? [c.nicho] : [])])].map((n) => (
-										<option key={n}>{n}</option>
-									))}
-								</Select>
+								{nichoNovo ? (
+									<div className="flex gap-2">
+										<Input
+											id={`${uid}nicho`}
+											value={c.nicho}
+											maxLength={60}
+											autoFocus
+											placeholder="Nome do nicho"
+											onChange={(e) => muda("nicho", e.target.value)}
+										/>
+										<Button
+											type="button"
+											variant="ghost"
+											onClick={() => {
+												setNichoNovo(false);
+												muda("nicho", "");
+											}}
+										>
+											Cancelar
+										</Button>
+									</div>
+								) : (
+									<Select
+										id={`${uid}nicho`}
+										value={c.nicho}
+										onChange={(e) => {
+											if (e.target.value === NOVO_NICHO) {
+												setNichoNovo(true);
+												muda("nicho", "");
+											} else muda("nicho", e.target.value);
+										}}
+									>
+										<option value="">Selecione</option>
+										{[...new Set([...nichos, ...(c.nicho ? [c.nicho] : [])])].map((n) => (
+											<option key={n}>{n}</option>
+										))}
+										<option value={NOVO_NICHO}>+ Novo nicho…</option>
+									</Select>
+								)}
+								{nichoNovo && (
+									<p className="mt-1 text-suave text-xs">Ao salvar, o nicho entra na lista (Configurações → Listas).</p>
+								)}
 							</Campo>
 							<Campo rotulo="Tamanho da empresa" htmlFor={`${uid}tam`}>
 								<Select id={`${uid}tam`} value={c.tamanho} onChange={(e) => muda("tamanho", e.target.value)}>

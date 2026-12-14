@@ -97,6 +97,23 @@ export async function salvarCliente(ator: AtorRegra, clienteId: string | null, d
 
 	const id = await db
 		.transaction(async (tx) => {
+			// Nicho digitado na hora ("+ Novo nicho…") entra na lista de Configurações.
+			if (campos.nicho) {
+				const nichoes = await tx
+					.select({ valor: lista.valor, ordem: lista.ordem })
+					.from(lista)
+					.where(eq(lista.tipo, "nicho"));
+				const igual = nichoes.find(
+					(n) => n.valor.toLocaleLowerCase("pt-BR") === campos.nicho?.toLocaleLowerCase("pt-BR"),
+				);
+				if (igual) campos.nicho = igual.valor;
+				else
+					await tx.insert(lista).values({
+						tipo: "nicho",
+						valor: campos.nicho,
+						ordem: Math.max(-1, ...nichoes.map((n) => n.ordem)) + 1,
+					});
+			}
 			let id = clienteId;
 			if (id) {
 				const [existe] = await tx.select({ id: cliente.id }).from(cliente).where(eq(cliente.id, id));

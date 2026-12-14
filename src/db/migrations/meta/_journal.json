@@ -85,6 +85,13 @@
       "when": 1797260002090,
       "tag": "0011_captacao_em_campo",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797273821032,
+      "tag": "0012_listas_padrao",
+      "breakpoints": true
     }
   ]
 }

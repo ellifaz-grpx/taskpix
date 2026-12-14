@@ -69,7 +69,27 @@ const LISTAS = {
 		"Falta de timing",
 		"Informação errada no briefing",
 	],
-	nicho: ["Educação", "Varejo", "Indústria", "Saúde", "Alimentação", "Serviços"],
+	nicho: [
+		"Educação",
+		"Varejo",
+		"Indústria",
+		"Saúde",
+		"Alimentação",
+		"Serviços",
+		"Beleza e estética",
+		"Imobiliário",
+		"Tecnologia",
+		"Turismo e hotelaria",
+		"Moda",
+		"Construção",
+		"Agronegócio",
+		"Esporte e academia",
+		"Jurídico",
+		"Financeiro",
+		"Automotivo",
+		"Pet",
+		"Terceiro setor",
+	],
 } as const;
 await db
 	.insert(s.lista)
