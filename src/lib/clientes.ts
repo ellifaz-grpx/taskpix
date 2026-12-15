@@ -153,7 +153,7 @@ export async function salvarCliente(ator: AtorRegra, clienteId: string | null, d
 			if (sairam.length)
 				await tx
 					.update(clienteContato)
-					.set({ excluidoEm: new Date() })
+					.set({ excluidoEm: new Date(), excluidoPor: ator.membroId })
 					.where(and(eq(clienteContato.clienteId, id), inArray(clienteContato.id, sairam)));
 			const principalPadrao = contatos.length > 0 && !contatos.some((c) => c.principal);
 			for (const [i, c] of contatos.entries()) {
@@ -214,7 +214,7 @@ export async function excluirContrato(ator: AtorRegra, contratoId: string, exclu
 	garantir(ator, "contrato.ver_editar", "Só a Direção vê e edita contratos.");
 	const [c] = await db
 		.update(contrato)
-		.set({ excluidoEm: excluir ? new Date() : null })
+		.set({ excluidoEm: excluir ? new Date() : null, excluidoPor: excluir ? ator.membroId : null })
 		.where(eq(contrato.id, contratoId))
 		.returning({ id: contrato.id, clienteId: contrato.clienteId });
 	if (!c) throw new ErroDeRegra("Contrato não encontrado.");

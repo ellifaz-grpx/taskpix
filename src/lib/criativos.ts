@@ -507,14 +507,14 @@ export async function excluirComentario(ator: Ator, comentarioId: string) {
 	const c = await comentarioDoAtor(ator, comentarioId, "autor_ou_gestor");
 	await db
 		.update(comentario)
-		.set({ excluidoEm: new Date() })
+		.set({ excluidoEm: new Date(), excluidoPor: ator.membroId })
 		.where(and(eq(comentario.id, comentarioId), isNull(comentario.excluidoEm)));
 	return { criativoId: c.criativoId, pautaId: c.pautaId };
 }
 
 export async function restaurarComentario(ator: Ator, comentarioId: string) {
 	const c = await comentarioDoAtor(ator, comentarioId, "autor_ou_gestor");
-	await db.update(comentario).set({ excluidoEm: null }).where(eq(comentario.id, comentarioId));
+	await db.update(comentario).set({ excluidoEm: null, excluidoPor: null }).where(eq(comentario.id, comentarioId));
 	return { criativoId: c.criativoId, pautaId: c.pautaId };
 }
 
@@ -562,14 +562,14 @@ export async function excluirHoras(ator: Ator, registroId: string) {
 	const h = await horasDoAtor(ator, registroId);
 	await db
 		.update(registroHoras)
-		.set({ excluidoEm: new Date() })
+		.set({ excluidoEm: new Date(), excluidoPor: ator.membroId })
 		.where(and(eq(registroHoras.id, registroId), isNull(registroHoras.excluidoEm)));
 	return { criativoId: h.criativoId };
 }
 
 export async function restaurarHoras(ator: Ator, registroId: string) {
 	const h = await horasDoAtor(ator, registroId);
-	await db.update(registroHoras).set({ excluidoEm: null }).where(eq(registroHoras.id, registroId));
+	await db.update(registroHoras).set({ excluidoEm: null, excluidoPor: null }).where(eq(registroHoras.id, registroId));
 	return { criativoId: h.criativoId };
 }
 

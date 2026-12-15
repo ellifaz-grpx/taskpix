@@ -99,6 +99,13 @@
       "when": 1797274380376,
       "tag": "0013_pastas_no_drive",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797345049867,
+      "tag": "0014_lixeira_quem_excluiu",
+      "breakpoints": true
     }
   ]
 }

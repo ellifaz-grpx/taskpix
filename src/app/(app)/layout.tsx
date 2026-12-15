@@ -16,7 +16,7 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
 	return (
 		<ProvedorDeEnvios>
 			<div className="flex min-h-dvh">
-				<MenuLateral nome={nome} subtitulo={subtitulo} />
+				<MenuLateral nome={nome} subtitulo={subtitulo} lixeira={pode(eu.perfil, "lixeira.apagar_antes")} />
 				<div className="flex min-w-0 flex-1 flex-col">
 					<BarraSuperior
 						nome={nome}

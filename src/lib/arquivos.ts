@@ -281,14 +281,14 @@ export async function editarArquivo(ator: AtorRegra, arquivoId: string, dados: {
 /** Tira da lista. O arquivo some do storage pelo job da lixeira (Etapa 5). */
 export async function excluirArquivo(ator: AtorRegra, arquivoId: string) {
 	const a = await arquivoParaMexer(ator, arquivoId);
-	await db.update(arquivo).set({ excluidoEm: new Date() }).where(eq(arquivo.id, arquivoId));
+	await db.update(arquivo).set({ excluidoEm: new Date(), excluidoPor: ator.membroId }).where(eq(arquivo.id, arquivoId));
 	return onde(a);
 }
 
 /** "Desfazer" depois de excluir. */
 export async function restaurarArquivo(ator: AtorRegra, arquivoId: string) {
 	const a = await arquivoParaMexer(ator, arquivoId, true);
-	await db.update(arquivo).set({ excluidoEm: null }).where(eq(arquivo.id, arquivoId));
+	await db.update(arquivo).set({ excluidoEm: null, excluidoPor: null }).where(eq(arquivo.id, arquivoId));
 	return onde(a);
 }
 

@@ -2,9 +2,9 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { sair } from "@/app/(app)/acoes";
 import { Avatar } from "@/components/layout/menu-lateral";
-import { ITENS_MAIS } from "@/components/layout/navegacao";
+import { ITEM_LIXEIRA, ITENS_MAIS } from "@/components/layout/navegacao";
 import { ROTULO_AREA } from "@/lib/formato";
-import { ROTULO_PERFIL } from "@/lib/permissoes";
+import { pode, ROTULO_PERFIL } from "@/lib/permissoes";
 import { exigirSessao } from "@/lib/sessao";
 
 export const metadata = { title: "Mais" };
@@ -25,7 +25,7 @@ export default async function Mais() {
 				</span>
 			</div>
 			<div className="flex flex-col divide-y divide-borda overflow-hidden rounded-2xl border border-borda bg-cartao">
-				{ITENS_MAIS.map((item) => (
+				{(pode(eu.perfil, "lixeira.apagar_antes") ? [...ITENS_MAIS, ITEM_LIXEIRA] : ITENS_MAIS).map((item) => (
 					<Link key={item.id} href={item.href} className="flex items-center gap-3 px-4 py-3.5 hover:bg-secondary">
 						<span className="flex-1 font-medium text-[15px]">{item.nome}</span>
 						<ChevronRight className="size-[18px] text-[#A8A29E]" aria-hidden />

@@ -5,9 +5,17 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { sair } from "@/app/(app)/acoes";
 import { cn } from "@/lib/utils";
-import { estaAtivo, type ItemMenu, iniciais, MENU_CONFIGURAR, MENU_PRINCIPAL } from "./navegacao";
+import { estaAtivo, ITEM_LIXEIRA, type ItemMenu, iniciais, MENU_CONFIGURAR, MENU_PRINCIPAL } from "./navegacao";
 
-export function MenuLateral({ nome, subtitulo }: { nome: string; subtitulo: string }) {
+export function MenuLateral({
+	nome,
+	subtitulo,
+	lixeira = false,
+}: {
+	nome: string;
+	subtitulo: string;
+	lixeira?: boolean;
+}) {
 	const pathname = usePathname();
 	return (
 		<nav
@@ -24,7 +32,7 @@ export function MenuLateral({ nome, subtitulo }: { nome: string; subtitulo: stri
 			<span className="px-2.5 pt-[18px] pb-1.5 font-semibold text-[11px] text-suave uppercase tracking-[0.06em]">
 				Configurar
 			</span>
-			{MENU_CONFIGURAR.map((item) => (
+			{(lixeira ? [...MENU_CONFIGURAR, ITEM_LIXEIRA] : MENU_CONFIGURAR).map((item) => (
 				<ItemLink key={item.id} item={item} ativo={estaAtivo(item.href, pathname)} />
 			))}
 			<span className="min-h-6 flex-1" />

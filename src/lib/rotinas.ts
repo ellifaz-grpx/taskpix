@@ -1,22 +1,8 @@
 import "server-only";
-import { and, eq, inArray, isNotNull, isNull, lt, ne, or, sql } from "drizzle-orm";
+import { and, eq, isNull, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/auth-schema";
-import {
-	arquivo,
-	auditoria,
-	cliente,
-	clienteContato,
-	clienteStatusHistorico,
-	contrato,
-	criativo,
-	membro,
-	pauta,
-	preferenciaNotificacao,
-	projeto,
-	versao,
-} from "@/db/schema";
-import { apagarDoArmazenamento } from "@/lib/armazenamento";
+import { auditoria, cliente, contrato, criativo, membro, pauta, preferenciaNotificacao, projeto } from "@/db/schema";
 import { regra } from "@/lib/configuracoes";
 import { emailResumoDoDia } from "@/lib/email/modelos";
 import { enfileirarEmail } from "@/lib/fila";
@@ -187,98 +173,5 @@ export async function enviarResumosDoDia(agora = new Date()) {
 }
 
 // ── lixeira.purgar (4h) ────────────────────────────────────────────────
-
-/**
- * Apaga de vez cliente, projeto, pauta e criativo que estão na lixeira há mais de 30 dias,
- * com os arquivos do storage. Fica um registro na auditoria.
- */
-export async function purgarLixeira(agora = new Date()) {
-	const limite = new Date(agora.getTime() - (await regra("lixeira.dias")) * DIA);
-	const velho = <T extends { excluidoEm: unknown }>(t: T) =>
-		and(isNotNull(t.excluidoEm as never), lt(t.excluidoEm as never, limite));
-	const chaves: string[] = [];
-	const apagados = { clientes: 0, projetos: 0, pautas: 0, criativos: 0 };
-
-	await db.transaction(async (tx) => {
-		const cs = await tx.select({ id: cliente.id }).from(cliente).where(velho(cliente));
-		const clienteIds = cs.map((c) => c.id);
-		const ps = await tx
-			.select({ id: projeto.id })
-			.from(projeto)
-			.where(or(velho(projeto), clienteIds.length ? inArray(projeto.clienteId, clienteIds) : undefined));
-		const projetoIds = ps.map((p) => p.id);
-		const pas = await tx
-			.select({ id: pauta.id })
-			.from(pauta)
-			.where(or(velho(pauta), projetoIds.length ? inArray(pauta.projetoId, projetoIds) : undefined));
-		const pautaIds = pas.map((p) => p.id);
-		const crs = await tx
-			.select({ id: criativo.id })
-			.from(criativo)
-			.where(or(velho(criativo), pautaIds.length ? inArray(criativo.pautaId, pautaIds) : undefined));
-		const criativoIds = crs.map((c) => c.id);
-		const versaoIds = criativoIds.length
-			? (await tx.select({ id: versao.id }).from(versao).where(inArray(versao.criativoId, criativoIds))).map(
-					(v) => v.id,
-				)
-			: [];
-		const contratoIds = clienteIds.length
-			? (await tx.select({ id: contrato.id }).from(contrato).where(inArray(contrato.clienteId, clienteIds))).map(
-					(c) => c.id,
-				)
-			: [];
-		const dono = [
-			clienteIds.length ? inArray(arquivo.clienteId, clienteIds) : undefined,
-			contratoIds.length ? inArray(arquivo.contratoId, contratoIds) : undefined,
-			projetoIds.length ? inArray(arquivo.projetoId, projetoIds) : undefined,
-			pautaIds.length ? inArray(arquivo.pautaId, pautaIds) : undefined,
-			criativoIds.length ? inArray(arquivo.criativoId, criativoIds) : undefined,
-			versaoIds.length ? inArray(arquivo.versaoId, versaoIds) : undefined,
-		].filter(Boolean);
-		if (dono.length) {
-			const arqs = await tx
-				.select({ chave: arquivo.storageKey })
-				.from(arquivo)
-				.where(and(or(...dono), isNotNull(arquivo.storageKey)));
-			chaves.push(...arqs.map((a) => a.chave as string));
-		}
-
-		// Do mais fundo para cima (criativo, pauta e projeto levam o resto por cascade).
-		if (criativoIds.length) await tx.delete(criativo).where(inArray(criativo.id, criativoIds));
-		if (pautaIds.length) await tx.delete(pauta).where(inArray(pauta.id, pautaIds));
-		if (projetoIds.length) await tx.delete(projeto).where(inArray(projeto.id, projetoIds));
-		if (clienteIds.length) {
-			await tx.delete(arquivo).where(inArray(arquivo.clienteId, clienteIds));
-			await tx.delete(contrato).where(inArray(contrato.clienteId, clienteIds));
-			await tx.delete(clienteContato).where(inArray(clienteContato.clienteId, clienteIds));
-			await tx.delete(clienteStatusHistorico).where(inArray(clienteStatusHistorico.clienteId, clienteIds));
-			await tx.delete(cliente).where(inArray(cliente.id, clienteIds));
-		}
-		const registros = [
-			...clienteIds.map((id) => ({ entidade: "cliente", entidadeId: id })),
-			...projetoIds.map((id) => ({ entidade: "projeto", entidadeId: id })),
-			...pautaIds.map((id) => ({ entidade: "pauta", entidadeId: id })),
-			...criativoIds.map((id) => ({ entidade: "criativo", entidadeId: id })),
-		];
-		if (registros.length)
-			await tx.insert(auditoria).values(registros.map((r) => ({ ...r, acao: "apagado_de_vez", dados: { job: true } })));
-		Object.assign(apagados, {
-			clientes: clienteIds.length,
-			projetos: projetoIds.length,
-			pautas: pautaIds.length,
-			criativos: criativoIds.length,
-		});
-	});
-
-	// Storage por último: se falhar, o registro já saiu e o arquivo fica órfão (melhor que o contrário).
-	let arquivos = 0;
-	for (const k of chaves) {
-		try {
-			await apagarDoArmazenamento(k);
-			arquivos++;
-		} catch (e) {
-			console.error("lixeira.purgar: não apagou do storage", k, e);
-		}
-	}
-	return { ...apagados, arquivos };
-}
+/** Apaga de vez o que está na lixeira há mais de 30 dias (ver src/lib/lixeira.ts). */
+export { purgarLixeira } from "@/lib/lixeira";

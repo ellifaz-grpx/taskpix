@@ -208,6 +208,7 @@ export const clienteContato = pgTable(
 		telefone: text(),
 		principal: boolean().notNull().default(false),
 		excluidoEm: quando(),
+		excluidoPor: uuid().references(() => membro.id),
 	},
 	(t) => [index().on(t.clienteId)],
 );
@@ -238,6 +239,7 @@ export const contrato = pgTable(
 		valorMensal: numeric({ precision: 12, scale: 2 }),
 		observacao: text(),
 		excluidoEm: quando(),
+		excluidoPor: uuid().references(() => membro.id),
 		criadoEm: criadoEm(),
 	},
 	(t) => [index().on(t.clienteId), index().on(t.fim)],
@@ -298,6 +300,7 @@ export const projetoAcesso = pgTable(
 		nota: text(),
 		criadoPor: uuid().references(() => membro.id),
 		excluidoEm: quando(),
+		excluidoPor: uuid().references(() => membro.id),
 		criadoEm: criadoEm(),
 	},
 	(t) => [index().on(t.projetoId)],
@@ -463,6 +466,7 @@ export const arquivo = pgTable(
 		ordem: integer().notNull().default(0), // telas do carrossel, grade de conteúdo
 		enviadoPor: uuid().references(() => membro.id),
 		excluidoEm: quando(),
+		excluidoPor: uuid().references(() => membro.id),
 		criadoEm: criadoEm(),
 	},
 	(t) => [
@@ -499,6 +503,7 @@ export const comentario = pgTable(
 		resolvido: boolean().notNull().default(false),
 		editadoEm: quando(),
 		excluidoEm: quando(),
+		excluidoPor: uuid().references(() => membro.id),
 		criadoEm: criadoEm(),
 	},
 	(t) => [
@@ -523,6 +528,7 @@ export const registroHoras = pgTable(
 		minutos: integer().notNull(),
 		dia: date().notNull(),
 		excluidoEm: quando(),
+		excluidoPor: uuid().references(() => membro.id),
 		criadoEm: criadoEm(),
 	},
 	(t) => [index().on(t.criativoId), index().on(t.membroId, t.dia)],

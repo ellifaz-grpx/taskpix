@@ -458,7 +458,10 @@ export async function excluirAcesso(ator: AtorRegra, acessoId: string) {
 		.where(eq(projetoAcesso.id, acessoId));
 	if (!a) throw new ErroDeRegra("Acesso não encontrado.");
 	await garantirVerAcessos(ator, a.projetoId);
-	await db.update(projetoAcesso).set({ excluidoEm: new Date() }).where(eq(projetoAcesso.id, acessoId));
+	await db
+		.update(projetoAcesso)
+		.set({ excluidoEm: new Date(), excluidoPor: ator.membroId })
+		.where(eq(projetoAcesso.id, acessoId));
 }
 
 export async function historicoDeRevelacoes(ator: AtorRegra, projetoId: string) {

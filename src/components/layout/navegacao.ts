@@ -10,6 +10,7 @@ import {
 	List,
 	type LucideIcon,
 	Settings,
+	Trash2,
 	Users,
 } from "lucide-react";
 
@@ -31,6 +32,9 @@ export const MENU_CONFIGURAR: ItemMenu[] = [
 	{ id: "modelos", nome: "Modelos de pauta", href: "/modelos", icone: LayoutTemplate },
 	{ id: "config", nome: "Configurações", href: "/configuracoes", icone: Settings },
 ];
+
+/** Só para a Direção (menu lateral e "Mais"). */
+export const ITEM_LIXEIRA: ItemMenu = { id: "lixeira", nome: "Lixeira", href: "/lixeira", icone: Trash2 };
 
 /** Abas do celular (design/MTabs.dc.html). "Mais" leva ao resto do menu. */
 export const ABAS_CELULAR: ItemMenu[] = [
