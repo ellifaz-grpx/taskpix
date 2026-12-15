@@ -44,7 +44,11 @@ export function NovoCriativoModal({
 	});
 	const muda = <K extends keyof typeof d>(k: K, v: (typeof d)[K]) => setD((x) => ({ ...x, [k]: v }));
 
-	function salvar(e: React.FormEvent) {
+	/**
+	 * Na tela da pauta, criar não abre o criativo: a lista já mostra o novo e dá para seguir adicionando.
+	 * "Criar e adicionar outro" mantém a janela aberta com os mesmos campos, só limpando o tema.
+	 */
+	function salvar(e: React.FormEvent, outro = false) {
 		e.preventDefault();
 		setErro(null);
 		if (!d.pautaId) return setErro("Escolha a pauta.");
@@ -52,9 +56,18 @@ export function NovoCriativoModal({
 			const { pautaId, ...dados } = d;
 			const r = await acoes.criarCriativo(pautaId, { ...dados, responsavelId: dados.responsavelId || null });
 			if (!r.ok) return setErro(r.erro);
-			toast(`${r.dados.nome} criado`);
-			fechar();
-			router.push(`/criativos/${r.dados.id}`);
+			const abrir = `/criativos/${r.dados.id}`;
+			if (!pautaFixa) {
+				toast(`${r.dados.nome} criado`);
+				fechar();
+				return router.push(abrir);
+			}
+			toast(`${r.dados.nome} criado`, { action: { label: "Abrir", onClick: () => router.push(abrir) } });
+			router.refresh();
+			if (outro) {
+				muda("tema", "");
+				document.getElementById(`${uid}-t`)?.focus();
+			} else fechar();
 		});
 	}
 
@@ -144,6 +157,16 @@ export function NovoCriativoModal({
 						<Button type="button" variant="outline" onClick={fechar}>
 							Cancelar
 						</Button>
+						{pautaFixa && (
+							<Button
+								type="button"
+								variant="outline"
+								disabled={salvando}
+								onClick={(e) => e.currentTarget.form?.reportValidity() && salvar(e, true)}
+							>
+								Criar e adicionar outro
+							</Button>
+						)}
 						<Button type="submit" disabled={salvando}>
 							{salvando ? "Criando…" : "Criar criativo"}
 						</Button>
