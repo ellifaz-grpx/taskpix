@@ -250,7 +250,11 @@ export function TelaInicio({ eu, data, saudacao, dia }: { eu: Ator; data: string
 										>
 											{c.prazo ? curta(c.prazo) : "—"}
 										</span>
-										<EtiquetaPasso status={c.status} etapa={c.etapa} className="col-span-2 justify-self-start lg:col-span-1" />
+										<EtiquetaPasso
+											status={c.status}
+											etapa={c.etapa}
+											className="col-span-2 justify-self-start lg:col-span-1"
+										/>
 									</Link>
 								);
 							})}

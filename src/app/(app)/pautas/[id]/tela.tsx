@@ -343,7 +343,7 @@ export function TelaPauta({
 													: "grid-cols-[minmax(0,1fr)_80px_110px_64px_150px]",
 											)}
 										>
-											<span>Criativo</span>
+											<span>{pauta.interna ? "Tarefa" : "Criativo"}</span>
 											<span>Tipo</span>
 											<span>Responsável</span>
 											<span>Prazo</span>
@@ -784,7 +784,10 @@ function ChecklistDaPauta({ pauta, editavel }: { pauta: Pauta; editavel: boolean
 	return (
 		<section className="flex flex-col gap-3" aria-label="Checklist da pauta">
 			<h2 className="flex items-center justify-between font-semibold text-suave text-xs uppercase tracking-[0.06em]">
-				<span>Checklist da pauta{itens.length > 0 && ` · ${feitos}/${itens.length}`}</span>
+				<span>
+					{pauta.interna ? "Checklist" : "Checklist da pauta"}
+					{itens.length > 0 && ` · ${feitos}/${itens.length}`}
+				</span>
 			</h2>
 			<div className="flex flex-col gap-1 rounded-xl bg-[#FAFAF9] px-4 py-3 lg:px-5">
 				{itens.length === 0 && <p className="py-1 text-[14px] text-suave">Nenhum item ainda.</p>}
@@ -853,8 +856,13 @@ function RoteiroLegenda({ pauta, editavel }: { pauta: Pauta; editavel: boolean }
 	return (
 		<section className="flex flex-col gap-3">
 			<div className="flex items-center justify-between gap-3">
-				<h2 className="font-semibold text-suave text-xs uppercase tracking-[0.06em]">Roteiro / Legenda</h2>
-				<div role="tablist" className="flex gap-0.5 rounded-[10px] bg-secondary p-[3px]">
+				<h2 className="font-semibold text-suave text-xs uppercase tracking-[0.06em]">
+					{pauta.interna ? "Texto" : "Roteiro / Legenda"}
+				</h2>
+				<div
+					role="tablist"
+					className={cn("flex gap-0.5 rounded-[10px] bg-secondary p-[3px]", pauta.interna && "hidden")}
+				>
 					{(["roteiro", "legenda"] as const).map((a) => (
 						<button
 							key={a}
@@ -886,16 +894,18 @@ function RoteiroLegenda({ pauta, editavel }: { pauta: Pauta; editavel: boolean }
 					</button>
 				</div>
 				<Textarea
-					aria-label={aba === "roteiro" ? "Roteiro" : "Legenda"}
+					aria-label={pauta.interna ? "Texto" : aba === "roteiro" ? "Roteiro" : "Legenda"}
 					value={valor}
 					readOnly={!editavel}
 					maxLength={aba === "legenda" ? 2200 : 8000}
 					onChange={(e) => (aba === "roteiro" ? setRoteiro(e.target.value) : setLegenda(e.target.value))}
 					onBlur={() => valor !== original && auto.salvar(aba === "roteiro" ? { roteiro } : { legenda })}
 					placeholder={
-						aba === "roteiro"
-							? "Cena 1 · 0–3s · Gancho de abertura\nCena 2 · 3–10s · Mensagem principal\nCena 3 · 10–15s · Chamada para ação"
-							: "Texto da legenda. A primeira linha é o que aparece antes do “mais”.\n#hashtags"
+						pauta.interna
+							? "Texto livre: anotações, conteúdo de páginas, ideias…"
+							: aba === "roteiro"
+								? "Cena 1 · 0–3s · Gancho de abertura\nCena 2 · 3–10s · Mensagem principal\nCena 3 · 10–15s · Chamada para ação"
+								: "Texto da legenda. A primeira linha é o que aparece antes do “mais”.\n#hashtags"
 					}
 					className="field-sizing-content min-h-36 rounded-none border-0 px-4 text-sm leading-[1.7] focus-visible:ring-0"
 				/>

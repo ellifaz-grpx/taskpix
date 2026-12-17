@@ -680,7 +680,9 @@ export type LinhaCriativo = {
 };
 
 /** Tarefa: nome da etapa atual, lido no banco (etapas[etapa].nome; passou da última = "Concluída"). */
-const nomeDaEtapa = sql<string | null>`case when ${criativo.tipo} = 'tarefa' then coalesce(${criativo.etapas} -> ${criativo.etapa} ->> 'nome', 'Concluída') end`;
+const nomeDaEtapa = sql<
+	string | null
+>`case when ${criativo.tipo} = 'tarefa' then coalesce(${criativo.etapas} -> ${criativo.etapa} ->> 'nome', 'Concluída') end`;
 
 /** Criativos em andamento (fora da lixeira e de clientes arquivados). Os escopos são filtrados na tela. */
 export async function listarCriativos(
