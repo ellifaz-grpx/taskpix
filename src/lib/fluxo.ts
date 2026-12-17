@@ -10,8 +10,12 @@ export type Fase = (typeof FASES)[number];
 export const AREAS = ["planejamento", "captacao", "criacao", "atendimento", "trafego"] as const;
 export type Area = (typeof AREAS)[number];
 
+/** Formatos de criativo (o que aparece no "Novo criativo"). */
 export const TIPOS_CRIATIVO = ["reels", "post", "carrossel", "stories", "anuncio"] as const;
-export type TipoCriativo = (typeof TIPOS_CRIATIVO)[number];
+export type FormatoCriativo = (typeof TIPOS_CRIATIVO)[number];
+/** "tarefa": trabalho que não é peça de rede (marca, site…). Tem a mesma tela do criativo; muda o fluxo. */
+export type TipoCriativo = FormatoCriativo | "tarefa";
+export const ehTarefa = (tipo: TipoCriativo) => tipo === "tarefa";
 
 type DefPasso = {
 	fase: Fase;
@@ -172,7 +176,7 @@ export function movimentoDoPortal(decisao: "aprovado" | "ajuste"): { para: Statu
 }
 
 /** Horas estimadas iniciais (seed de horas_estimadas). Ordem: reels, post, carrossel, stories, anuncio. */
-export const HORAS_PADRAO: Partial<Record<Passo, Record<TipoCriativo, number>>> = {
+export const HORAS_PADRAO: Partial<Record<Passo, Record<FormatoCriativo, number>>> = {
 	redacao: { reels: 1, post: 0.5, carrossel: 1, stories: 0.25, anuncio: 1 },
 	captacao: { reels: 2, post: 0.5, carrossel: 0.5, stories: 0.5, anuncio: 1 },
 	decupagem: { reels: 1, post: 0.25, carrossel: 0.25, stories: 0.25, anuncio: 0.5 },
@@ -191,8 +195,10 @@ export function nomeDoCriativo(tipo: TipoCriativo, tema: string): string {
 		carrossel: "Carrossel",
 		stories: "Stories",
 		anuncio: "Anúncio",
+		tarefa: "Tarefa",
 	};
 	const t = tema.trim();
+	if (tipo === "tarefa") return t || "Tarefa"; // a tarefa leva só o título
 	// "Reels de Natal" quando o tema é curto e simples; "Post de Venda · Fim de ano" quando o tema já vem composto.
 	return t ? `${rotulo[tipo]} ${/^(de|da|do|das|dos)\s/i.test(t) ? t : `de ${t}`}` : rotulo[tipo];
 }
@@ -203,6 +209,7 @@ export const ROTULO_TIPO: Record<TipoCriativo, string> = {
 	carrossel: "Carrossel",
 	stories: "Stories",
 	anuncio: "Anúncio",
+	tarefa: "Tarefa",
 };
 
 /** Proporção da prévia: vídeo vertical (9:16) ou arte de feed (4:5). */
@@ -212,6 +219,7 @@ export const PROPORCAO: Record<TipoCriativo, "9:16" | "4:5"> = {
 	post: "4:5",
 	carrossel: "4:5",
 	anuncio: "4:5",
+	tarefa: "4:5",
 };
 
 export const rotuloDoStatus = (s: StatusCriativo) => (s === "concluido" ? "Publicado" : PASSOS[s].rotulo);
@@ -224,6 +232,7 @@ export const primeiroPassoDaFase = (f: Fase) => passosDaFase(f)[0] as Passo;
 export function abasDoTipo(tipo: TipoCriativo): { roteiro: string; edicao: string; legenda: string } {
 	if (tipo === "reels" || tipo === "stories") return { roteiro: "Roteiro", edicao: "Edição", legenda: "Legenda" };
 	if (tipo === "carrossel") return { roteiro: "Copy das telas", edicao: "Design", legenda: "Legenda" };
+	if (tipo === "tarefa") return { roteiro: "Briefing e textos", edicao: "Versões", legenda: "" };
 	return { roteiro: "Copy da arte", edicao: "Design", legenda: "Legenda" };
 }
 
@@ -231,6 +240,7 @@ export function abasDoTipo(tipo: TipoCriativo): { roteiro: string; edicao: strin
 export function blocoNovo(tipo: TipoCriativo, quantos: number): { rotulo: string; botao: string } {
 	if (tipo === "reels" || tipo === "stories") return { rotulo: "0:00–0:03", botao: "+ Cena" };
 	if (tipo === "carrossel") return { rotulo: `Tela ${quantos + 1}`, botao: "+ Tela" };
+	if (tipo === "tarefa") return { rotulo: `Texto ${quantos + 1}`, botao: "+ Texto" };
 	return { rotulo: ["Título", "Apoio", "Chamada"][quantos] ?? "Texto", botao: "+ Texto" };
 }
 
@@ -265,6 +275,7 @@ export const CHECKLIST_PADRAO: Record<TipoCriativo, string[]> = {
 		"Logo aplicado",
 		"Revisão de texto",
 	],
+	tarefa: [],
 };
 
 /**
@@ -277,4 +288,67 @@ export function acaoDoArraste(status: StatusCriativo, destino: StatusCriativo): 
 	if (destino === status) return null;
 	if (destino === proximoStatus(status)) return estaNaBandeja(status) ? { tipo: "puxar" } : { tipo: "avancar" };
 	return { tipo: "atalho", para: destino };
+}
+
+// ── Tarefas: etapas editáveis ───────────────────────────────────────────
+
+export type EtapaTarefa = { id: string; nome: string; aprovacao: boolean };
+
+/** Etapas com que toda tarefa nasce. Quem cria pode renomear, tirar ou incluir. */
+export const ETAPAS_PADRAO: EtapaTarefa[] = [
+	{ id: "a-fazer", nome: "A fazer", aprovacao: false },
+	{ id: "fazendo", nome: "Fazendo", aprovacao: false },
+	{ id: "revisao", nome: "Revisão", aprovacao: false },
+	{ id: "aprovacao", nome: "Aprovação do cliente", aprovacao: true },
+];
+
+/**
+ * O status que a tarefa mostra para o resto do sistema (kanban, fases, portal, indicadores):
+ * primeira etapa = ToDo, etapa de aprovação = Aprovação (Portal), depois da última = concluída, o resto = Produção.
+ */
+export function statusDaEtapa(etapas: EtapaTarefa[], i: number): StatusCriativo {
+	if (i >= etapas.length) return "concluido";
+	if (etapas[i]?.aprovacao) return "aprovacao";
+	return i === 0 ? "todo" : "producao";
+}
+
+export const rotuloDaEtapa = (etapas: EtapaTarefa[], i: number) =>
+	i >= etapas.length ? "Concluída" : (etapas[i]?.nome ?? "—");
+
+/** Nome do passo ou, na tarefa, da etapa em que está. */
+export function rotuloDoItem(c: {
+	tipo: TipoCriativo;
+	status: StatusCriativo;
+	etapas?: EtapaTarefa[] | null;
+	etapa?: number | null;
+}) {
+	return c.tipo === "tarefa" && c.etapas ? rotuloDaEtapa(c.etapas, c.etapa ?? 0) : rotuloDoStatus(c.status);
+}
+
+/** Decisão do cliente numa tarefa: ajuste volta para a etapa de trabalho anterior; aprovado segue para a próxima. */
+export function etapaDepoisDoPortal(etapas: EtapaTarefa[], i: number, decisao: "aprovado" | "ajuste"): number {
+	if (decisao === "aprovado") return i + 1;
+	for (let j = i - 1; j >= 0; j--) if (!etapas[j]?.aprovacao) return j;
+	return 0;
+}
+
+/** Retorna null se pode levar a tarefa para a etapa `para`, ou o motivo. */
+export function motivoParaNaoMoverTarefa(
+	ator: Ator,
+	c: CriativoParaRegra & { etapas: EtapaTarefa[]; etapa: number },
+	para: number,
+): string | null {
+	const gestao = ator.perfil === "direcao" || ator.perfil === "gestor";
+	if (c.statusCliente === "arquivado") return "Cliente arquivado: projeto só para consulta.";
+	if (c.statusPauta === "aguardando_direcao") return "Esta pauta aguarda o ok da Direção para começar.";
+	if (para < 0 || para > c.etapas.length) return "Etapa inválida.";
+	if (para === c.etapa) return "A tarefa já está nesta etapa.";
+	const destino = statusDaEtapa(c.etapas, para);
+	if (c.statusCliente === "bloqueado" && (destino === "aprovacao" || destino === "concluido"))
+		return "Cliente bloqueado: não dá para enviar ao portal nem concluir.";
+	if (c.statusCliente === "inadimplente" && destino === "aprovacao" && !c.pautaLiberada)
+		return "Cliente inadimplente: peça o ok da Direção para enviar ao portal.";
+	if (!gestao && c.responsavelId !== ator.membroId) return "Só o responsável, gestores ou a Direção mudam a etapa.";
+	if (!gestao && c.etapas[c.etapa]?.aprovacao) return "Aguardando a decisão do cliente no portal.";
+	return null;
 }

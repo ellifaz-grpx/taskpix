@@ -55,7 +55,8 @@ export function Previa({
 }) {
 	const router = useRouter();
 	const vertical = PROPORCAO[tipo] === "9:16";
-	const carrossel = tipo === "carrossel";
+	// Tarefa mostra as entregas da versão uma a uma, como as telas do carrossel.
+	const carrossel = tipo === "carrossel" || tipo === "tarefa";
 	const daVersao = pecas.filter((p) => p.versaoId === versaoId);
 	const atual = carrossel ? daVersao[tela] : daVersao.at(-1);
 	const v = versoes.find((x) => x.id === versaoId);
@@ -97,7 +98,15 @@ export function Previa({
 			) : (
 				<ImageIcon className="size-8 opacity-60" aria-hidden />
 			)}
-			<span>{vertical ? "Prévia do vídeo" : carrossel ? `Tela ${tela + 1} do carrossel` : "Arte do post"}</span>
+			<span>
+				{tipo === "tarefa"
+					? `Arquivo ${tela + 1} da entrega`
+					: vertical
+						? "Prévia do vídeo"
+						: carrossel
+							? `Tela ${tela + 1} do carrossel`
+							: "Arte do post"}
+			</span>
 			{editavel && versaoId && (
 				<Button size="sm" variant="outline" onClick={env.abrir} className="bg-cartao text-texto">
 					Enviar peça final

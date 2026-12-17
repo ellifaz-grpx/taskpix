@@ -7,6 +7,7 @@ import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Iniciais } from "@/components/clientes/visual";
 import { avisarComDesfazer, Bloqueado } from "@/components/estados";
+import { NovaTarefaModal } from "@/components/producao/nova-tarefa";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -32,6 +33,8 @@ type Pauta = {
 	status: "aguardando_direcao" | "ativa" | "concluida";
 	briefing: string | null;
 	excluidoEm: string | null;
+	/** "Tarefas do projeto": guarda as tarefas criadas direto no projeto. Não se edita nem exclui. */
+	interna: boolean;
 	criativos: number;
 	tipos: string[];
 	responsaveis: string[];
@@ -46,6 +49,7 @@ const ROTULO_TIPO: Record<string, string> = {
 	carrossel: "Carrossel",
 	stories: "Stories",
 	anuncio: "Anúncio",
+	tarefa: "Tarefas",
 };
 
 const FILTROS: { id: Filtro; nome: string; rotulo: string }[] = [
@@ -80,6 +84,7 @@ export function AbaPautas({
 	motivoSemPauta,
 	pedeLiberacao,
 	clienteInadimplente,
+	pessoas,
 }: {
 	projetoId: string;
 	pautas: Pauta[];
@@ -88,8 +93,10 @@ export function AbaPautas({
 	motivoSemPauta: string | null;
 	pedeLiberacao: boolean;
 	clienteInadimplente: boolean;
+	pessoas: { id: string; nome: string }[];
 }) {
 	const router = useRouter();
+	const [novaTarefa, setNovaTarefa] = useState(false);
 	const [filtro, setFiltro] = useState<Filtro>("abertas");
 	const [editando, setEditando] = useState<Pauta | "nova" | null>(null);
 	const [apagando, setApagando] = useState<Pauta | null>(null);
@@ -183,7 +190,7 @@ export function AbaPautas({
 							<span className="truncate text-suave text-xs">
 								{[
 									p.tipos.map((t) => ROTULO_TIPO[t]).join(", ") || null,
-									plural(p.criativos, "criativo", "criativos"),
+									p.interna ? plural(p.criativos, "tarefa", "tarefas") : plural(p.criativos, "criativo", "criativos"),
 									p.prazo ? `prazo ${dataCurta(deIso(p.prazo))}` : null,
 								]
 									.filter(Boolean)
@@ -214,7 +221,7 @@ export function AbaPautas({
 							<Etapa p={p} />
 						</span>
 						<span className="col-start-2 row-span-2 row-start-1 flex justify-end gap-1 md:col-start-auto md:row-span-1 md:row-start-auto">
-							{podeEditar && !p.excluidoEm && (
+							{podeEditar && !p.excluidoEm && !p.interna && (
 								<>
 									<button
 										type="button"
@@ -256,15 +263,23 @@ export function AbaPautas({
 			{podeEditar &&
 				(motivoSemPauta ? (
 					<Bloqueado id="motivo-nova-pauta" motivo={motivoSemPauta}>
-						<Button disabled aria-describedby="motivo-nova-pauta">
-							+ Nova pauta
-						</Button>
+						<span className="flex gap-2">
+							<Button disabled aria-describedby="motivo-nova-pauta">
+								+ Nova pauta
+							</Button>
+							<Button variant="outline" disabled aria-describedby="motivo-nova-pauta">
+								+ Nova tarefa
+							</Button>
+						</span>
 					</Bloqueado>
 				) : (
 					<div className="flex flex-col gap-2">
-						<Button className="self-start" onClick={() => setEditando("nova")}>
-							+ Nova pauta
-						</Button>
+						<span className="flex flex-wrap gap-2">
+							<Button onClick={() => setEditando("nova")}>+ Nova pauta</Button>
+							<Button variant="outline" onClick={() => setNovaTarefa(true)}>
+								+ Nova tarefa
+							</Button>
+						</span>
 						{clienteInadimplente && (
 							<p className="text-[13px] text-texto-3">
 								{pedeLiberacao
@@ -274,6 +289,8 @@ export function AbaPautas({
 						)}
 					</div>
 				))}
+
+			{novaTarefa && <NovaTarefaModal destino={{ projetoId }} pessoas={pessoas} fechar={() => setNovaTarefa(false)} />}
 
 			{editando && (
 				<DialogoPauta

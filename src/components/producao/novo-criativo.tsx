@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Campo, Select } from "@/components/ui/campos";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { nomeDoCriativo, ROTULO_TIPO, TIPOS_CRIATIVO, type TipoCriativo } from "@/lib/fluxo";
+import { type FormatoCriativo, nomeDoCriativo, ROTULO_TIPO, TIPOS_CRIATIVO } from "@/lib/fluxo";
 import { cn } from "@/lib/utils";
 
 export type PautaOpcao = { id: string; titulo: string; projeto: string; cliente: string };
@@ -35,7 +35,7 @@ export function NovoCriativoModal({
 	const [erro, setErro] = useState<string | null>(null);
 	const [d, setD] = useState({
 		pautaId: pautaFixa ?? "",
-		tipo: "reels" as TipoCriativo,
+		tipo: "reels" as FormatoCriativo,
 		tema: "",
 		responsavelId: "",
 		prazo: "",

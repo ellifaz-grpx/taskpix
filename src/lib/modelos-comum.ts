@@ -1,6 +1,6 @@
 /** Modelos de pauta (design/Modelos, M-Modelos): regras de datas e rótulos, sem dependências de servidor. */
 import { somarDias } from "@/lib/calendario-comum";
-import type { TipoCriativo } from "@/lib/fluxo";
+import type { FormatoCriativo, TipoCriativo } from "@/lib/fluxo";
 import { deIso, isoDoDia } from "@/lib/formato";
 
 export const RECORRENCIAS = ["mensal", "trimestral", "sob_demanda"] as const;
@@ -15,7 +15,7 @@ export const ROTULO_RECORRENCIA: Record<Recorrencia, string> = {
 export const SEMANAS = [1, 2, 3, 4] as const;
 
 /** Horário de publicação sugerido por formato (horário de Brasília). */
-export const HORA_PUBLICACAO: Record<TipoCriativo, number> = {
+export const HORA_PUBLICACAO: Record<FormatoCriativo, number> = {
 	reels: 18,
 	post: 12,
 	carrossel: 10,
@@ -77,7 +77,7 @@ export function datasDoItem(mes: string, semana: number, diasUteis: number) {
 }
 
 export const momentoDaPublicacao = (dia: string, tipo: TipoCriativo) =>
-	new Date(`${dia}T${String(HORA_PUBLICACAO[tipo]).padStart(2, "0")}:00:00-03:00`);
+	new Date(`${dia}T${String(tipo === "tarefa" ? 9 : HORA_PUBLICACAO[tipo]).padStart(2, "0")}:00:00-03:00`);
 
 /** Troca [MÊS] pelo mês escolhido; o resto dos [colchetes] fica para a equipe preencher. */
 export const preencherMes = (texto: string, mes: string) =>

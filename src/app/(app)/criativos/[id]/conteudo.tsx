@@ -38,6 +38,7 @@ export function AbasDoCriativo({
 	blocos: blocosIniciais,
 	checklist: checklistInicial,
 	legenda: legendaInicial,
+	roteiro: roteiroInicial = "",
 	versoes,
 	versaoId,
 	ajustesPorVersao,
@@ -49,6 +50,8 @@ export function AbasDoCriativo({
 	blocos: Bloco[];
 	checklist: Item[];
 	legenda: string;
+	/** Tarefa: o briefing dela (texto livre). */
+	roteiro?: string;
 	versoes: Versao[];
 	versaoId: string | null;
 	ajustesPorVersao: Map<string, number>;
@@ -64,6 +67,8 @@ export function AbasDoCriativo({
 	const [chaves, setChaves] = useState(() => blocosIniciais.map(() => `b${seq.current++}`));
 	const [checklist, setChecklist] = useState(checklistInicial);
 	const [legenda, setLegenda] = useState(legendaInicial);
+	const [briefing, setBriefing] = useState(roteiroInicial);
+	const tarefa = tipo === "tarefa";
 	const [novoItem, setNovoItem] = useState("");
 
 	const mudarBloco = (i: number, k: "rotulo" | "texto" | "nota", v: string) =>
@@ -79,7 +84,7 @@ export function AbasDoCriativo({
 	return (
 		<section className="flex min-w-0 flex-[1_1_360px] flex-col gap-5">
 			<div role="tablist" className="flex gap-0.5 self-start rounded-[10px] bg-secondary p-[3px]">
-				{(["roteiro", "edicao", "legenda"] as const).map((a) => (
+				{(tarefa ? (["roteiro", "edicao"] as const) : (["roteiro", "edicao", "legenda"] as const)).map((a) => (
 					<button
 						key={a}
 						type="button"
@@ -98,13 +103,31 @@ export function AbasDoCriativo({
 
 			{aba === "roteiro" && (
 				<div className="flex flex-col gap-2">
+					{tarefa && (
+						<label className="mb-3 flex flex-col gap-1.5">
+							<span className="font-semibold text-suave text-xs uppercase tracking-[0.06em]">Briefing</span>
+							<textarea
+								aria-label="Briefing da tarefa"
+								value={briefing}
+								readOnly={!editavel}
+								onChange={(e) => setBriefing(e.target.value)}
+								onBlur={() => briefing !== roteiroInicial && s.salvar({ roteiro: briefing })}
+								rows={6}
+								placeholder="O que precisa ser feito, para quem, referências, o que o cliente espera…"
+								className="w-full resize-y rounded-[10px] border border-[#F0EFEC] bg-cartao px-3.5 py-3 text-sm leading-relaxed outline-none focus:border-destaque-claro"
+							/>
+						</label>
+					)}
+					{tarefa && <span className="font-semibold text-suave text-xs uppercase tracking-[0.06em]">Textos</span>}
 					{blocos.length === 0 && (
 						<p className="text-sm text-suave">
-							{tipo === "reels" || tipo === "stories"
-								? "Divida o roteiro em cenas, com o tempo de cada uma e o texto na tela."
-								: tipo === "carrossel"
-									? "Escreva o texto de cada tela do carrossel."
-									: "Escreva o título, o apoio e a chamada da arte."}
+							{tarefa
+								? "Blocos de texto da tarefa (ex.: textos de cada página do site, conceito da marca)."
+								: tipo === "reels" || tipo === "stories"
+									? "Divida o roteiro em cenas, com o tempo de cada uma e o texto na tela."
+									: tipo === "carrossel"
+										? "Escreva o texto de cada tela do carrossel."
+										: "Escreva o título, o apoio e a chamada da arte."}
 						</p>
 					)}
 					{blocos.map((b, i) => (

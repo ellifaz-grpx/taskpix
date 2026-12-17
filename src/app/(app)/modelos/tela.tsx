@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Campo, Select, Textarea } from "@/components/ui/campos";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { nomeDoCriativo, ROTULO_TIPO, TIPOS_CRIATIVO, type TipoCriativo } from "@/lib/fluxo";
+import { type FormatoCriativo, nomeDoCriativo, ROTULO_TIPO, TIPOS_CRIATIVO, type TipoCriativo } from "@/lib/fluxo";
 import { dataCurta, deIso, plural } from "@/lib/formato";
 import type { ModeloCompleto } from "@/lib/modelos";
 import {
@@ -718,7 +718,7 @@ function DialogoItem({
 }) {
 	const uid = useId();
 	const router = useRouter();
-	const [tipo, setTipo] = useState<TipoCriativo>(item?.tipo ?? "post");
+	const [tipo, setTipo] = useState<FormatoCriativo>(item?.tipo && item.tipo !== "tarefa" ? item.tipo : "post");
 	const [tema, setTema] = useState(item?.tema ?? "");
 	const [editoria, setEditoria] = useState(item?.editoria ?? "");
 	const [semana, setSemana] = useState(item?.semana ?? 1);
@@ -745,7 +745,7 @@ function DialogoItem({
 				</DialogDescription>
 				<form id={`${uid}-f`} onSubmit={salvar} className="grid gap-4 sm:grid-cols-2">
 					<Campo rotulo="Formato" htmlFor={`${uid}-t`}>
-						<Select id={`${uid}-t`} value={tipo} onChange={(e) => setTipo(e.target.value as TipoCriativo)}>
+						<Select id={`${uid}-t`} value={tipo} onChange={(e) => setTipo(e.target.value as FormatoCriativo)}>
 							{TIPOS_CRIATIVO.map((t) => (
 								<option key={t} value={t}>
 									{ROTULO_TIPO[t]}

@@ -11,7 +11,7 @@ import type {
 	DadosGestaoCriativo,
 	DadosHoras,
 } from "@/lib/esquemas";
-import type { Acao } from "@/lib/fluxo";
+import type { Acao, EtapaTarefa } from "@/lib/fluxo";
 import { exigirSessaoAcao } from "@/lib/sessao";
 
 const Id = z.uuid();
@@ -25,6 +25,24 @@ const atualizar = () => {
 export async function moverCriativo(criativoId: string, acao: Acao) {
 	return executar(async () => {
 		const r = await criativos.moverCriativo(await exigirSessaoAcao(), Id.parse(criativoId), acao);
+		atualizar();
+		return r;
+	});
+}
+
+/** Tarefa: leva para a etapa `para` (índice; o total = concluída). */
+export async function moverTarefa(criativoId: string, para: number) {
+	return executar(async () => {
+		const r = await criativos.moverTarefa(await exigirSessaoAcao(), Id.parse(criativoId), z.number().int().parse(para));
+		atualizar();
+		return r;
+	});
+}
+
+/** Tarefa: renomear, tirar, incluir ou reordenar as etapas. */
+export async function salvarEtapas(criativoId: string, etapas: EtapaTarefa[]) {
+	return executar(async () => {
+		const r = await criativos.salvarEtapas(await exigirSessaoAcao(), Id.parse(criativoId), etapas);
 		atualizar();
 		return r;
 	});

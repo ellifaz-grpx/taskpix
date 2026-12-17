@@ -20,8 +20,19 @@ const VERBO: Record<string, string> = {
 };
 
 /** Frase de uma transição: "Carla puxou para si · Preparação → Captação". */
-export function textoDaTransicao(t: { tipo: string; de: string | null; para: string }) {
+export function textoDaTransicao(t: {
+	tipo: string;
+	de: string | null;
+	para: string;
+	etapaDe?: string | null;
+	etapaPara?: string | null;
+}) {
 	const verbo = VERBO[t.tipo] ?? t.tipo;
+	// Tarefa: as etapas têm nome próprio.
+	if (t.etapaPara) {
+		if (t.tipo === "criar") return `${verbo} a tarefa`;
+		return `${verbo} · ${t.etapaDe ? `${t.etapaDe} → ` : ""}${t.etapaPara}`;
+	}
 	if (t.tipo === "criar") return `${verbo} o criativo`;
 	if (t.tipo === "reatribuir")
 		return t.de && t.de !== t.para

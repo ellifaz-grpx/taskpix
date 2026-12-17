@@ -165,6 +165,7 @@ export default async function Projeto({ params, searchParams }: PageProps<"/proj
 						motivoSemPauta={motivoPauta}
 						pedeLiberacao={c.status === "inadimplente" && !pode(eu.perfil, "pauta.liberar")}
 						clienteInadimplente={c.status === "inadimplente"}
+						pessoas={pessoas.map((x) => ({ id: x.id, nome: x.apelido || x.nome }))}
 					/>
 				)}
 				{aba === "briefing" && (

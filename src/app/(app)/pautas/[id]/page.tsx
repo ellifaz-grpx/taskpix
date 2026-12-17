@@ -65,6 +65,7 @@ export default async function PaginaPauta({ params, searchParams }: PageProps<"/
 				criadaEm: p.pauta.criadoEm.toISOString(),
 				criadoPor: p.criadoPor,
 				concluidaEm: p.pauta.concluidaEm?.toISOString() ?? null,
+				interna: p.pauta.interna,
 			}}
 			projeto={{ id: p.projeto.id, nome: p.projeto.nome, driveUrl: p.projeto.driveUrl }}
 			cliente={p.cliente}

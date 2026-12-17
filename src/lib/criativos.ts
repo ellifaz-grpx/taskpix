@@ -26,6 +26,7 @@ import {
 	type DadosHoras,
 	type DadosNovoCriativo,
 	EditarCriativo,
+	EtapasTarefa,
 	GestaoCriativo,
 	Horas,
 	NovoCriativo,
@@ -37,17 +38,23 @@ import {
 	aplicarAcao,
 	areaDoRecebimento,
 	CHECKLIST_PADRAO,
+	ETAPAS_PADRAO,
+	type EtapaTarefa,
 	estaNaBandeja,
+	motivoParaNaoMoverTarefa,
 	motivoParaNaoPermitir,
 	nomeDoCriativo,
 	PASSOS,
 	type Passo,
 	proximoStatus,
+	rotuloDaEtapa,
 	type StatusCriativo,
+	statusDaEtapa,
 } from "@/lib/fluxo";
 import { isoDoDia } from "@/lib/formato";
 import { notificar, pessoasDaArea } from "@/lib/notificacoes";
 import { garantir, pode } from "@/lib/permissoes";
+import * as projetos from "@/lib/projetos";
 import { motivoSemNovaPauta } from "@/lib/status-cliente";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -66,6 +73,7 @@ async function contexto(ex: Tx | typeof db, criativoId: string, travar = false) 
 				liberadaEm: pauta.liberadaEm,
 				excluidoEm: pauta.excluidoEm,
 				driveUrl: pauta.driveUrl,
+				interna: pauta.interna,
 			},
 			projeto: {
 				id: projeto.id,
@@ -151,6 +159,7 @@ export async function moverCriativo(ator: Ator, criativoId: string, acaoBruta: A
 	const feito = await db.transaction(async (tx) => {
 		const x = await contexto(tx, criativoId, true);
 		if (naLixeira(x)) throw new ErroDeRegra("Este criativo está na lixeira. Restaure antes de mexer.");
+		if (x.c.tipo === "tarefa") throw new ErroDeRegra("Tarefa anda pelas etapas dela.");
 		const motivo = motivoParaNaoPermitir(ator, paraRegra(x), acao);
 		if (motivo) throw new ErroDeRegra(motivo);
 		const de = x.c.status as StatusCriativo;
@@ -178,6 +187,58 @@ export async function moverCriativo(ator: Ator, criativoId: string, acaoBruta: A
 		);
 	}
 	return { para: mov.para, pautaId: x.pauta.id };
+}
+
+/** Tarefa: leva para a etapa `para` (próxima = avançar; outra = atalho). Concluída = etapas.length. */
+export async function moverTarefa(ator: Ator, criativoId: string, para: number) {
+	return db.transaction(async (tx) => {
+		const x = await contexto(tx, criativoId, true);
+		if (naLixeira(x)) throw new ErroDeRegra("Esta tarefa está na lixeira. Restaure antes de mexer.");
+		if (x.c.tipo !== "tarefa" || !x.c.etapas) throw new ErroDeRegra("Isto não é uma tarefa.");
+		const etapas = x.c.etapas;
+		const motivo = motivoParaNaoMoverTarefa(ator, { ...paraRegra(x), etapas, etapa: x.c.etapa }, para);
+		if (motivo) throw new ErroDeRegra(motivo);
+		const de = x.c.status as StatusCriativo;
+		const status = statusDaEtapa(etapas, para);
+		await tx.update(criativo).set({ etapa: para, status }).where(eq(criativo.id, criativoId));
+		await tx.insert(criativoTransicao).values({
+			criativoId,
+			de,
+			para: status,
+			tipo: para === x.c.etapa + 1 ? "avancar" : "atalho",
+			por: ator.membroId,
+			etapaDe: rotuloDaEtapa(etapas, x.c.etapa),
+			etapaPara: rotuloDaEtapa(etapas, para),
+		});
+		await atualizarConclusaoDaPauta(tx, x.pauta.id);
+		return { para: status, etapa: rotuloDaEtapa(etapas, para), pautaId: x.pauta.id };
+	});
+}
+
+/**
+ * Tarefa: muda as etapas (renomear, tirar, incluir, reordenar). A etapa atual é achada pelo id;
+ * se ela saiu da lista, a tarefa fica na etapa que ocupou o mesmo lugar.
+ */
+export async function salvarEtapas(ator: Ator, criativoId: string, novas: EtapaTarefa[]) {
+	const r = EtapasTarefa.safeParse(novas);
+	if (!r.success) throw new ErroDeRegra(primeiraMensagem(r.error));
+	return db.transaction(async (tx) => {
+		const x = await contexto(tx, criativoId, true);
+		exigirEditavel(x);
+		if (x.c.tipo !== "tarefa" || !x.c.etapas) throw new ErroDeRegra("Isto não é uma tarefa.");
+		const gestao = ator.perfil === "direcao" || ator.perfil === "gestor";
+		if (!gestao && x.c.responsavelId !== ator.membroId)
+			throw new ErroDeRegra("Só o responsável, gestores ou a Direção mudam as etapas.");
+		const etapas = r.data.map((e, i) => ({ ...e, id: e.id || `e${Date.now().toString(36)}${i}` }));
+		const concluida = x.c.etapa >= x.c.etapas.length;
+		const atualId = x.c.etapas[x.c.etapa]?.id;
+		const achada = etapas.findIndex((e) => e.id === atualId);
+		const etapa = concluida ? etapas.length : achada >= 0 ? achada : Math.min(x.c.etapa, etapas.length - 1);
+		const status = statusDaEtapa(etapas, etapa);
+		await tx.update(criativo).set({ etapas, etapa, status }).where(eq(criativo.id, criativoId));
+		if (status !== x.c.status) await atualizarConclusaoDaPauta(tx, x.pauta.id);
+		return { etapas, etapa };
+	});
 }
 
 /**
@@ -262,18 +323,45 @@ export async function criarCriativo(ator: Ator, pautaId: string, dados: DadosNov
 				objetivo: v.objetivo ?? null,
 				publicoAlvo: v.publicoAlvo ?? null,
 				checklist: CHECKLIST_PADRAO[v.tipo].map((item) => ({ item, feito: false })),
+				etapas: v.tipo === "tarefa" ? ETAPAS_PADRAO : null,
 				ordem: (o?.n ?? -1) + 1,
 			})
 			.returning({ id: criativo.id, nome: criativo.nome });
 		const n = novo as { id: string; nome: string };
-		await tx
-			.insert(criativoTransicao)
-			.values({ criativoId: n.id, de: null, para: "todo", tipo: "criar", por: ator.membroId });
+		await tx.insert(criativoTransicao).values({
+			criativoId: n.id,
+			de: null,
+			para: "todo",
+			tipo: "criar",
+			por: ator.membroId,
+			etapaPara: v.tipo === "tarefa" ? rotuloDaEtapa(ETAPAS_PADRAO, 0) : null,
+		});
 		await entrarNaEquipe(tx, p.projetoId, v.responsavelId ?? null);
 		// Pauta concluída que ganha um criativo novo volta a ficar aberta.
 		await atualizarConclusaoDaPauta(tx, pautaId);
 		return n;
 	});
+}
+
+/**
+ * "+ Nova tarefa" no projeto: a tarefa entra na pauta escondida "Tarefas do projeto" (uma por projeto,
+ * criada na primeira tarefa). Assim ela tem tudo o que o criativo tem: portal, Drive, horas, lixeira.
+ */
+export async function criarTarefaNoProjeto(ator: Ator, projetoId: string, dados: Omit<DadosNovoCriativo, "tipo">) {
+	garantir(ator, "cadastro.criar", "Só Direção e Gestores criam tarefas.");
+	const [ja] = await db
+		.select({ id: pauta.id })
+		.from(pauta)
+		.where(and(eq(pauta.projetoId, projetoId), eq(pauta.interna, true), isNull(pauta.excluidoEm)))
+		.limit(1);
+	const pautaId =
+		ja?.id ??
+		(
+			await projetos.criarPauta(ator, projetoId, { titulo: "Tarefas do projeto" }, async (tx, id) => {
+				await tx.update(pauta).set({ interna: true }).where(eq(pauta.id, id));
+			})
+		).id;
+	return criarCriativo(ator, pautaId, { ...dados, tipo: "tarefa" });
 }
 
 /** Roteiro, legenda, checklist, estratégia e publicação: qualquer pessoa da equipe interna. */
@@ -582,12 +670,17 @@ export type LinhaCriativo = {
 	publicoAlvo: string | null;
 	tipo: (typeof criativo.$inferSelect)["tipo"];
 	status: StatusCriativo;
+	/** Tarefa: nome da etapa em que está ("Concluída" depois da última). Criativo: null. */
+	etapa: string | null;
 	prazo: string | null;
 	responsavel: { id: string; nome: string } | null;
 	pauta: { id: string; titulo: string; status: "aguardando_direcao" | "ativa" | "concluida"; liberada: boolean };
 	cliente: { id: string; nome: string; status: (typeof cliente.$inferSelect)["status"] };
 	projetoId: string;
 };
+
+/** Tarefa: nome da etapa atual, lido no banco (etapas[etapa].nome; passou da última = "Concluída"). */
+const nomeDaEtapa = sql<string | null>`case when ${criativo.tipo} = 'tarefa' then coalesce(${criativo.etapas} -> ${criativo.etapa} ->> 'nome', 'Concluída') end`;
 
 /** Criativos em andamento (fora da lixeira e de clientes arquivados). Os escopos são filtrados na tela. */
 export async function listarCriativos(
@@ -603,6 +696,7 @@ export async function listarCriativos(
 			publicoAlvo: criativo.publicoAlvo,
 			tipo: criativo.tipo,
 			status: criativo.status,
+			etapa: nomeDaEtapa,
 			prazo: criativo.prazo,
 			respId: membro.id,
 			respNome: membro.nome,
@@ -641,6 +735,7 @@ export async function listarCriativos(
 		publicoAlvo: l.publicoAlvo,
 		tipo: l.tipo,
 		status: l.status as StatusCriativo,
+		etapa: l.etapa,
 		prazo: l.prazo,
 		responsavel: l.respId ? { id: l.respId, nome: l.respApelido || (l.respNome ?? "") } : null,
 		pauta: { id: l.pautaId, titulo: l.pautaTitulo, status: l.pautaStatus, liberada: !!l.liberadaEm },
@@ -769,6 +864,8 @@ export async function historicoDosCriativos(ids: string[]) {
 			criativo: criativo.nome,
 			de: criativoTransicao.de,
 			para: criativoTransicao.para,
+			etapaDe: criativoTransicao.etapaDe,
+			etapaPara: criativoTransicao.etapaPara,
 			tipo: criativoTransicao.tipo,
 			em: criativoTransicao.em,
 			por: membro.apelido,

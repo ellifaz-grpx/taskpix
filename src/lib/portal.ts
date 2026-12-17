@@ -24,7 +24,15 @@ import { emailLembretePortal, emailPortal } from "@/lib/email/modelos";
 import { ErroDeRegra } from "@/lib/erros";
 import { Ancora, primeiraMensagem } from "@/lib/esquemas";
 import { enfileirarEmail } from "@/lib/fila";
-import { type Ator, movimentoDoPortal, type StatusCriativo, type TipoCriativo } from "@/lib/fluxo";
+import {
+	type Ator,
+	etapaDepoisDoPortal,
+	movimentoDoPortal,
+	rotuloDaEtapa,
+	type StatusCriativo,
+	statusDaEtapa,
+	type TipoCriativo,
+} from "@/lib/fluxo";
 import { dataCompleta, plural } from "@/lib/formato";
 import { notificar } from "@/lib/notificacoes";
 import { garantir } from "@/lib/permissoes";
@@ -521,7 +529,13 @@ export async function decidirNoPortal(
 			if (!item) throw new ErroDeRegra("Este criativo não faz parte deste link.");
 			// Trava o criativo e confere de novo, para duas abas não decidirem o mesmo criativo.
 			const [c] = await tx
-				.select({ status: criativo.status, responsavelId: criativo.responsavelId })
+				.select({
+					status: criativo.status,
+					responsavelId: criativo.responsavelId,
+					tipo: criativo.tipo,
+					etapas: criativo.etapas,
+					etapa: criativo.etapa,
+				})
 				.from(criativo)
 				.where(eq(criativo.id, item.criativoId))
 				.for("update");
@@ -544,14 +558,30 @@ export async function decidirNoPortal(
 				ip,
 			});
 			const mov = movimentoDoPortal(d.decisao);
-			await tx.update(criativo).set({ status: mov.para }).where(eq(criativo.id, item.criativoId));
-			await tx.insert(criativoTransicao).values({
-				criativoId: item.criativoId,
-				de: "aprovacao" as StatusCriativo,
-				para: mov.para,
-				tipo: mov.tipo,
-				por: null,
-			});
+			if (c.tipo === "tarefa" && c.etapas) {
+				// Tarefa: ajuste volta para a etapa de trabalho anterior; aprovado segue para a próxima.
+				const etapa = etapaDepoisDoPortal(c.etapas, c.etapa, d.decisao);
+				const status = statusDaEtapa(c.etapas, etapa);
+				await tx.update(criativo).set({ status, etapa }).where(eq(criativo.id, item.criativoId));
+				await tx.insert(criativoTransicao).values({
+					criativoId: item.criativoId,
+					de: "aprovacao" as StatusCriativo,
+					para: status,
+					tipo: mov.tipo,
+					por: null,
+					etapaDe: rotuloDaEtapa(c.etapas, c.etapa),
+					etapaPara: rotuloDaEtapa(c.etapas, etapa),
+				});
+			} else {
+				await tx.update(criativo).set({ status: mov.para }).where(eq(criativo.id, item.criativoId));
+				await tx.insert(criativoTransicao).values({
+					criativoId: item.criativoId,
+					de: "aprovacao" as StatusCriativo,
+					para: mov.para,
+					tipo: mov.tipo,
+					por: null,
+				});
+			}
 			if (d.decisao === "ajuste") {
 				await tx.insert(comentario).values({
 					criativoId: item.criativoId,

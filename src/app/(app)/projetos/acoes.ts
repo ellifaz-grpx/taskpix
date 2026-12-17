@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { executar } from "@/lib/acoes";
 import * as arquivos from "@/lib/arquivos";
-import type { DadosAcesso, DadosPauta, DadosProjeto } from "@/lib/esquemas";
+import * as criativos from "@/lib/criativos";
+import type { DadosAcesso, DadosNovoCriativo, DadosPauta, DadosProjeto } from "@/lib/esquemas";
 import * as projetos from "@/lib/projetos";
 import { exigir, exigirSessaoAcao } from "@/lib/sessao";
 
@@ -66,6 +67,16 @@ export async function criarPauta(projetoId: string, dados: DadosPauta) {
 	return executar(async () => {
 		const r = await projetos.criarPauta(await exigir("cadastro.criar"), Id.parse(projetoId), dados);
 		atualizar(projetoId);
+		return r;
+	});
+}
+
+export async function criarTarefa(projetoId: string, dados: Omit<DadosNovoCriativo, "tipo">) {
+	return executar(async () => {
+		const r = await criativos.criarTarefaNoProjeto(await exigirSessaoAcao(), Id.parse(projetoId), dados);
+		atualizar(projetoId);
+		revalidatePath("/criativos", "layout");
+		revalidatePath("/pautas", "layout");
 		return r;
 	});
 }

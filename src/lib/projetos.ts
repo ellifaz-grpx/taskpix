@@ -563,6 +563,7 @@ export type PautaDoProjeto = {
 	status: "aguardando_direcao" | "ativa" | "concluida";
 	briefing: string | null;
 	excluidoEm: Date | null;
+	interna: boolean;
 	criativos: number;
 	tipos: string[];
 	responsaveis: string[];
@@ -610,10 +611,11 @@ export async function projetoCompleto(ator: AtorRegra, projetoId: string) {
 				status: pauta.status,
 				briefing: pauta.briefing,
 				excluidoEm: pauta.excluidoEm,
+				interna: pauta.interna,
 			})
 			.from(pauta)
 			.where(eq(pauta.projetoId, projetoId))
-			.orderBy(asc(pauta.prazo), asc(pauta.criadoEm)),
+			.orderBy(desc(pauta.interna), asc(pauta.prazo), asc(pauta.criadoEm)),
 		db
 			.select({
 				pautaId: criativo.pautaId,

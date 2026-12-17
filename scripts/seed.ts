@@ -20,6 +20,7 @@ const { CHECKLIST_PADRAO, HORAS_PADRAO, ORDEM_PASSOS, nomeDoCriativo, proximoSta
 );
 type StatusCriativo = import("@/lib/fluxo").StatusCriativo;
 type TipoCriativo = import("@/lib/fluxo").TipoCriativo;
+type FormatoCriativo = import("@/lib/fluxo").FormatoCriativo;
 
 const SENHA = "girapix2026";
 const hoje = new Date();
@@ -111,7 +112,7 @@ await db.insert(s.horasEstimadas).values(
 
 // ── Modelos de pauta (design/Modelos) ──────────────────────────────────
 {
-	type It = [TipoCriativo, string, string, number];
+	type It = [FormatoCriativo, string, string, number];
 	const MODELOS: {
 		nome: string;
 		recorrencia: "mensal" | "trimestral" | "sob_demanda";
@@ -468,11 +469,11 @@ const quemFaz = (status: StatusCriativo) =>
 			? carla.id
 			: ursula.id;
 
-const HORA_PUBLICACAO: Record<TipoCriativo, number> = { reels: 18, post: 12, carrossel: 10, stories: 9, anuncio: 8 };
+const HORA_PUBLICACAO: Record<FormatoCriativo, number> = { reels: 18, post: 12, carrossel: 10, stories: 9, anuncio: 8 };
 
 const Cr = async (
 	pautaId: string,
-	tipo: TipoCriativo,
+	tipo: FormatoCriativo,
 	tema: string,
 	status: StatusCriativo,
 	prazo: number,
@@ -536,7 +537,7 @@ const conteudoVolta = await Pt({
 	briefing: "Campanha de matrículas 2027 com foco em famílias da região.",
 	prazo: dia(11),
 });
-const passosVolta: [TipoCriativo, string, StatusCriativo, number][] = [
+const passosVolta: [FormatoCriativo, string, StatusCriativo, number][] = [
 	["post", "Ano Novo", "todo", 20],
 	["carrossel", "Matrículas", "redacao", 10],
 	["reels", "Bastidores", "preparacao", 12],

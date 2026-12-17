@@ -64,6 +64,9 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 				publicoAlvo: c.c.publicoAlvo ?? "",
 				legenda: c.c.legenda ?? "",
 				blocos: c.c.blocos ?? [],
+				roteiro: c.c.roteiro ?? "",
+				etapas: c.c.etapas ?? null,
+				etapa: c.c.etapa,
 				checklist: c.c.checklist ?? [],
 				driveUrl: c.c.driveUrl,
 				responsavel: c.responsavel,
@@ -74,7 +77,7 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 				},
 			}}
 			regra={paraRegra(c)}
-			pauta={{ id: c.pauta.id, titulo: c.pauta.titulo, driveUrl: c.pauta.driveUrl }}
+			pauta={{ id: c.pauta.id, titulo: c.pauta.titulo, driveUrl: c.pauta.driveUrl, interna: c.pauta.interna }}
 			projeto={{ id: c.projeto.id, nome: c.projeto.nome, driveUrl: c.projeto.driveUrl }}
 			cliente={c.cliente}
 			versoes={c.versoes.map((v) => ({ ...v, enviadaEm: v.enviadaEm.toISOString() }))}

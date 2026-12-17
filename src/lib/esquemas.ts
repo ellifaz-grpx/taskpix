@@ -212,8 +212,8 @@ export const ConteudoPauta = z.object({
 export type DadosConteudoPauta = z.input<typeof ConteudoPauta>;
 
 export const NovoCriativo = z.object({
-	tipo: z.enum(TIPOS_CRIATIVO, "Escolha o formato."),
-	tema: z.string().trim().min(2, "Escreva o tema (ex.: Natal).").max(120),
+	tipo: z.enum([...TIPOS_CRIATIVO, "tarefa"], "Escolha o formato."),
+	tema: z.string().trim().min(2, "Escreva o tema (ex.: Natal) ou o título da tarefa.").max(120),
 	responsavelId: z.uuid().nullish(),
 	prazo: diaOpcional,
 	editoria: texto(80),
@@ -270,6 +270,17 @@ export const EditarCriativo = z.object({
 	publicoAlvo: texto(300),
 });
 export type DadosEditarCriativo = z.input<typeof EditarCriativo>;
+
+export const EtapasTarefa = z
+	.array(
+		z.object({
+			id: z.string().max(40).default(""),
+			nome: z.string().trim().min(1, "Dê um nome a cada etapa.").max(40, "Nome de etapa com até 40 letras."),
+			aprovacao: z.boolean().default(false),
+		}),
+	)
+	.min(1, "A tarefa precisa de pelo menos uma etapa.")
+	.max(15, "No máximo 15 etapas.");
 
 export const AcaoFluxo = z.discriminatedUnion("tipo", [
 	z.object({ tipo: z.literal("puxar") }),

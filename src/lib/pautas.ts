@@ -74,7 +74,8 @@ export async function salvarConteudoPauta(ator: Ator, pautaId: string, dados: Da
  */
 export async function moverPautaParaFase(ator: Ator, pautaId: string, fase: Fase) {
 	const destino = primeiroPassoDaFase(fase);
-	const cs = (await listarCriativos({ pautaId })).filter((c) => c.status !== destino);
+	// Tarefas andam pelas etapas delas: ficam como estão.
+	const cs = (await listarCriativos({ pautaId })).filter((c) => c.status !== destino && c.tipo !== "tarefa");
 	let movidos = 0;
 	const recusados: { nome: string; motivo: string }[] = [];
 	for (const c of cs) {
@@ -342,6 +343,7 @@ export async function pautasParaNovoCriativo() {
 				isNull(pauta.excluidoEm),
 				isNull(projeto.excluidoEm),
 				isNull(cliente.excluidoEm),
+				eq(pauta.interna, false),
 				ne(pauta.status, "concluida"),
 				notInArray(cliente.status, ["arquivado", "bloqueado"]),
 			),

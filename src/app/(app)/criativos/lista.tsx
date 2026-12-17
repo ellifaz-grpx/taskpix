@@ -479,7 +479,7 @@ function Lista({
 						</span>
 						<Prazo c={c} atrasado={atrasado(c)} />
 						<span className="flex items-center gap-2">
-							<EtiquetaPasso status={c.status} comBandeja={!podePuxar(c)} />
+							<EtiquetaPasso status={c.status} etapa={c.etapa} comBandeja={!podePuxar(c)} />
 							{podePuxar(c) && <BotaoPuxar onClick={() => puxar(c)} />}
 						</span>
 						{acoes?.(c, "justify-self-end")}
@@ -498,7 +498,7 @@ function Lista({
 								<Caminho c={c} />
 							</span>
 							<span className="flex flex-wrap items-center gap-2 text-xs">
-								<EtiquetaPasso status={c.status} />
+								<EtiquetaPasso status={c.status} etapa={c.etapa} />
 								<EtiquetaTipo tipo={c.tipo} />
 								<span className="flex-1" />
 								<Prazo c={c} atrasado={atrasado(c)} />
@@ -713,7 +713,7 @@ function CartaoKanban({
 				<Caminho c={c} />
 			</span>
 			<span className="flex flex-wrap items-center gap-1.5">
-				<EtiquetaPasso status={c.status} />
+				<EtiquetaPasso status={c.status} etapa={c.etapa} />
 				<EtiquetaTipo tipo={c.tipo} />
 				<span className="flex-1" />
 				<Prazo c={c} atrasado={atrasado} className="text-xs" />

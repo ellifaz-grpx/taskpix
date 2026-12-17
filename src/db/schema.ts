@@ -54,7 +54,7 @@ export const statusClienteEnum = pgEnum("status_cliente", [
 export const statusProjetoEnum = pgEnum("status_projeto", ["ativo", "pausado", "concluido"]);
 /** Pauta de cliente Inadimplente nasce em "aguardando_direcao" (sem o antigo "rascunho"). */
 export const statusPautaEnum = pgEnum("status_pauta", ["aguardando_direcao", "ativa", "concluida"]);
-export const tipoCriativoEnum = pgEnum("tipo_criativo", ["reels", "post", "carrossel", "stories", "anuncio"]);
+export const tipoCriativoEnum = pgEnum("tipo_criativo", ["reels", "post", "carrossel", "stories", "anuncio", "tarefa"]);
 export const statusCriativoEnum = pgEnum("status_criativo", [
 	"todo",
 	"redacao",
@@ -337,6 +337,8 @@ export const pauta = pgTable(
 		modeloId: uuid().references((): AnyPgColumn => modeloPauta.id, { onDelete: "set null" }),
 		/** Link da pasta da pauta no Drive; vazio = usa a do projeto. */
 		driveUrl: text(),
+		/** "Tarefas do projeto": pauta escondida que guarda as tarefas criadas direto no projeto. Uma por projeto. */
+		interna: boolean().notNull().default(false),
 		prazo: date(),
 		status: statusPautaEnum().notNull().default("ativa"),
 		/** Ok da Direção para cliente Inadimplente (pedido aprovado ou criada pela própria Direção). */
@@ -398,6 +400,9 @@ export const criativo = pgTable(
 		/** `gravado`: cena marcada em campo (Captação no celular). */
 		blocos: jsonb().$type<{ rotulo: string; texto: string; nota: string; gravado?: boolean }[]>().default([]),
 		checklist: jsonb().$type<{ item: string; feito: boolean }[]>().default([]),
+		/** Só tarefa: as etapas de trabalho dela (editáveis) e em qual está (índice; = tamanho → concluída). */
+		etapas: jsonb().$type<{ id: string; nome: string; aprovacao: boolean }[]>(),
+		etapa: integer().notNull().default(0),
 		/** Captação em campo: quando, onde e com quem falar no local. */
 		captacaoEm: quando(),
 		captacaoLocal: text(),
@@ -424,6 +429,9 @@ export const criativoTransicao = pgTable(
 		de: statusCriativoEnum(),
 		para: statusCriativoEnum().notNull(),
 		tipo: tipoTransicaoEnum().notNull(),
+		/** Tarefa: nomes das etapas (o status sozinho não diz "Fazendo → Revisão"). */
+		etapaDe: text(),
+		etapaPara: text(),
 		por: uuid().references(() => membro.id), // null = cliente pelo portal
 		em: criadoEm(),
 	},

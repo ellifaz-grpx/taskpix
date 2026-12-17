@@ -30,10 +30,13 @@ export const COR_FASE: Record<Fase, { chip: string; ponto: string; texto: string
 /** Etiqueta do passo, na cor da fase. "· na bandeja" quando espera alguém puxar. */
 export function EtiquetaPasso({
 	status,
+	etapa,
 	comBandeja = false,
 	className,
 }: {
 	status: StatusCriativo;
+	/** Tarefa: nome da etapa no lugar do passo. */
+	etapa?: string | null;
 	comBandeja?: boolean;
 	className?: string;
 }) {
@@ -49,7 +52,7 @@ export function EtiquetaPasso({
 			)}
 		>
 			<span className={cn("size-1.5 rounded-full", status === "concluido" ? "bg-texto-3" : c.ponto)} aria-hidden />
-			{rotuloDoStatus(status)}
+			{etapa ?? rotuloDoStatus(status)}
 			{comBandeja && estaNaBandeja(status) && <span className="font-normal">· na bandeja</span>}
 		</span>
 	);

@@ -23,6 +23,7 @@ import { CaixaDeComentario, ListaDeComentarios } from "@/components/producao/com
 import { AcoesDoCriativo, paraEdicao } from "@/components/producao/editar-criativo";
 import { Historico, textoDaTransicao } from "@/components/producao/historico";
 import { AbaHoras, type RegistroTela } from "@/components/producao/horas";
+import { NovaTarefaModal } from "@/components/producao/nova-tarefa";
 import { NovoCriativoModal } from "@/components/producao/novo-criativo";
 import { AvisoCliente, BarraDeFases, EtiquetaPasso, EtiquetaTipo, LegendaFases } from "@/components/producao/visual";
 import { Button } from "@/components/ui/button";
@@ -60,6 +61,8 @@ type Pauta = {
 	criadaEm: string;
 	criadoPor: string;
 	concluidaEm: string | null;
+	/** "Tarefas do projeto": só tarefas; não se edita nem exclui. */
+	interna: boolean;
 };
 
 type Arquivo = ArquivoTela & { categoria: string };
@@ -120,6 +123,7 @@ export function TelaPauta({
 }) {
 	const router = useRouter();
 	const [novo, setNovo] = useState(false);
+	const [novaTarefa, setNovaTarefa] = useState(false);
 	const [editarPauta, setEditarPauta] = useState(false);
 	const [verLixeira, setVerLixeira] = useState(false);
 	const [movendo, iniciar] = useTransition();
@@ -184,7 +188,7 @@ export function TelaPauta({
 							</Link>
 						</p>
 						<span className="flex items-center gap-1">
-							{gerir && (
+							{gerir && !pauta.interna && (
 								<>
 									<button
 										type="button"
@@ -309,18 +313,25 @@ export function TelaPauta({
 							<section className="flex flex-col gap-1">
 								<div className="mb-2 flex items-center justify-between">
 									<h2 className="font-semibold text-suave text-xs uppercase tracking-[0.06em]">
-										Criativos · {criativos.length}
+										{pauta.interna ? "Tarefas" : "Criativos"} · {criativos.length}
 									</h2>
 									{podeGerir && editavel && (
-										<Button variant="ghost" size="sm" onClick={() => setNovo(true)} className="text-destaque">
-											<Plus className="size-4" /> Novo
-										</Button>
+										<span className="flex gap-1">
+											{!pauta.interna && (
+												<Button variant="ghost" size="sm" onClick={() => setNovo(true)} className="text-destaque">
+													<Plus className="size-4" /> Novo
+												</Button>
+											)}
+											<Button variant="ghost" size="sm" onClick={() => setNovaTarefa(true)} className="text-destaque">
+												<Plus className="size-4" /> Nova tarefa
+											</Button>
+										</span>
 									)}
 								</div>
 								{criativos.length === 0 ? (
 									<p className="rounded-xl bg-[#FAFAF9] px-4 py-6 text-center text-sm text-suave">
-										Nenhum criativo nesta pauta ainda.
-										{podeGerir && editavel && " Use “+ Novo” para criar o primeiro."}
+										{pauta.interna ? "Nenhuma tarefa ainda." : "Nenhum criativo nesta pauta ainda."}
+										{podeGerir && editavel && !pauta.interna && " Use “+ Novo” para criar o primeiro."}
 									</p>
 								) : (
 									<>
@@ -372,7 +383,7 @@ export function TelaPauta({
 														<span className={cn("tabular-nums", atrasado ? "font-semibold text-erro" : "text-texto-3")}>
 															{c.prazo ? dataCurta(deIso(c.prazo)) : "—"}
 														</span>
-														<EtiquetaPasso status={c.status} className="justify-self-start" />
+														<EtiquetaPasso status={c.status} etapa={c.etapa} className="justify-self-start" />
 														{gerir && (
 															<AcoesDoCriativo
 																criativo={paraEdicao(c)}
@@ -579,6 +590,9 @@ export function TelaPauta({
 					pedeLiberacao={false}
 					fechar={() => setEditarPauta(false)}
 				/>
+			)}
+			{novaTarefa && (
+				<NovaTarefaModal destino={{ pautaId: pauta.id }} pessoas={pessoas} fechar={() => setNovaTarefa(false)} />
 			)}
 			{novo && (
 				<NovoCriativoModal

@@ -22,6 +22,7 @@ import {
 	type Acao,
 	type Ator,
 	type CriativoParaRegra,
+	type EtapaTarefa,
 	estaNaBandeja,
 	FASES,
 	faseDo,
@@ -39,6 +40,7 @@ import {
 } from "@/lib/fluxo";
 import { cn } from "@/lib/utils";
 import { AbasDoCriativo, useSalvarCriativo } from "./conteudo";
+import { CaixaDeEtapa, FaixaDeEtapas } from "./etapas";
 import { type Ancora, type Marca, minSeg, type Peca, Previa, type Versao } from "./previa";
 
 type Criativo = {
@@ -55,6 +57,10 @@ type Criativo = {
 	publicoAlvo: string;
 	legenda: string;
 	blocos: { rotulo: string; texto: string; nota: string; gravado?: boolean }[];
+	roteiro: string;
+	/** Só tarefa: etapas editáveis e a atual. */
+	etapas: EtapaTarefa[] | null;
+	etapa: number;
 	checklist: { item: string; feito: boolean }[];
 	responsavel: { id: string; nome: string } | null;
 	captacao: { em: string; local: string; contato: string };
@@ -105,7 +111,7 @@ export function TelaCriativo({
 	eu: Ator;
 	criativo: Criativo;
 	regra: CriativoParaRegra;
-	pauta: { id: string; titulo: string; driveUrl: string | null };
+	pauta: { id: string; titulo: string; driveUrl: string | null; interna: boolean };
 	projeto: { id: string; nome: string; driveUrl: string | null };
 	cliente: { id: string; nome: string; status: StatusCliente; driveUrl: string | null };
 	versoes: Versao[];
@@ -198,11 +204,15 @@ export function TelaCriativo({
 						<nav aria-label="Caminho" className="min-w-0 truncate text-[13px] text-suave">
 							<Link href={`/projetos/${projeto.id}`} className="hover:text-destaque">
 								{projeto.nome}
-							</Link>{" "}
-							·{" "}
-							<Link href={`/pautas/${pauta.id}`} className="hover:text-destaque">
-								{pauta.titulo}
 							</Link>
+							{!pauta.interna && (
+								<>
+									{" · "}
+									<Link href={`/pautas/${pauta.id}`} className="hover:text-destaque">
+										{pauta.titulo}
+									</Link>
+								</>
+							)}
 						</nav>
 						<span className="flex shrink-0 items-center gap-1">
 							{podeGerir && editavel && (
@@ -220,7 +230,7 @@ export function TelaCriativo({
 									}}
 									pessoas={pessoas}
 									editorias={editorias}
-									depois={`/pautas/${pauta.id}`}
+									depois={pauta.interna ? `/projetos/${projeto.id}` : `/pautas/${pauta.id}`}
 								/>
 							)}
 							{podeGerir && criativoExcluido && (
@@ -241,7 +251,7 @@ export function TelaCriativo({
 								</Button>
 							)}
 							<Link
-								href={`/pautas/${pauta.id}`}
+								href={pauta.interna ? `/projetos/${projeto.id}` : `/pautas/${pauta.id}`}
 								aria-label="Fechar"
 								className="flex size-8 shrink-0 items-center justify-center rounded-lg text-texto-3 hover:bg-secondary"
 							>
@@ -275,75 +285,88 @@ export function TelaCriativo({
 								</span>
 							)}
 							<span className="rounded-[10px] bg-secondary px-3.5 py-2 font-semibold text-[13px]">
-								{ROTULO_TIPO[c.tipo]} <span className="font-normal text-suave">{PROPORCAO[c.tipo]}</span>
+								{ROTULO_TIPO[c.tipo]}{" "}
+								{c.tipo !== "tarefa" && <span className="font-normal text-suave">{PROPORCAO[c.tipo]}</span>}
 							</span>
 						</span>
 					</div>
-					<div className="mt-3 flex flex-col gap-3">
-						<BarraDeFases atual={fase} concluido={c.status === "concluido"} />
-						<div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#FAFAF9] py-2 pr-2.5 pl-3.5">
-							<span className="font-semibold text-texto-3 text-xs">
-								{c.status === "concluido" ? "Publicado" : ROTULO_FASE[fase]}
-							</span>
-							{c.status !== "concluido" && (
-								<>
-									<span aria-hidden className="text-suave">
-										›
-									</span>
-									{passosDaFase(fase).map((p) => {
-										const i = passosDaFase(fase).indexOf(p);
-										const agora = passosDaFase(fase).indexOf(c.status as never);
-										const feito = i < agora;
-										const atual = p === c.status;
-										const m = atual ? null : motivo({ tipo: "atalho", para: p });
-										return (
-											<button
-												key={p}
-												type="button"
-												aria-current={atual ? "step" : undefined}
-												disabled={atual || !!m || movendo}
-												title={
-													estaNaBandeja(p)
-														? "Recebimento: quem é da área puxa o criativo da bandeja"
-														: m && !atual
-															? m
-															: `Atalho para ${PASSOS[p].rotulo}`
-												}
-												onClick={() => mover({ tipo: "atalho", para: p })}
-												className={cn(
-													"inline-flex h-[30px] items-center gap-1.5 rounded-full border px-3 text-xs disabled:cursor-default",
-													atual ? "border-destaque bg-cartao font-semibold" : "border-transparent",
-													i > agora ? "text-suave" : "text-texto",
-													!atual && !m && "hover:bg-cartao",
-												)}
-											>
-												{feito && <Check className="size-3" strokeWidth={3} aria-hidden />}
-												{estaNaBandeja(p) && <IconeBandeja className="size-[13px]" />}
-												{PASSOS[p].rotulo}
-											</button>
-										);
-									})}
-								</>
-							)}
-							<span className="flex-1" />
-							{c.status !== "concluido" && !motivoPrincipal && (
-								<Button
-									size="sm"
-									variant={naBandeja ? "default" : "outline"}
-									onClick={() => mover(acaoPrincipal)}
-									disabled={movendo}
-									className="h-8"
-								>
-									{rotuloPrincipal}
-								</Button>
+					{c.tipo === "tarefa" && c.etapas ? (
+						<FaixaDeEtapas
+							id={c.id}
+							etapas={c.etapas}
+							etapa={c.etapa}
+							eu={eu}
+							regra={regra}
+							editavel={editavel}
+							versao={versao?.numero}
+						/>
+					) : (
+						<div className="mt-3 flex flex-col gap-3">
+							<BarraDeFases atual={fase} concluido={c.status === "concluido"} />
+							<div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#FAFAF9] py-2 pr-2.5 pl-3.5">
+								<span className="font-semibold text-texto-3 text-xs">
+									{c.status === "concluido" ? "Publicado" : ROTULO_FASE[fase]}
+								</span>
+								{c.status !== "concluido" && (
+									<>
+										<span aria-hidden className="text-suave">
+											›
+										</span>
+										{passosDaFase(fase).map((p) => {
+											const i = passosDaFase(fase).indexOf(p);
+											const agora = passosDaFase(fase).indexOf(c.status as never);
+											const feito = i < agora;
+											const atual = p === c.status;
+											const m = atual ? null : motivo({ tipo: "atalho", para: p });
+											return (
+												<button
+													key={p}
+													type="button"
+													aria-current={atual ? "step" : undefined}
+													disabled={atual || !!m || movendo}
+													title={
+														estaNaBandeja(p)
+															? "Recebimento: quem é da área puxa o criativo da bandeja"
+															: m && !atual
+																? m
+																: `Atalho para ${PASSOS[p].rotulo}`
+													}
+													onClick={() => mover({ tipo: "atalho", para: p })}
+													className={cn(
+														"inline-flex h-[30px] items-center gap-1.5 rounded-full border px-3 text-xs disabled:cursor-default",
+														atual ? "border-destaque bg-cartao font-semibold" : "border-transparent",
+														i > agora ? "text-suave" : "text-texto",
+														!atual && !m && "hover:bg-cartao",
+													)}
+												>
+													{feito && <Check className="size-3" strokeWidth={3} aria-hidden />}
+													{estaNaBandeja(p) && <IconeBandeja className="size-[13px]" />}
+													{PASSOS[p].rotulo}
+												</button>
+											);
+										})}
+									</>
+								)}
+								<span className="flex-1" />
+								{c.status !== "concluido" && !motivoPrincipal && (
+									<Button
+										size="sm"
+										variant={naBandeja ? "default" : "outline"}
+										onClick={() => mover(acaoPrincipal)}
+										disabled={movendo}
+										className="h-8"
+									>
+										{rotuloPrincipal}
+									</Button>
+								)}
+							</div>
+							{c.status !== "concluido" && motivoPrincipal && (
+								<p className="text-[13px] text-texto-3">
+									<strong className="font-semibold">{rotuloPrincipal}:</strong> {motivoPrincipal}
+								</p>
 							)}
 						</div>
-						{c.status !== "concluido" && motivoPrincipal && (
-							<p className="text-[13px] text-texto-3">
-								<strong className="font-semibold">{rotuloPrincipal}:</strong> {motivoPrincipal}
-							</p>
-						)}
-					</div>
+					)}
 				</div>
 
 				<div className="flex flex-wrap items-start gap-8 px-4 pt-6 pb-8 lg:px-8 lg:pt-7">
@@ -375,6 +398,7 @@ export function TelaCriativo({
 						blocos={c.blocos}
 						checklist={c.checklist}
 						legenda={c.legenda}
+						roteiro={c.roteiro}
 						versoes={versoes}
 						versaoId={versaoId}
 						ajustesPorVersao={ajustesPorVersao}
@@ -386,37 +410,54 @@ export function TelaCriativo({
 
 			<aside className="flex w-full flex-[1_1_340px] flex-col gap-4">
 				<div className="flex flex-col gap-2 rounded-2xl border border-borda bg-cartao p-5">
-					{c.status !== "concluido" && !motivoPrincipal && (
-						<Button onClick={() => mover(acaoPrincipal)} disabled={movendo} className="h-12">
-							{rotuloPrincipal}
-						</Button>
-					)}
-					<Cronometro criativoId={c.id} desativado={!editavel} />
-					<label htmlFor="etapa-criativo" className="mt-1.5 flex flex-col gap-1.5 font-medium text-texto-3 text-xs">
-						Etapa
-						<Select
-							id="etapa-criativo"
-							value={c.status}
-							disabled={!!motivoAtalho || movendo}
-							aria-describedby={motivoAtalho ? "motivo-etapa" : undefined}
-							onChange={(e) => mover({ tipo: "atalho", para: e.target.value as StatusCriativo })}
-						>
-							{FASES.map((f, i) => (
-								<optgroup key={f} label={`${i + 1} · ${ROTULO_FASE[f]}`}>
-									{passosDaFase(f).map((p) => (
-										<option key={p} value={p}>
-											{PASSOS[p].rotulo}
-										</option>
+					{c.tipo === "tarefa" && c.etapas ? (
+						<>
+							<CaixaDeEtapa
+								id={c.id}
+								etapas={c.etapas}
+								etapa={c.etapa}
+								eu={eu}
+								regra={regra}
+								editavel={editavel}
+								versao={versao?.numero}
+							/>
+							<Cronometro criativoId={c.id} desativado={!editavel} />
+						</>
+					) : (
+						<>
+							{c.status !== "concluido" && !motivoPrincipal && (
+								<Button onClick={() => mover(acaoPrincipal)} disabled={movendo} className="h-12">
+									{rotuloPrincipal}
+								</Button>
+							)}
+							<Cronometro criativoId={c.id} desativado={!editavel} />
+							<label htmlFor="etapa-criativo" className="mt-1.5 flex flex-col gap-1.5 font-medium text-texto-3 text-xs">
+								Etapa
+								<Select
+									id="etapa-criativo"
+									value={c.status}
+									disabled={!!motivoAtalho || movendo}
+									aria-describedby={motivoAtalho ? "motivo-etapa" : undefined}
+									onChange={(e) => mover({ tipo: "atalho", para: e.target.value as StatusCriativo })}
+								>
+									{FASES.map((f, i) => (
+										<optgroup key={f} label={`${i + 1} · ${ROTULO_FASE[f]}`}>
+											{passosDaFase(f).map((p) => (
+												<option key={p} value={p}>
+													{PASSOS[p].rotulo}
+												</option>
+											))}
+										</optgroup>
 									))}
-								</optgroup>
-							))}
-							<option value="concluido">Publicado</option>
-						</Select>
-					</label>
-					{motivoAtalho && (
-						<p id="motivo-etapa" className="text-suave text-xs">
-							{motivoAtalho}
-						</p>
+									<option value="concluido">Publicado</option>
+								</Select>
+							</label>
+							{motivoAtalho && (
+								<p id="motivo-etapa" className="text-suave text-xs">
+									{motivoAtalho}
+								</p>
+							)}
+						</>
 					)}
 					{horas.length > 0 && (
 						<p className="text-suave text-xs">
@@ -429,7 +470,7 @@ export function TelaCriativo({
 				{(faseDo(c.status) === "planejamento" || faseDo(c.status) === "captacao" || c.captacao.em) && (
 					<Captacao key={`${c.captacao.em}|${c.captacao.local}|${c.captacao.contato}`} c={c} editavel={editavel} />
 				)}
-				<Publicacao c={c} editavel={editavel} />
+				{c.tipo !== "tarefa" && <Publicacao c={c} editavel={editavel} />}
 				<Estrategia
 					key={`${c.editoria}|${c.objetivo}|${c.publicoAlvo}`}
 					c={c}
