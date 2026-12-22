@@ -6,6 +6,7 @@ import {
 	auditoria,
 	cliente,
 	clienteContato,
+	contrato,
 	criativo,
 	lista,
 	membro,
@@ -34,7 +35,7 @@ const criativos = await import("@/lib/criativos");
 const pautas = await import("@/lib/pautas");
 const portal = await import("@/lib/portal");
 const rotinas = await import("@/lib/rotinas");
-const { salvarPreferencia } = await import("@/lib/notificacoes");
+const { minhasNotificacoes, naoLidas, salvarPreferencia } = await import("@/lib/notificacoes");
 
 const SENHA = "senha1234";
 type Pessoa = Ator & { nome: string };
@@ -266,6 +267,59 @@ describe("cada evento chega para a pessoa certa", () => {
 		expect(emails[0]?.para).toBe("u@g.com");
 		expect(emails[0]?.texto).toContain("1 atrasado");
 		expect(await quem("resumo_dia")).toEqual([]); // não vai para o sininho
+	});
+});
+
+describe("avisos de prazo do que está na lixeira", () => {
+	const vistos = async (p: Pessoa) => (await minhasNotificacoes(p.membroId)).map((n) => n.evento);
+
+	it("some do sininho com o criativo, a pauta, o projeto ou o cliente na lixeira, e volta ao restaurar", async () => {
+		const { clienteId, projetoId, pautaId } = await cenario();
+		const { id } = await criativos.criarCriativo(gestor, pautaId, {
+			tipo: "post",
+			tema: "Natal",
+			responsavelId: ursula.membroId,
+		});
+		await db.update(criativo).set({ prazo: "2026-12-11" }).where(eq(criativo.id, id));
+		await db.delete(notificacao);
+		await rotinas.avisarAtrasos(new Date("2026-12-12T11:00:00Z"));
+		expect(await vistos(ursula)).toEqual(["criativo_atrasado"]);
+
+		const passos: [() => Promise<unknown>, () => Promise<unknown>][] = [
+			[() => criativos.excluirCriativo(gestor, id), () => criativos.restaurarCriativo(gestor, id)],
+			[() => projetos.excluirPauta(gestor, pautaId), () => projetos.restaurarPauta(gestor, pautaId)],
+			[() => projetos.excluirProjeto(gestor, projetoId), () => projetos.restaurarProjeto(gestor, projetoId)],
+			[
+				() => db.update(cliente).set({ excluidoEm: new Date() }).where(eq(cliente.id, clienteId)),
+				() => db.update(cliente).set({ excluidoEm: null }).where(eq(cliente.id, clienteId)),
+			],
+		];
+		for (const [excluir, restaurar] of passos) {
+			await excluir();
+			expect(await vistos(ursula)).toEqual([]);
+			expect(await naoLidas(ursula.membroId)).toBe(0);
+			await restaurar();
+			expect(await vistos(ursula)).toEqual(["criativo_atrasado"]);
+			expect(await naoLidas(ursula.membroId)).toBe(1);
+		}
+
+		// Apagado de vez também não deixa o aviso para trás.
+		await db.delete(criativo).where(eq(criativo.id, id));
+		expect(await vistos(ursula)).toEqual([]);
+	});
+
+	it("contrato excluído ou de cliente na lixeira não aparece vencendo; os outros avisos ficam", async () => {
+		const { clienteId } = await cenario();
+		const socio = ator(await criarConta({ nome: "Paulo", email: "p@g.com", senha: SENHA, perfil: "direcao" }));
+		await clientes.mudarStatusCliente(socio, clienteId, "alerta");
+		await clientes.salvarContrato(direcao, clienteId, { inicio: "2026-01-01", fim: "2027-02-01" });
+		await rotinas.avisarContratos(new Date("2026-12-05T11:00:00Z"));
+		expect((await vistos(direcao)).sort()).toEqual(["cliente_status", "contrato_vencendo"]);
+		await db.update(contrato).set({ excluidoEm: new Date() });
+		expect(await vistos(direcao)).toEqual(["cliente_status"]);
+		await db.update(contrato).set({ excluidoEm: null });
+		await db.update(cliente).set({ excluidoEm: new Date() }).where(eq(cliente.id, clienteId));
+		expect(await vistos(direcao)).toEqual(["cliente_status"]);
 	});
 });
 

@@ -2,7 +2,7 @@ import "server-only";
 import { and, count, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { user } from "@/db/auth-schema";
-import { membro, notificacao, preferenciaNotificacao } from "@/db/schema";
+import { cliente, contrato, criativo, membro, notificacao, pauta, preferenciaNotificacao, projeto } from "@/db/schema";
 import { padraoDeNotificacoes } from "@/lib/configuracoes";
 import { emailNotificacao } from "@/lib/email/modelos";
 import { EVENTOS, type Evento } from "@/lib/eventos";
@@ -137,11 +137,33 @@ export async function pessoasDaDirecao(ex: Executor = db) {
 	return r.map((x) => x.id);
 }
 
+/**
+ * Avisos de prazo ("Está atrasado", "Contrato vence em…") só valem enquanto o item existe: com ele, a pauta,
+ * o projeto ou o cliente na lixeira (ou já apagado de vez), o aviso some. Se o item for restaurado, volta.
+ */
+const avisoDePrazoVale = sql`case ${notificacao.evento}
+	when 'criativo_atrasado' then exists (
+		select 1 from ${criativo}
+		inner join ${pauta} on ${pauta.id} = ${criativo.pautaId}
+		inner join ${projeto} on ${projeto.id} = ${pauta.projetoId}
+		inner join ${cliente} on ${cliente.id} = ${projeto.clienteId}
+		where ${criativo.id} = (${notificacao.dados}->>'criativoId')::uuid
+			and ${criativo.excluidoEm} is null and ${pauta.excluidoEm} is null
+			and ${projeto.excluidoEm} is null and ${cliente.excluidoEm} is null
+	)
+	when 'contrato_vencendo' then exists (
+		select 1 from ${contrato}
+		inner join ${cliente} on ${cliente.id} = ${contrato.clienteId}
+		where ${contrato.id} = (${notificacao.dados}->>'contratoId')::uuid
+			and ${contrato.excluidoEm} is null and ${cliente.excluidoEm} is null
+	)
+	else true end`;
+
 export async function naoLidas(membroId: string) {
 	const [r] = await db
 		.select({ n: count() })
 		.from(notificacao)
-		.where(and(eq(notificacao.membroId, membroId), isNull(notificacao.lidaEm)));
+		.where(and(eq(notificacao.membroId, membroId), isNull(notificacao.lidaEm), avisoDePrazoVale));
 	return r?.n ?? 0;
 }
 
@@ -157,7 +179,7 @@ export async function minhasNotificacoes(membroId: string, limite = 100) {
 			criadoEm: notificacao.criadoEm,
 		})
 		.from(notificacao)
-		.where(eq(notificacao.membroId, membroId))
+		.where(and(eq(notificacao.membroId, membroId), avisoDePrazoVale))
 		.orderBy(desc(notificacao.criadoEm))
 		.limit(limite);
 }

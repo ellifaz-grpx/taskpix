@@ -62,6 +62,20 @@ export function SeloSaude({ saude, className }: { saude: Saude; className?: stri
 	);
 }
 
+/** No lugar da saúde: o que está na lixeira não tem prazo nem risco. */
+export function SeloNaLixeira({ className }: { className?: string }) {
+	return (
+		<span
+			className={cn(
+				"inline-flex whitespace-nowrap rounded-full bg-secondary px-2.5 py-[3px] font-semibold text-texto-3 text-xs",
+				className,
+			)}
+		>
+			Na lixeira
+		</span>
+	);
+}
+
 const CORES_LOGO = [
 	"bg-[#CCFBF1] text-[#115E59]",
 	"bg-[#EDE9FE] text-[#5B21B6]",
