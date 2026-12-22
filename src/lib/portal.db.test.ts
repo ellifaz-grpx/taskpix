@@ -113,10 +113,9 @@ describe("portal de aprovação", () => {
 		const { pautaId, projetoId, ids } = await cenario();
 		const [reels, post, carrossel] = ids as [string, string, string];
 
-		const envio = await portal.enviarAoPortal(gestor, pautaId, { email: true });
+		const envio = await portal.enviarAoPortal(gestor, pautaId);
 		expect(envio.enviados).toHaveLength(3);
-		expect(envio.emailPara).toBe("mariana@cliente.com");
-		expect(emails.at(-1)?.texto).toContain(envio.url);
+		expect(emails).toHaveLength(0); // quem manda o link é a equipe
 		// Só o hash fica no banco.
 		const [l] = await db.select().from(portalLink);
 		expect(l?.tokenHash).not.toContain(tokenDe(envio.url));
@@ -206,7 +205,7 @@ describe("portal de aprovação", () => {
 	it("reenvio depois do ajuste usa o mesmo link, com a v2; sem versão nova o criativo fica de fora", async () => {
 		const { pautaId, ids } = await cenario();
 		const post = ids[1] as string;
-		const envio = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+		const envio = await portal.enviarAoPortal(gestor, pautaId);
 		const token = tokenDe(envio.url);
 		const v1 = (await abrir(token)).itens.find((i) => i.criativoId === post)?.versaoId as string;
 		await portal.decidirNoPortal(
@@ -219,25 +218,47 @@ describe("portal de aprovação", () => {
 		await criativos.moverCriativo(ursula, post, { tipo: "avancar" });
 		const painel = await portal.painelDoPortal(pautaId);
 		expect(painel?.prontos.find((p) => p.motivo)?.motivo).toContain("Crie a v2");
-		await expect(portal.enviarAoPortal(gestor, pautaId, { email: false })).rejects.toThrow("Nenhum criativo pronto");
+		await expect(portal.enviarAoPortal(gestor, pautaId, post)).rejects.toThrow("Crie a v2");
+		// Pela pauta, o link dos outros continua valendo; o que precisa de ajuste fica de fora.
+		const semNovo = await portal.enviarAoPortal(gestor, pautaId);
+		expect(semNovo).toMatchObject({ url: envio.url, enviados: [] });
+		expect(semNovo.pulados.map((p) => p.nome)).toEqual(["Post de Matrículas"]);
 
 		await versaoComPeca(post, "Cor trocada");
-		const de = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+		const de = await portal.enviarAoPortal(gestor, pautaId);
 		expect(de.url).toBe(envio.url);
 		expect(de.enviados).toEqual(["Post de Matrículas"]);
 		const item = (await abrir(token)).itens.find((i) => i.criativoId === post);
 		expect(item).toMatchObject({ numero: 2, decisao: null });
 	});
 
+	it("copiar de novo devolve o mesmo link, sem mexer no prazo; do criativo, só se ele puder ir", async () => {
+		const { pautaId, ids } = await cenario();
+		const [reels, post] = ids as [string, string];
+		await db.delete(arquivo).where(eq(arquivo.storageKey, `teste/${post}/v1.mp4`));
+		expect(await portal.motivoSemLinkDoCriativo(pautaId, reels)).toBeNull();
+		expect(await portal.motivoSemLinkDoCriativo(pautaId, post)).toContain("Envie a peça final");
+		await expect(portal.enviarAoPortal(gestor, pautaId, post)).rejects.toThrow("Envie a peça final");
+		expect(await db.select().from(portalLink)).toHaveLength(0);
+
+		const envio = await portal.enviarAoPortal(gestor, pautaId, reels);
+		expect(envio.pulados.map((p) => p.nome)).toEqual(["Post de Matrículas"]);
+		const de = await portal.enviarAoPortal(gestor, pautaId, reels);
+		expect(de).toMatchObject({ url: envio.url, expiraEm: envio.expiraEm, enviados: [] });
+		await expect(portal.enviarAoPortal(gestor, pautaId, post)).rejects.toThrow("Envie a peça final");
+		expect(await db.select().from(portalLink)).toHaveLength(1);
+		expect(emails).toHaveLength(0);
+	});
+
 	it("criativo sem versão não vai; colaborador não envia", async () => {
 		const { pautaId } = await cenario({ semVersao: true });
-		await expect(portal.enviarAoPortal(gestor, pautaId, { email: false })).rejects.toThrow("Crie a v1");
-		await expect(portal.enviarAoPortal(ursula, pautaId, { email: false })).rejects.toThrow();
+		await expect(portal.enviarAoPortal(gestor, pautaId)).rejects.toThrow("Crie a v1");
+		await expect(portal.enviarAoPortal(ursula, pautaId)).rejects.toThrow();
 	});
 
 	it("link expirado mostra 'Pedir novo link' e avisa o gestor; não aceita decisão", async () => {
 		const { pautaId } = await cenario();
-		const envio = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+		const envio = await portal.enviarAoPortal(gestor, pautaId);
 		const token = tokenDe(envio.url);
 		const versaoId = (await abrir(token)).itens[0]?.versaoId as string;
 		await db.update(portalLink).set({ expiraEm: new Date(Date.now() - 1000) });
@@ -249,7 +270,7 @@ describe("portal de aprovação", () => {
 		const [n] = await db.select().from(notificacao).where(eq(notificacao.evento, "novo_link_portal"));
 		expect(n?.membroId).toBe(gestor.membroId);
 		// Enviar de novo gera outro link.
-		const novo = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+		const novo = await portal.enviarAoPortal(gestor, pautaId);
 		expect(novo.url).not.toBe(envio.url);
 		expect((await portal.abrirPortal(tokenDe(novo.url))).estado).toBe("aberto");
 		expect((await portal.abrirPortal("token-que-nao-existe-1234567890")).estado).toBe("invalido");
@@ -257,20 +278,20 @@ describe("portal de aprovação", () => {
 
 	it("cliente bloqueado: o link não abre e não dá para enviar; inadimplente precisa do ok da Direção", async () => {
 		const { clienteId, pautaId } = await cenario();
-		const envio = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+		const envio = await portal.enviarAoPortal(gestor, pautaId);
 		await clientes.mudarStatusCliente(direcao, clienteId, "bloqueado");
 		expect((await portal.abrirPortal(tokenDe(envio.url))).estado).toBe("fechado");
-		await expect(portal.enviarAoPortal(gestor, pautaId, { email: false })).rejects.toThrow("bloqueado");
+		await expect(portal.enviarAoPortal(gestor, pautaId)).rejects.toThrow("bloqueado");
 
 		await clientes.mudarStatusCliente(direcao, clienteId, "inadimplente");
-		await expect(portal.enviarAoPortal(gestor, pautaId, { email: false })).rejects.toThrow("ok da Direção");
+		await expect(portal.enviarAoPortal(gestor, pautaId)).rejects.toThrow("ok da Direção");
 		await clientes.mudarStatusCliente(direcao, clienteId, "ativo");
 		expect((await portal.abrirPortal(tokenDe(envio.url))).estado).toBe("aberto");
 	});
 
 	it("lembrete por e-mail depois de 2 dias sem resposta, uma vez por período", async () => {
 		const { pautaId } = await cenario();
-		const envio = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+		const envio = await portal.enviarAoPortal(gestor, pautaId);
 		expect(emails).toHaveLength(0);
 
 		expect((await portal.enviarLembretesDoPortal()).enviados).toBe(0); // ainda não passou 2 dias
@@ -300,7 +321,7 @@ describe("portal de aprovação", () => {
 // Garante que o comentário do cliente não tem autor interno.
 it("comentário do cliente não tem autorId", async () => {
 	const { pautaId, ids } = await cenario();
-	const envio = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+	const envio = await portal.enviarAoPortal(gestor, pautaId);
 	const token = tokenDe(envio.url);
 	const v = (await abrir(token)).itens.find((i) => i.criativoId === ids[0])?.versaoId as string;
 	await portal.decidirNoPortal(

@@ -70,9 +70,13 @@ export async function criarCriativo(pautaId: string, dados: DadosNovoCriativo) {
 	});
 }
 
-export async function enviarAoPortal(pautaId: string, email: boolean) {
+export async function enviarAoPortal(pautaId: string, criativoId?: string) {
 	return executar(async () => {
-		const r = await portal.enviarAoPortal(await exigirSessaoAcao(), Id.parse(pautaId), { email: email === true });
+		const r = await portal.enviarAoPortal(
+			await exigirSessaoAcao(),
+			Id.parse(pautaId),
+			criativoId === undefined ? undefined : Id.parse(criativoId),
+		);
 		atualizar();
 		return r;
 	});

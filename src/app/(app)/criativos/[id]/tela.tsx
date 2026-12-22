@@ -11,6 +11,7 @@ import { Iniciais } from "@/components/clientes/visual";
 import { PastaNoDrive } from "@/components/pasta-drive";
 import { ListaDeArquivos } from "@/components/producao/arquivos";
 import { CaixaDeComentario, ListaDeComentarios } from "@/components/producao/comentarios";
+import { CopiarLinkDoCliente } from "@/components/producao/copiar-link";
 import { AcoesDoCriativo } from "@/components/producao/editar-criativo";
 import { Historico, textoDaTransicao } from "@/components/producao/historico";
 import { Cronometro, duracao, type RegistroTela } from "@/components/producao/horas";
@@ -105,6 +106,7 @@ export function TelaCriativo({
 	podeGerir,
 	podeAtribuir,
 	editavel,
+	linkDoCliente,
 	lixeira,
 	criativoExcluido,
 }: {
@@ -126,6 +128,8 @@ export function TelaCriativo({
 	podeGerir: boolean;
 	podeAtribuir: boolean;
 	editavel: boolean;
+	/** Em Aprovação, para quem pode mandar ao cliente. `motivo` = por que ainda não dá para copiar o link. */
+	linkDoCliente: { motivo: string | null } | null;
 	lixeira: boolean;
 	/** O próprio criativo foi excluído (e não a pauta, o projeto ou o cliente): dá para restaurar aqui. */
 	criativoExcluido: boolean;
@@ -364,6 +368,22 @@ export function TelaCriativo({
 								<p className="text-[13px] text-texto-3">
 									<strong className="font-semibold">{rotuloPrincipal}:</strong> {motivoPrincipal}
 								</p>
+							)}
+						</div>
+					)}
+					{linkDoCliente && (
+						<div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+							{linkDoCliente.motivo ? (
+								<p className="text-[13px] text-texto-3">
+									<strong className="font-semibold">Link para o cliente:</strong> {linkDoCliente.motivo}
+								</p>
+							) : (
+								<>
+									<CopiarLinkDoCliente pautaId={pauta.id} criativoId={c.id} />
+									<p className="min-w-0 flex-1 basis-56 text-[13px] text-texto-3">
+										O link abre tudo o que está em aprovação {pauta.interna ? "nas tarefas do projeto" : "nesta pauta"}.
+									</p>
+								</>
 							)}
 						</div>
 					)}

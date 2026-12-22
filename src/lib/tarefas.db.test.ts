@@ -144,7 +144,7 @@ describe("tarefas", () => {
 			storageKey: `t/${id}/logo.pdf`,
 		});
 		const [motivo] = await db.insert(lista).values({ tipo: "motivo_refacao", valor: "Cor", ordem: 1 }).returning();
-		const envio = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+		const envio = await portal.enviarAoPortal(gestor, pautaId);
 		const token = envio.url.split("/p/")[1] as string;
 		await portal.decidirNoPortal(
 			token,
@@ -163,7 +163,7 @@ describe("tarefas", () => {
 			mime: "application/pdf",
 			storageKey: `t/${id}/logo2.pdf`,
 		});
-		const envio2 = await portal.enviarAoPortal(gestor, pautaId, { email: false });
+		const envio2 = await portal.enviarAoPortal(gestor, pautaId);
 		await portal.decidirNoPortal(
 			envio2.url.split("/p/")[1] as string,
 			"Mariana",
