@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import * as acoes from "@/app/(app)/projetos/acoes";
-import { COR_PONTO_SAUDE, EtiquetaStatus, Iniciais, SeloSaude } from "@/components/clientes/visual";
+import { COR_PONTO_SAUDE, EtiquetaStatus, Iniciais, SeloNaLixeira, SeloSaude } from "@/components/clientes/visual";
 import { BotaoLixeira } from "@/components/estados";
 import { Button } from "@/components/ui/button";
 import { SelectFiltro } from "@/components/ui/campos";
@@ -57,6 +57,7 @@ const concluido = (p: LinhaPortfolio) => p.status === "concluido" || p.saude ===
 const saudeDe = (p: LinhaPortfolio): Saude => (concluido(p) ? "concluido" : p.saude);
 
 function entrega(p: LinhaPortfolio, hoje: string) {
+	if (p.excluidoEm) return null;
 	if (concluido(p)) return { texto: "entregue", cor: "text-suave" };
 	if (!p.prazo) return null;
 	const n = diasEntre(hoje, p.prazo);
@@ -64,6 +65,10 @@ function entrega(p: LinhaPortfolio, hoje: string) {
 	if (n === 0) return { texto: "entrega hoje", cor: "font-semibold text-aviso" };
 	return { texto: `faltam ${plural(n, "dia", "dias")}`, cor: "text-suave" };
 }
+
+/** Na lixeira, o motivo da saúde ("2 pautas atrasadas") dá lugar a quando o projeto foi excluído. */
+const motivoDe = (p: LinhaPortfolio) =>
+	p.excluidoEm ? `Excluído em ${dataCurta(deIso(isoDoDia(new Date(p.excluidoEm))))}.` : p.motivo;
 
 export function Portfolio({
 	linhas,
@@ -113,7 +118,11 @@ export function Portfolio({
 			if (cliente !== "todos" && p.cliente.id !== cliente) return false;
 			return !q || `${p.nome} ${p.cliente.nome}`.toLowerCase().includes(q);
 		})
-		.sort((a, b) => GRAVIDADE[saudeDe(a)] - GRAVIDADE[saudeDe(b)] || (a.prazo ?? "9").localeCompare(b.prazo ?? "9"));
+		.sort((a, b) =>
+			filtro === "excluidos"
+				? (b.excluidoEm ?? "").localeCompare(a.excluidoEm ?? "")
+				: GRAVIDADE[saudeDe(a)] - GRAVIDADE[saudeDe(b)] || (a.prazo ?? "9").localeCompare(b.prazo ?? "9"),
+		);
 	const conta = (f: Filtro) => (f === "ativos" ? ativos.length : ativos.filter((p) => p.saude === f).length);
 	const nomeClientes = [...new Map(linhas.map((p) => [p.cliente.id, p.cliente.nome])).entries()].sort((a, b) =>
 		a[1].localeCompare(b[1], "pt-BR"),
@@ -405,12 +414,18 @@ function Tabela({
 												<EtiquetaStatus status={p.cliente.status} className="mx-1.5 px-2 py-0 text-[11px]" />
 											)}
 											{" · "}
-											{p.motivo}
+											{motivoDe(p)}
 										</span>
 									</span>
 									<span className="flex items-center gap-1.5 font-semibold text-xs">
-										<span className={cn("size-2 rounded-full", COR_PONTO_SAUDE[saudeDe(p)])} aria-hidden />
-										<SeloSaude saude={saudeDe(p)} className="bg-transparent px-0" />
+										{p.excluidoEm ? (
+											<SeloNaLixeira />
+										) : (
+											<>
+												<span className={cn("size-2 rounded-full", COR_PONTO_SAUDE[saudeDe(p)])} aria-hidden />
+												<SeloSaude saude={saudeDe(p)} className="bg-transparent px-0" />
+											</>
+										)}
 									</span>
 									<span className="flex flex-col gap-1">
 										<span className="h-1.5 overflow-hidden rounded-full bg-secondary">
@@ -452,9 +467,13 @@ function Tabela({
 										<span className="truncate font-semibold text-[15px]">{p.nome}</span>
 										<span className="truncate text-suave text-xs">{p.cliente.nome}</span>
 									</span>
-									<SeloSaude saude={saudeDe(p)} className="flex-none" />
+									{p.excluidoEm ? (
+										<SeloNaLixeira className="flex-none" />
+									) : (
+										<SeloSaude saude={saudeDe(p)} className="flex-none" />
+									)}
 								</span>
-								<span className="text-texto-3 text-xs">{p.motivo}</span>
+								<span className="text-texto-3 text-xs">{motivoDe(p)}</span>
 								<span className="flex justify-between text-suave text-xs">
 									<span>
 										{p.entregues} de {plural(p.total, "pauta", "pautas")}
@@ -527,12 +546,12 @@ function LinhaDoTempo({
 								<span
 									className={cn(
 										"absolute top-0 flex h-7 items-center overflow-hidden rounded-md",
-										FUNDO_BARRA[saudeDe(p)],
+										FUNDO_BARRA[corDaBarra(p)],
 									)}
 									style={{ left: `${esq}%`, width: `${larg}%` }}
 									title={`${p.nome}: ${pct(p)}%`}
 								>
-									<span className={cn("h-full", COR_PONTO_SAUDE[saudeDe(p)])} style={{ width: `${pct(p)}%` }} />
+									<span className={cn("h-full", COR_PONTO_SAUDE[corDaBarra(p)])} style={{ width: `${pct(p)}%` }} />
 									<span className="absolute left-2 font-semibold text-[11px] text-texto">{pct(p)}%</span>
 								</span>
 							</div>
@@ -553,6 +572,9 @@ function LinhaDoTempo({
 		</div>
 	);
 }
+
+/** Na linha do tempo, projeto na lixeira fica cinza como o concluído. */
+const corDaBarra = (p: LinhaPortfolio): Saude => (p.excluidoEm ? "concluido" : saudeDe(p));
 
 const FUNDO_BARRA: Record<Saude, string> = {
 	em_risco: "bg-erro-bg",

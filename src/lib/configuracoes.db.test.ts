@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { arquivo, clienteContato, contrato, criativo, lista, type membro, notificacao, portalLink } from "@/db/schema";
 import type { Email } from "@/lib/email/modelos";
 import { type Ator, HORAS_PADRAO } from "@/lib/fluxo";
+import { isoDoDia } from "@/lib/formato";
 import { limparBanco } from "@/testes/banco";
 
 const emails: Email[] = [];
@@ -60,8 +61,10 @@ describe("metas e regras", () => {
 
 	it("aviso de contrato segue o número de dias configurado", async () => {
 		const clienteId = (await clientes.salvarCliente(gestor, null, { nome: "Educação Sul Brasil" })).id;
-		await db.insert(contrato).values({ clienteId, inicio: "2026-01-01", fim: "2027-01-21" }); // 40 dias de 12/12
-		const dia = new Date("2026-12-12T11:00:00Z");
+		// Relativo a hoje: a lista de clientes conta os dias a partir da data de verdade.
+		const dia = new Date();
+		const fim = isoDoDia(new Date(dia.getTime() + 40 * 86_400_000));
+		await db.insert(contrato).values({ clienteId, inicio: "2026-01-01", fim });
 		await cfg.salvarRegras(direcao, { "aviso.contrato_dias": 30 });
 		expect((await rotinas.avisarContratos(dia)).avisos).toBe(0);
 		expect((await clientes.listarClientes(direcao)).find((c) => c.id === clienteId)?.vencendo).toBe(false);

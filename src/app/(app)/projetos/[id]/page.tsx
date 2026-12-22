@@ -2,7 +2,7 @@ import { ChevronRight, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { SeloSaude } from "@/components/clientes/visual";
+import { SeloNaLixeira, SeloSaude } from "@/components/clientes/visual";
 import { PastaNoDrive } from "@/components/pasta-drive";
 import { arquivosDoProjeto } from "@/lib/arquivos";
 import { pessoasAtivas } from "@/lib/clientes";
@@ -159,6 +159,7 @@ export default async function Projeto({ params, searchParams }: PageProps<"/proj
 				{aba === "pautas" && (
 					<AbaPautas
 						projetoId={id}
+						projetoExcluido={Boolean(p.excluidoEm)}
 						pautas={dados.pautas.map((x) => ({ ...x, excluidoEm: x.excluidoEm?.toISOString() ?? null }))}
 						podeEditar={podeEditar && !arquivado}
 						podeApagarDeVez={pode(eu.perfil, "lixeira.apagar_antes")}
@@ -202,9 +203,15 @@ export default async function Projeto({ params, searchParams }: PageProps<"/proj
 				<div className="flex flex-col gap-3 rounded-2xl border border-borda bg-cartao p-5">
 					<div className="flex items-center justify-between gap-2">
 						<h2 className="font-semibold text-base">Saúde do projeto</h2>
-						<SeloSaude saude={p.status === "concluido" ? "concluido" : saude.saude} />
+						{p.excluidoEm ? (
+							<SeloNaLixeira />
+						) : (
+							<SeloSaude saude={p.status === "concluido" ? "concluido" : saude.saude} />
+						)}
 					</div>
-					<p className="text-[13px] text-texto-3 leading-relaxed">{saude.motivo}</p>
+					<p className="text-[13px] text-texto-3 leading-relaxed">
+						{p.excluidoEm ? "Fora da conta de prazos enquanto estiver na lixeira." : saude.motivo}
+					</p>
 					<Barra nome="Pontualidade" valor={saude.pontualidade} />
 					<Barra nome="Refação" valor={saude.refacao} invertida />
 					<div className="flex justify-between text-[13px]">

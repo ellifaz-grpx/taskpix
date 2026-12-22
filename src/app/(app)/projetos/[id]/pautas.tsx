@@ -78,6 +78,7 @@ function Etapa({ p }: { p: Pauta }) {
 
 export function AbaPautas({
 	projetoId,
+	projetoExcluido,
 	pautas,
 	podeEditar,
 	podeApagarDeVez,
@@ -87,6 +88,8 @@ export function AbaPautas({
 	pessoas,
 }: {
 	projetoId: string;
+	/** Projeto na lixeira: nenhuma pauta dele conta como atrasada. */
+	projetoExcluido: boolean;
 	pautas: Pauta[];
 	podeEditar: boolean;
 	podeApagarDeVez: boolean;
@@ -101,7 +104,8 @@ export function AbaPautas({
 	const [editando, setEditando] = useState<Pauta | "nova" | null>(null);
 	const [apagando, setApagando] = useState<Pauta | null>(null);
 	const hoje = isoDoDia(new Date());
-	const atrasada = (p: Pauta) => !p.excluidoEm && p.status !== "concluida" && Boolean(p.prazo && p.prazo < hoje);
+	const atrasada = (p: Pauta) =>
+		!projetoExcluido && !p.excluidoEm && p.status !== "concluida" && Boolean(p.prazo && p.prazo < hoje);
 	const doFiltro: Record<Filtro, (p: Pauta) => boolean> = {
 		abertas: (p) => !p.excluidoEm && p.status !== "concluida",
 		atrasadas: atrasada,

@@ -356,14 +356,17 @@ await db.insert(s.clienteContato).values([
 	{ clienteId: cafe.id, nome: "Contato Café Aroma", cargo: "Proprietária", principal: true },
 ]);
 
-await db.insert(s.contrato).values([
-	{ clienteId: esb.id, inicio: dia(-345), fim: dia(21), valorMensal: "4800.00" }, // vence em 21 dias: aviso de 60 dias
-	{ clienteId: serra.id, inicio: dia(-160), fim: dia(200), valorMensal: "3200.00" },
-	{ clienteId: vitta.id, inicio: dia(-280), fim: dia(80), valorMensal: "3200.00" },
-	{ clienteId: cafe.id, inicio: dia(-340), fim: dia(26), valorMensal: "1800.00" },
-	{ clienteId: otica.id, inicio: dia(-320), fim: dia(41), valorMensal: "1500.00" },
-	{ clienteId: pilates.id, inicio: dia(-100), fim: dia(265), valorMensal: "1200.00" },
-]);
+const contratosCriados = await db
+	.insert(s.contrato)
+	.values([
+		{ clienteId: esb.id, inicio: dia(-345), fim: dia(21), valorMensal: "4800.00" }, // vence em 21 dias: aviso de 60 dias
+		{ clienteId: serra.id, inicio: dia(-160), fim: dia(200), valorMensal: "3200.00" },
+		{ clienteId: vitta.id, inicio: dia(-280), fim: dia(80), valorMensal: "3200.00" },
+		{ clienteId: cafe.id, inicio: dia(-340), fim: dia(26), valorMensal: "1800.00" },
+		{ clienteId: otica.id, inicio: dia(-320), fim: dia(41), valorMensal: "1500.00" },
+		{ clienteId: pilates.id, inicio: dia(-100), fim: dia(265), valorMensal: "1200.00" },
+	])
+	.returning({ id: s.contrato.id, clienteId: s.contrato.clienteId });
 
 await db.insert(s.clienteStatusHistorico).values([
 	{
@@ -967,6 +970,7 @@ const avisosExemplo = [
 		evento: "contrato_vencendo" as const,
 		titulo: "Contrato de Educação Sul Brasil vence em 21 dias",
 		href: `/clientes/${esb.id}`,
+		dados: { contratoId: contratosCriados.find((c) => c.clienteId === esb.id)?.id },
 		criadoEm: momento(0, 8),
 	},
 ].filter((x) => !!x);
