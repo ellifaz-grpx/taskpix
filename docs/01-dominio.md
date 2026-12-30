@@ -88,6 +88,7 @@ Existem dois portfólios: o geral da agência e o de cada cliente. Os dois usam 
 ## Pautas e criativos
 
 - **Formatos:** Reels (9:16), Post/Feed (4:5), Carrossel (4:5, várias telas), Stories (9:16), Anúncio. A tela do criativo se adapta ao formato: prévia, abas (Roteiro ou Copy, Edição ou Design, Legenda), checklist de entrega e forma de comentar (no tempo do vídeo, com pino na arte ou por tela do carrossel).
+- **Mudar o formato:** Direção e Gestores trocam o formato pela etiqueta no topo do criativo ou pelo lápis. Nome, checklist padrão e rótulos do roteiro passam para o formato novo; textos, legenda, versões, comentários, horas e passo continuam, e a troca fica no histórico. Não dá para mudar enquanto o criativo está em Aprovação (o cliente está vendo a peça). Tarefa não vira criativo, nem o contrário.
 - **Estratégia da peça:** todo criativo tem Editoria, Objetivo e Público-alvo, que também aparecem no portal.
 - **Publicação:** data e horário de publicação do criativo.
 - **Versões:** cada envio ao portal gera uma versão (v1, v2…), com o que mudou e os ajustes pedidos.

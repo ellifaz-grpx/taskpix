@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, ne } from "drizzle-orm";
 import { db } from "@/db";
 import {
 	cliente,
@@ -65,6 +65,7 @@ async function base() {
 				em: criativoTransicao.em,
 			})
 			.from(criativoTransicao)
+			.where(ne(criativoTransicao.tipo, "formato")) // não é movimento: não conta tempo nem participação
 			.orderBy(asc(criativoTransicao.em)),
 		db
 			.select({

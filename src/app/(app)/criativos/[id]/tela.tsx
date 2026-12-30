@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState, useTransition } from "react";
@@ -11,7 +11,7 @@ import { Iniciais } from "@/components/clientes/visual";
 import { PastaNoDrive } from "@/components/pasta-drive";
 import { ListaDeArquivos } from "@/components/producao/arquivos";
 import { CaixaDeComentario, ListaDeComentarios } from "@/components/producao/comentarios";
-import { AcoesDoCriativo } from "@/components/producao/editar-criativo";
+import { AcoesDoCriativo, type CriativoEditavel, EditarCriativoModal } from "@/components/producao/editar-criativo";
 import { Historico, textoDaTransicao } from "@/components/producao/historico";
 import { Cronometro, duracao, type RegistroTela } from "@/components/producao/horas";
 import { AvisoCliente, BarraDeFases, IconeBandeja } from "@/components/producao/visual";
@@ -118,7 +118,16 @@ export function TelaCriativo({
 	pecas: Peca[];
 	material: Peca[];
 	comentarios: Comentario[];
-	historico: { id: string; de: string | null; para: string; tipo: string; em: string; por: string }[];
+	historico: {
+		id: string;
+		de: string | null;
+		para: string;
+		etapaDe: string | null;
+		etapaPara: string | null;
+		tipo: string;
+		em: string;
+		por: string;
+	}[];
 	horas: RegistroTela[];
 	pessoas: { id: string; nome: string; pct?: number | null }[];
 	editorias: string[];
@@ -136,6 +145,7 @@ export function TelaCriativo({
 	const [tela, setTela] = useState(0);
 	const [ancora, setAncora] = useState<Ancora | null>(null);
 	const [todos, setTodos] = useState(false);
+	const [editando, setEditando] = useState(false);
 	const video = useRef<HTMLVideoElement | null>(null);
 	const fase = faseDo(c.status);
 	const versao = versoes.find((v) => v.id === versaoId);
@@ -195,6 +205,18 @@ export function TelaCriativo({
 	}
 
 	const rotuloAtual = rotuloDaAncora(ancora, c.tipo);
+	const paraEditar: CriativoEditavel = {
+		id: c.id,
+		nome: c.nome,
+		tipo: c.tipo,
+		status: c.status,
+		tema: c.tema,
+		responsavelId: c.responsavel?.id ?? null,
+		prazo: c.prazo,
+		editoria: c.editoria || null,
+		objetivo: c.objetivo || null,
+		publicoAlvo: c.publicoAlvo || null,
+	};
 
 	return (
 		<div className="mx-auto flex max-w-[1400px] flex-wrap items-start gap-6">
@@ -217,17 +239,7 @@ export function TelaCriativo({
 						<span className="flex shrink-0 items-center gap-1">
 							{podeGerir && editavel && (
 								<AcoesDoCriativo
-									criativo={{
-										id: c.id,
-										nome: c.nome,
-										tipo: c.tipo,
-										tema: c.tema,
-										responsavelId: c.responsavel?.id ?? null,
-										prazo: c.prazo,
-										editoria: c.editoria || null,
-										objetivo: c.objetivo || null,
-										publicoAlvo: c.publicoAlvo || null,
-									}}
+									criativo={paraEditar}
 									pessoas={pessoas}
 									editorias={editorias}
 									depois={pauta.interna ? `/projetos/${projeto.id}` : `/pautas/${pauta.id}`}
@@ -284,10 +296,32 @@ export function TelaCriativo({
 									Na lixeira
 								</span>
 							)}
-							<span className="rounded-[10px] bg-secondary px-3.5 py-2 font-semibold text-[13px]">
-								{ROTULO_TIPO[c.tipo]}{" "}
-								{c.tipo !== "tarefa" && <span className="font-normal text-suave">{PROPORCAO[c.tipo]}</span>}
-							</span>
+							{podeGerir && editavel && c.tipo !== "tarefa" ? (
+								<button
+									type="button"
+									title="Mudar o formato"
+									aria-label={`Formato: ${ROTULO_TIPO[c.tipo]}. Mudar o formato`}
+									aria-haspopup="dialog"
+									onClick={() => setEditando(true)}
+									className="inline-flex items-center gap-1.5 rounded-[10px] bg-secondary px-3.5 py-2 font-semibold text-[13px] hover:bg-destaque-bg hover:text-destaque"
+								>
+									{ROTULO_TIPO[c.tipo]} <span className="font-normal text-suave">{PROPORCAO[c.tipo]}</span>
+									<ChevronDown className="size-3.5" aria-hidden />
+								</button>
+							) : (
+								<span className="rounded-[10px] bg-secondary px-3.5 py-2 font-semibold text-[13px]">
+									{ROTULO_TIPO[c.tipo]}{" "}
+									{c.tipo !== "tarefa" && <span className="font-normal text-suave">{PROPORCAO[c.tipo]}</span>}
+								</span>
+							)}
+							{editando && (
+								<EditarCriativoModal
+									criativo={paraEditar}
+									pessoas={pessoas}
+									editorias={editorias}
+									fechar={() => setEditando(false)}
+								/>
+							)}
 						</span>
 					</div>
 					{c.tipo === "tarefa" && c.etapas ? (

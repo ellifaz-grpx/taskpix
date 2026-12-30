@@ -1,8 +1,18 @@
 import { and, eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { db } from "@/db";
-import { cliente, comentario, criativo, liberacao, type membro, notificacao, pauta, projetoMembro } from "@/db/schema";
-import type { Ator } from "@/lib/fluxo";
+import {
+	cliente,
+	comentario,
+	criativo,
+	criativoTransicao,
+	liberacao,
+	type membro,
+	notificacao,
+	pauta,
+	projetoMembro,
+} from "@/db/schema";
+import { type Ator, CHECKLIST_PADRAO } from "@/lib/fluxo";
 import { limparBanco } from "@/testes/banco";
 
 vi.mock("@/lib/fila", () => ({ enfileirarEmail: async () => {} }));
@@ -12,6 +22,7 @@ const clientes = await import("@/lib/clientes");
 const projetos = await import("@/lib/projetos");
 const criativos = await import("@/lib/criativos");
 const pautas = await import("@/lib/pautas");
+const { meuDia } = await import("@/lib/meu-dia");
 
 const SENHA = "senha1234";
 type Pessoa = Ator & { nome: string };
@@ -335,6 +346,68 @@ describe("editar e excluir", () => {
 		// Quem passa a cuidar entra na equipe do projeto.
 		const equipe = await db.select().from(projetoMembro).where(eq(projetoMembro.projetoId, projetoId));
 		expect(equipe.map((m) => m.membroId)).toContain(ursula.membroId);
+	});
+
+	it("carrossel vira reels: nome, checklist e rótulos acompanham; textos, passo e versão ficam", async () => {
+		const { pautaId } = await cenario();
+		const c = await criativos.criarCriativo(gestor, pautaId, { tipo: "carrossel", tema: "Natal" });
+		await criativos.moverCriativo(gestor, c.id, { tipo: "atalho", para: "design" });
+		await criativos.novaVersao(gestor, c.id, "primeira arte");
+		await criativos.salvarConteudoCriativo(gestor, c.id, {
+			legenda: "Boas festas",
+			blocos: [
+				{ rotulo: "Tela 1", texto: "Capa", nota: "Visual: árvore" },
+				{ rotulo: "Encerramento", texto: "Fim", nota: "" },
+			],
+			checklist: [
+				{ item: "Capa com gancho claro", feito: true },
+				{ item: "Conferir com o cliente", feito: true },
+			],
+		});
+		await expect(criativos.editarCriativo(ursula, c.id, { tipo: "reels", tema: "Natal" })).rejects.toThrow(
+			"Só Direção e Gestores",
+		);
+		await criativos.editarCriativo(gestor, c.id, { tipo: "reels", tema: "Ano Novo" });
+		const x = await criativos.criativoCompleto(c.id);
+		expect(x?.c).toMatchObject({ tipo: "reels", nome: "Reels de Ano Novo", status: "design", legenda: "Boas festas" });
+		expect(x?.c.blocos).toEqual([
+			{ rotulo: "Cena 1", texto: "Capa", nota: "Visual: árvore" },
+			{ rotulo: "Encerramento", texto: "Fim", nota: "" },
+		]);
+		expect(x?.c.checklist).toEqual([
+			...CHECKLIST_PADRAO.reels.map((item) => ({ item, feito: false })),
+			{ item: "Conferir com o cliente", feito: true },
+		]);
+		expect(x?.versoes).toHaveLength(1);
+		expect(x?.historico[0]).toMatchObject({ tipo: "formato", etapaDe: "Carrossel", etapaPara: "Reels" });
+		// Salvar de novo com o mesmo formato não repete o histórico.
+		await criativos.editarCriativo(gestor, c.id, { tipo: "reels", tema: "Ano Novo" });
+		expect((await criativos.historicoDosCriativos([c.id])).filter((h) => h.tipo === "formato")).toHaveLength(1);
+	});
+
+	it("não muda o formato com o cliente aprovando, nem de tarefa", async () => {
+		const { pautaId } = await cenario();
+		const c = await criativos.criarCriativo(gestor, pautaId, { tipo: "carrossel", tema: "Natal" });
+		await criativos.moverCriativo(gestor, c.id, { tipo: "atalho", para: "aprovacao" });
+		await expect(criativos.editarCriativo(gestor, c.id, { tipo: "reels", tema: "Outro" })).rejects.toThrow("Aprovação");
+		expect((await criativos.criativoCompleto(c.id))?.c).toMatchObject({ tipo: "carrossel", tema: "Natal" });
+		const t = await criativos.criarCriativo(gestor, pautaId, { tipo: "tarefa", tema: "Site" });
+		await expect(criativos.editarCriativo(gestor, t.id, { tipo: "reels", tema: "Site" })).rejects.toThrow("Tarefa");
+	});
+
+	it("mudar o formato não esconde o ajuste pendente do cliente", async () => {
+		const { pautaId } = await cenario();
+		const c = await criativos.criarCriativo(gestor, pautaId, {
+			tipo: "carrossel",
+			tema: "Natal",
+			responsavelId: gestor.membroId,
+		});
+		await db.update(criativo).set({ status: "revisao" }).where(eq(criativo.id, c.id));
+		await db
+			.insert(criativoTransicao)
+			.values({ criativoId: c.id, de: "aprovacao", para: "revisao", tipo: "ajuste_cliente" });
+		await criativos.editarCriativo(gestor, c.id, { tipo: "reels", tema: "Natal", responsavelId: gestor.membroId });
+		expect((await meuDia(gestor)).urgentes).toMatchObject([{ id: c.id, motivo: "ajuste" }]);
 	});
 
 	it("criativo excluído sai da lista e da pauta e volta ao restaurar", async () => {
