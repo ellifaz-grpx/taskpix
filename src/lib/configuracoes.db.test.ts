@@ -152,7 +152,7 @@ describe("portal do cliente", () => {
 			ids.push(id);
 		}
 		await db.insert(lista).values({ tipo: "motivo_refacao", valor: "Cores", ordem: 1 });
-		const envio = await portal.enviarAoPortal(gestor, p.id, { email: false });
+		const envio = await portal.enviarAoPortal(gestor, p.id);
 		return { token: tokenDe(envio.url) };
 	}
 

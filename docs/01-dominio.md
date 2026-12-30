@@ -97,6 +97,7 @@ Existem dois portfólios: o geral da agência e o de cada cliente. Os dois usam 
 ## Portal de aprovação
 
 - **Um link por pauta**, com todos os criativos que estão em Aprovação. O cliente aprova um a um ou usa "Aprovar os restantes".
+- **Quem manda o link é a equipe:** "Copiar link para o cliente", no criativo ou na pauta, cria (ou reaproveita) o link e copia. O sistema não envia o link ao cliente.
 - Criativo e legenda são aprovados juntos. A prévia imita o Instagram e a legenda fica embaixo.
 - **Sem login:** link com token longo e aleatório (guardar só o hash). Na primeira vez o cliente informa o nome. Cada decisão grava nome, data/hora e IP.
 - **O link vale 30 dias.** Expirado, mostra "Peça um novo link", e o pedido vira notificação para quem atende o cliente.

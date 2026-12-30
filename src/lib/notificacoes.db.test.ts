@@ -113,7 +113,7 @@ async function noPortal() {
 		});
 		cs.push(id);
 	}
-	const envio = await portal.enviarAoPortal(gestor, c.pautaId, { email: false });
+	const envio = await portal.enviarAoPortal(gestor, c.pautaId);
 	const token = tokenDe(envio.url);
 	const aberto = await portal.abrirPortal(token);
 	if (aberto.estado !== "aberto") throw new Error(aberto.estado);

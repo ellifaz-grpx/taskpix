@@ -8,6 +8,7 @@ import type { StatusCriativo } from "@/lib/fluxo";
 import { isoDoDia } from "@/lib/formato";
 import { opcoesDeLista } from "@/lib/pautas";
 import { pode } from "@/lib/permissoes";
+import { motivoSemLinkDoCriativo } from "@/lib/portal";
 import { exigirSessao } from "@/lib/sessao";
 import { TelaCriativo } from "./tela";
 
@@ -47,6 +48,11 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 			})),
 		),
 	]);
+	const editavel = !c.lixeira && c.cliente.status !== "arquivado";
+	const linkDoCliente =
+		editavel && c.c.status === "aprovacao" && pode(eu.perfil, "criativo.atribuir")
+			? { motivo: await motivoSemLinkDoCriativo(c.pauta.id, id) }
+			: null;
 	const pub = c.c.publicacaoEm;
 	return (
 		<TelaCriativo
@@ -95,7 +101,8 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 			objetivos={objetivos}
 			podeGerir={podeGerir}
 			podeAtribuir={pode(eu.perfil, "criativo.atribuir")}
-			editavel={!c.lixeira && c.cliente.status !== "arquivado"}
+			editavel={editavel}
+			linkDoCliente={linkDoCliente}
 			lixeira={c.lixeira}
 			criativoExcluido={!!c.c.excluidoEm && !c.pauta.excluidoEm && !c.projeto.excluidoEm && !c.cliente.excluidoEm}
 		/>
