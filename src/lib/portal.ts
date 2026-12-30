@@ -20,7 +20,7 @@ import {
 import { urlDeVisualizacao } from "@/lib/armazenamento";
 import { cifrar, decifrar, gerarToken, hashDoToken } from "@/lib/cifra";
 import { opcaoDoPortal, regra } from "@/lib/configuracoes";
-import { emailLembretePortal, emailPortal } from "@/lib/email/modelos";
+import { emailLembretePortal } from "@/lib/email/modelos";
 import { ErroDeRegra } from "@/lib/erros";
 import { Ancora, primeiraMensagem } from "@/lib/esquemas";
 import { enfileirarEmail } from "@/lib/fila";
@@ -33,7 +33,7 @@ import {
 	statusDaEtapa,
 	type TipoCriativo,
 } from "@/lib/fluxo";
-import { dataCompleta, plural } from "@/lib/formato";
+import { plural } from "@/lib/formato";
 import { notificar } from "@/lib/notificacoes";
 import { garantir } from "@/lib/permissoes";
 
@@ -177,10 +177,12 @@ async function contatoPrincipal(ex: Ex, clienteId: string) {
 // ── Enviar ao portal (equipe) ──────────────────────────────────────────
 
 /**
- * Manda ao portal a última versão de cada criativo em Aprovação.
- * Reaproveita o link ativo da pauta (renova os 30 dias); sem link ativo, cria um novo.
+ * Coloca no portal a última versão de cada criativo em Aprovação e devolve o link para a equipe copiar.
+ * Nada é mandado ao cliente: quem copia manda pelo canal que quiser.
+ * Reaproveita o link ativo da pauta (com criativo novo, renova os 30 dias); sem link ativo, cria um novo.
+ * Com `criativoId` (copiado de dentro do criativo), recusa se aquele criativo não puder ir.
  */
-export async function enviarAoPortal(ator: Ator, pautaId: string, opcoes: { email: boolean }) {
+export async function enviarAoPortal(ator: Ator, pautaId: string, criativoId?: string) {
 	garantir(ator, "criativo.atribuir");
 	const agora = new Date();
 	const validade = await regra("portal.validade_dias");
@@ -190,20 +192,27 @@ export async function enviarAoPortal(ator: Ator, pautaId: string, opcoes: { emai
 		const motivo = motivoSemPortal(p);
 		if (motivo) throw new ErroDeRegra(motivo);
 		const todos = await prontosParaEnviar(tx, pautaId);
+		if (criativoId) {
+			const este = todos.find((x) => x.criativoId === criativoId);
+			if (!este) throw new ErroDeRegra("Este criativo não está em Aprovação.");
+			if (este.motivo) throw new ErroDeRegra(este.motivo);
+		}
 		const lista = todos.filter((x) => !x.noPortal);
 		const vao = lista.filter((x) => !x.motivo);
+		const pulados = lista.filter((x) => x.motivo);
+		let link = await linkAtivo(tx, pautaId, agora);
 		if (!vao.length) {
+			// Tudo o que pode ir já está no link: só devolve o mesmo.
+			if (link && todos.some((x) => x.noPortal))
+				return { token: decifrar(link.tokenCifrado), expiraEm: link.expiraEm, vao, pulados };
 			const comMotivo = lista.find((x) => x.motivo);
 			throw new ErroDeRegra(
 				comMotivo
 					? `Nenhum criativo pronto. ${comMotivo.nome}: ${comMotivo.motivo}`
-					: todos.length
-						? "Os criativos em Aprovação já estão no portal. Copie o link para mandar de novo."
-						: "Nenhum criativo em Aprovação nesta pauta. Envie os criativos para aprovação antes.",
+					: "Nenhum criativo em Aprovação nesta pauta. Envie os criativos para aprovação antes.",
 			);
 		}
 		const expiraEm = new Date(agora.getTime() + validade * DIA);
-		let link = await linkAtivo(tx, pautaId, agora);
 		let token: string;
 		if (link) {
 			token = decifrar(link.tokenCifrado);
@@ -231,42 +240,29 @@ export async function enviarAoPortal(ator: Ator, pautaId: string, opcoes: { emai
 			.insert(portalLinkVersao)
 			.values(vao.map((x) => ({ portalLinkId: link.id, versaoId: x.versaoId as string })))
 			.onConflictDoNothing();
-		const contato = opcoes.email ? await contatoPrincipal(tx, p.clienteId) : null;
-		return { p, token, expiraEm, vao, pulados: lista.filter((x) => x.motivo), contato };
+		return { token, expiraEm, vao, pulados };
 	});
-	const url = urlDoPortal(r.token);
-	if (r.contato) {
-		await enfileirarEmail(
-			emailPortal({
-				para: r.contato.email,
-				contato: r.contato.nome,
-				cliente: r.p.cliente,
-				pauta: r.p.titulo,
-				quantos: r.vao.length,
-				url,
-				validoAte: dataCompleta(r.expiraEm),
-			}),
-		);
-	}
 	return {
-		url,
+		url: urlDoPortal(r.token),
 		expiraEm: r.expiraEm.toISOString(),
 		enviados: r.vao.map((x) => x.nome),
 		pulados: r.pulados.map((x) => ({ nome: x.nome, motivo: x.motivo as string })),
-		emailPara: r.contato?.email ?? null,
-		semEmail: opcoes.email && !r.contato,
 	};
+}
+
+/** Na tela do criativo em Aprovação: por que o link não pode ser copiado agora (null = pode). */
+export async function motivoSemLinkDoCriativo(pautaId: string, criativoId: string): Promise<string | null> {
+	const p = await pautaComCliente(db, pautaId);
+	if (!p) return "Pauta não encontrada.";
+	const este = (await prontosParaEnviar(db, pautaId)).find((x) => x.criativoId === criativoId);
+	return motivoSemPortal(p) ?? (este ? este.motivo : "Este criativo não está em Aprovação.");
 }
 
 /** Painel do portal na tela da pauta: link ativo, o que o cliente decidiu e o que dá para enviar. */
 export async function painelDoPortal(pautaId: string) {
 	const p = await pautaComCliente(db, pautaId);
 	if (!p) return null;
-	const [link, prontos, contato] = await Promise.all([
-		linkAtivo(db, pautaId),
-		prontosParaEnviar(db, pautaId),
-		contatoPrincipal(db, p.clienteId),
-	]);
+	const [link, prontos] = await Promise.all([linkAtivo(db, pautaId), prontosParaEnviar(db, pautaId)]);
 	const [ultimo] = link
 		? [link]
 		: await db
@@ -278,7 +274,6 @@ export async function painelDoPortal(pautaId: string) {
 	const itens = ultimo ? await itensDoLink(db, ultimo.id) : [];
 	return {
 		motivo: motivoSemPortal(p),
-		contato: contato?.email ?? null,
 		prontos: prontos.filter((x) => !x.noPortal).map((x) => ({ nome: x.nome, motivo: x.motivo })),
 		link: ultimo
 			? {
