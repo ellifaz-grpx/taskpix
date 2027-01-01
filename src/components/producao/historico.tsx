@@ -17,6 +17,7 @@ const VERBO: Record<string, string> = {
 	ajuste_cliente: "pediu ajuste",
 	aprovado_cliente: "aprovou",
 	reatribuir: "trocou o responsável",
+	formato: "mudou o formato",
 };
 
 /** Frase de uma transição: "Carla puxou para si · Preparação → Captação". */
@@ -28,6 +29,7 @@ export function textoDaTransicao(t: {
 	etapaPara?: string | null;
 }) {
 	const verbo = VERBO[t.tipo] ?? t.tipo;
+	if (t.tipo === "formato") return `${verbo} · ${t.etapaDe} → ${t.etapaPara}`;
 	// Tarefa: as etapas têm nome próprio.
 	if (t.etapaPara) {
 		if (t.tipo === "criar") return `${verbo} a tarefa`;

@@ -120,6 +120,13 @@
       "when": 1797478831208,
       "tag": "0016_etapas_da_tarefa",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798643424811,
+      "tag": "0017_mudar_formato",
+      "breakpoints": true
     }
   ]
 }

@@ -79,6 +79,7 @@ export const tipoTransicaoEnum = pgEnum("tipo_transicao", [
 	"ajuste_cliente",
 	"aprovado_cliente",
 	"reatribuir",
+	"formato",
 ]);
 export const statusConviteEnum = pgEnum("status_convite", ["pendente", "aceito", "cancelado"]);
 export const decisaoEnum = pgEnum("decisao", ["aprovado", "ajuste"]);
@@ -429,7 +430,7 @@ export const criativoTransicao = pgTable(
 		de: statusCriativoEnum(),
 		para: statusCriativoEnum().notNull(),
 		tipo: tipoTransicaoEnum().notNull(),
-		/** Tarefa: nomes das etapas (o status sozinho não diz "Fazendo → Revisão"). */
+		/** Tarefa: nomes das etapas (o status sozinho não diz "Fazendo → Revisão"). Tipo "formato": o formato antigo e o novo. */
 		etapaDe: text(),
 		etapaPara: text(),
 		por: uuid().references(() => membro.id), // null = cliente pelo portal

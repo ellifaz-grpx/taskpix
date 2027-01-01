@@ -37,16 +37,21 @@ import {
 	type Ator,
 	aplicarAcao,
 	areaDoRecebimento,
+	blocosNoFormato,
 	CHECKLIST_PADRAO,
+	checklistNoFormato,
 	ETAPAS_PADRAO,
 	type EtapaTarefa,
 	estaNaBandeja,
+	type FormatoCriativo,
 	motivoParaNaoMoverTarefa,
+	motivoParaNaoMudarFormato,
 	motivoParaNaoPermitir,
 	nomeDoCriativo,
 	PASSOS,
 	type Passo,
 	proximoStatus,
+	ROTULO_TIPO,
 	rotuloDaEtapa,
 	type StatusCriativo,
 	statusDaEtapa,
@@ -436,14 +441,47 @@ export async function salvarGestaoCriativo(ator: Ator, criativoId: string, dados
 }
 
 /**
- * Lápis do criativo (listas, kanban e topo da tela): tema, responsável, prazo e estratégia de uma vez.
- * O formato não muda depois de criado (docs/decisoes.md).
+ * Troca o formato (ex.: carrossel → reels) sem perder o que já foi feito: textos, legenda, versões,
+ * comentários, horas e passo ficam. Nome, checklist e rótulos do roteiro acompanham o formato novo.
  */
+async function mudarFormato(ator: Ator, criativoId: string, para: FormatoCriativo) {
+	await db.transaction(async (tx) => {
+		const x = await contexto(tx, criativoId, true);
+		exigirEditavel(x);
+		const de = x.c.tipo;
+		if (de === para) return;
+		const status = x.c.status as StatusCriativo;
+		const motivo = motivoParaNaoMudarFormato({ tipo: de, status }, para);
+		if (motivo) throw new ErroDeRegra(motivo);
+		await tx
+			.update(criativo)
+			.set({
+				tipo: para,
+				nome: nomeDoCriativo(para, x.c.tema),
+				checklist: checklistNoFormato(x.c.checklist ?? [], de, para),
+				blocos: blocosNoFormato(x.c.blocos ?? [], de, para),
+			})
+			.where(eq(criativo.id, criativoId));
+		await tx.insert(criativoTransicao).values({
+			criativoId,
+			de: status,
+			para: status,
+			tipo: "formato",
+			por: ator.membroId,
+			etapaDe: ROTULO_TIPO[de],
+			etapaPara: ROTULO_TIPO[para],
+		});
+	});
+}
+
+/** Lápis do criativo (listas, kanban e topo da tela): formato, tema, responsável, prazo e estratégia de uma vez. */
 export async function editarCriativo(ator: Ator, criativoId: string, dados: DadosEditarCriativo) {
 	garantir(ator, "cadastro.criar", "Só Direção e Gestores editam o cadastro do criativo.");
 	const r = EditarCriativo.safeParse(dados);
 	if (!r.success) throw new ErroDeRegra(primeiraMensagem(r.error));
-	const { responsavelId, prazo, ...conteudo } = r.data;
+	const { tipo, responsavelId, prazo, ...conteudo } = r.data;
+	// Primeiro o formato: o nome salvo com o tema já sai com o rótulo novo.
+	if (tipo) await mudarFormato(ator, criativoId, tipo);
 	await salvarConteudoCriativo(ator, criativoId, conteudo);
 	return salvarGestaoCriativo(ator, criativoId, { responsavelId: responsavelId ?? null, prazo: prazo ?? "" });
 }

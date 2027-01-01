@@ -56,6 +56,7 @@ export default async function PaginaCriativo({ params }: PageProps<"/criativos/[
 	const pub = c.c.publicacaoEm;
 	return (
 		<TelaCriativo
+			key={c.c.tipo} // trocou o formato: roteiro, checklist e prévia recomeçam do que está salvo
 			eu={{ membroId: eu.membroId, perfil: eu.perfil, areas: eu.areas }}
 			criativo={{
 				id: c.c.id,

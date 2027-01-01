@@ -152,7 +152,8 @@ export type TipoTransicao =
 	| "atalho"
 	| "ajuste_cliente"
 	| "aprovado_cliente"
-	| "reatribuir";
+	| "reatribuir"
+	| "formato";
 
 export type Movimento = { para: StatusCriativo; responsavelId: string | null; tipo: TipoTransicao };
 
@@ -277,6 +278,52 @@ export const CHECKLIST_PADRAO: Record<TipoCriativo, string[]> = {
 	],
 	tarefa: [],
 };
+
+/** Retorna null se pode trocar o formato para `para`, ou o motivo (docs/01-dominio.md → Pautas e criativos). */
+export function motivoParaNaoMudarFormato(
+	c: { tipo: TipoCriativo; status: StatusCriativo },
+	para: TipoCriativo,
+): string | null {
+	if (para === c.tipo) return null;
+	if (ehTarefa(c.tipo) || ehTarefa(para)) return "Tarefa e criativo têm fluxos diferentes: crie um item novo.";
+	if (c.status === "aprovacao")
+		return "O cliente está aprovando este criativo no portal. Tire da Aprovação antes de mudar o formato.";
+	return null;
+}
+
+/**
+ * Checklist depois de trocar o formato: saem os itens padrão do formato antigo, entram os do novo.
+ * Item que vale nos dois mantém a marcação, e o que a equipe acrescentou continua no fim da lista.
+ */
+export function checklistNoFormato<T extends { item: string; feito: boolean }>(
+	atual: T[],
+	de: TipoCriativo,
+	para: TipoCriativo,
+): { item: string; feito: boolean }[] {
+	const novos = CHECKLIST_PADRAO[para];
+	const feitos = new Set(atual.filter((k) => k.feito).map((k) => k.item));
+	return [
+		...novos.map((item) => ({ item, feito: feitos.has(item) })),
+		...atual.filter((k) => !CHECKLIST_PADRAO[de].includes(k.item) && !novos.includes(k.item)),
+	];
+}
+
+/** Rótulos que o sistema sugere (ou o tempo da cena): só fazem sentido no formato em que nasceram. */
+const ROTULO_DO_FORMATO = /^(|(tela|cena|texto) \d+|título|apoio|chamada|texto|\d+:\d{2}(\s*[–-]\s*\d+:\d{2})?)$/i;
+
+/**
+ * Roteiro/copy depois de trocar o formato: textos e notas ficam, só o rótulo acompanha
+ * ("Tela 1" vira "Cena 1"). Rótulo escrito pela equipe não muda.
+ */
+export function blocosNoFormato<T extends { rotulo: string }>(blocos: T[], de: TipoCriativo, para: TipoCriativo): T[] {
+	const aba = abasDoTipo(para).roteiro;
+	if (abasDoTipo(de).roteiro === aba) return blocos;
+	return blocos.map((b, i) =>
+		ROTULO_DO_FORMATO.test(b.rotulo.trim())
+			? { ...b, rotulo: aba === "Roteiro" ? `Cena ${i + 1}` : blocoNovo(para, i).rotulo }
+			: b,
+	);
+}
 
 /**
  * Arrastar no kanban para uma coluna (passo ou fase) vira uma ação normal:

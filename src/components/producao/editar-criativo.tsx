@@ -10,13 +10,23 @@ import { Button } from "@/components/ui/button";
 import { Campo, Select } from "@/components/ui/campos";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { nomeDoCriativo, ROTULO_TIPO, type TipoCriativo } from "@/lib/fluxo";
+import {
+	ehTarefa,
+	type FormatoCriativo,
+	motivoParaNaoMudarFormato,
+	nomeDoCriativo,
+	ROTULO_TIPO,
+	type StatusCriativo,
+	TIPOS_CRIATIVO,
+	type TipoCriativo,
+} from "@/lib/fluxo";
 import { cn } from "@/lib/utils";
 
 export type CriativoEditavel = {
 	id: string;
 	nome: string;
 	tipo: TipoCriativo;
+	status: StatusCriativo;
 	tema: string;
 	responsavelId: string | null;
 	prazo: string | null;
@@ -25,7 +35,7 @@ export type CriativoEditavel = {
 	publicoAlvo: string | null;
 };
 
-/** Lápis do criativo: tema (o nome muda junto), responsável, prazo e estratégia. O formato não muda. */
+/** Lápis do criativo: formato e tema (o nome muda junto), responsável, prazo e estratégia. */
 export function EditarCriativoModal({
 	criativo: c,
 	pessoas,
@@ -41,6 +51,10 @@ export function EditarCriativoModal({
 	const router = useRouter();
 	const [salvando, iniciar] = useTransition();
 	const [erro, setErro] = useState<string | null>(null);
+	const [tipo, setTipo] = useState<TipoCriativo>(c.tipo);
+	const mudouFormato = tipo !== c.tipo;
+	// Mesmo motivo para qualquer outro formato: testa com um diferente do atual.
+	const motivoFormato = motivoParaNaoMudarFormato(c, c.tipo === "reels" ? "post" : "reels");
 	const [d, setD] = useState({
 		tema: c.tema,
 		responsavelId: c.responsavelId ?? "",
@@ -56,9 +70,13 @@ export function EditarCriativoModal({
 		e.preventDefault();
 		setErro(null);
 		iniciar(async () => {
-			const r = await acoes.editarCriativo(c.id, { ...d, responsavelId: d.responsavelId || null });
+			const r = await acoes.editarCriativo(c.id, {
+				...d,
+				...(mudouFormato ? { tipo: tipo as FormatoCriativo } : {}),
+				responsavelId: d.responsavelId || null,
+			});
 			if (!r.ok) return setErro(r.erro);
-			toast(`${nomeDoCriativo(c.tipo, d.tema)} salvo`);
+			toast(`${nomeDoCriativo(tipo, d.tema)} salvo`);
 			fechar();
 			router.refresh();
 		});
@@ -70,12 +88,45 @@ export function EditarCriativoModal({
 				<form onSubmit={salvar} className="flex flex-col gap-4">
 					<DialogTitle>Editar criativo</DialogTitle>
 					<DialogDescription>
-						{ROTULO_TIPO[c.tipo]} · o nome fica <strong>{nomeDoCriativo(c.tipo, d.tema || "…")}</strong>
+						{ROTULO_TIPO[tipo]} · o nome fica <strong>{nomeDoCriativo(tipo, d.tema || "…")}</strong>
 					</DialogDescription>
 					{erro && (
 						<p role="alert" className="rounded-lg bg-erro-bg px-3 py-2 text-erro text-sm">
 							{erro}
 						</p>
+					)}
+					{!ehTarefa(c.tipo) && (
+						<fieldset className="flex flex-col gap-1.5" disabled={!!motivoFormato}>
+							<legend className="mb-1.5 font-medium text-[13px] text-texto-2">Formato</legend>
+							<div className="flex flex-wrap gap-2">
+								{TIPOS_CRIATIVO.map((t) => (
+									<label
+										key={t}
+										className={cn(
+											"rounded-full border px-3.5 py-1.5 text-sm has-focus-visible:ring-[3px] has-focus-visible:ring-ring/30",
+											tipo === t ? "border-texto bg-texto font-semibold text-white" : "border-input bg-cartao",
+											motivoFormato ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+										)}
+									>
+										<input
+											type="radio"
+											name={`${uid}-tipo`}
+											className="sr-only"
+											checked={tipo === t}
+											onChange={() => setTipo(t)}
+										/>
+										{ROTULO_TIPO[t]}
+									</label>
+								))}
+							</div>
+							{motivoFormato && <p className="text-[13px] text-texto-3">{motivoFormato}</p>}
+							{mudouFormato && (
+								<p role="status" className="rounded-lg bg-aviso-bg px-3 py-2 text-[13px] text-aviso">
+									O checklist de entrega passa a ser o de {ROTULO_TIPO[tipo]} e o roteiro ganha os rótulos do formato
+									novo. Textos, legenda, versões, comentários e etapa continuam.
+								</p>
+							)}
+						</fieldset>
 					)}
 					<Campo rotulo="Tema" htmlFor={`${uid}-t`}>
 						<Input id={`${uid}-t`} value={d.tema} onChange={(e) => muda("tema", e.target.value)} required autoFocus />
@@ -187,6 +238,7 @@ export const paraEdicao = (c: {
 	id: string;
 	nome: string;
 	tipo: TipoCriativo;
+	status: StatusCriativo;
 	tema: string;
 	responsavel: { id: string } | null;
 	prazo: string | null;
@@ -197,6 +249,7 @@ export const paraEdicao = (c: {
 	id: c.id,
 	nome: c.nome,
 	tipo: c.tipo,
+	status: c.status,
 	tema: c.tema,
 	responsavelId: c.responsavel?.id ?? null,
 	prazo: c.prazo,

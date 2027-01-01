@@ -66,7 +66,8 @@ export async function publicacoes(inicio: string, fim: string, clienteId?: strin
 					tipo: criativoTransicao.tipo,
 				})
 				.from(criativoTransicao)
-				.where(inArray(criativoTransicao.criativoId, ids))
+				// Trocar o formato não é movimento: não pode esconder o ajuste ou a aprovação do cliente.
+				.where(and(inArray(criativoTransicao.criativoId, ids), ne(criativoTransicao.tipo, "formato")))
 				.orderBy(criativoTransicao.criativoId, desc(criativoTransicao.em))
 		: [];
 	const ultima = new Map(ultimas.map((u) => [u.criativoId, u.tipo]));

@@ -24,7 +24,7 @@ export async function meuDia(eu: Ator, agora = new Date()) {
 	const atrasados = minhaPauta.filter((c) => c.prazo && c.prazo < hoje);
 	const vencem = minhaPauta.filter((c) => c.prazo && c.prazo >= hoje && c.prazo <= em3);
 
-	// Ajuste do cliente pendente: em Revisão e a última transição foi o ajuste.
+	// Ajuste do cliente pendente: em Revisão e a última transição foi o ajuste (trocar o formato não conta).
 	const emRevisao = minhaPauta.filter((c) => c.status === "revisao").map((c) => c.id);
 	const ultimas = emRevisao.length
 		? await db
@@ -33,7 +33,7 @@ export async function meuDia(eu: Ator, agora = new Date()) {
 					tipo: criativoTransicao.tipo,
 				})
 				.from(criativoTransicao)
-				.where(inArray(criativoTransicao.criativoId, emRevisao))
+				.where(and(inArray(criativoTransicao.criativoId, emRevisao), ne(criativoTransicao.tipo, "formato")))
 				.orderBy(criativoTransicao.criativoId, desc(criativoTransicao.em))
 		: [];
 	const comAjuste = new Set(ultimas.filter((u) => u.tipo === "ajuste_cliente").map((u) => u.criativoId));
